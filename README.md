@@ -25,45 +25,26 @@
 
 ---
 
-## Getting Started  
+## Getting Started
 
-### 🔽 Clone the Repository  
-```sh
-git clone https://github.com/your-username/hirebus.git
-cd hirebus
-```
+You need Node 22.12 or newer and a MongoDB database. The free Atlas plan is enough.
 
-### 📦 Install Dependencies
 ```sh
+git clone https://github.com/Vansh-Singhal/HIREBUS.git
+cd HIREBUS
 npm install
+npm install --prefix frontend
 ```
 
-### 🔨 Build the Project
-To generate a production-ready build, use:
+Copy `.env.example` to `.env` and fill it in. Without a Cloudinary account, set `STORAGE_DRIVER=local`.
 
-```sh
-npm run build
-```
-
-### 🔑 Set up Environment Variables
- - Create a `.env` file in both the **frontend** and **backend** directories.  
- - Add the required environment variables (e.g., database URL, JWT secret, API keys).
- - Add the following command before starting the project:
-```sh
-$env:DEBUG="development:*"
-```
-
-### 💻 Start the Application
-Once everything is set up, start the project with:
-
-```sh
-npm run start
-```
-
----
-
-##  Deployment  
-The project is live and accessible at: **(https://hirebus-4mvb.onrender.com/)** 🎉  
+| Command | What it does |
+| --- | --- |
+| `npm run seed` | Fills the development database with demo data. Only runs when `DB_NAME` ends in `_dev` or `_test`. |
+| `npm run dev` | Runs the API and the website, at http://localhost:5173 |
+| `npm run build`, then `npm run start` | Builds the website and serves everything from one server |
+| `npm run lint` and `npm test` | Checks the code. Tests use an in-memory database. |
+| `npm run migrate` | Shows how data from an older version would change. Add `-- --apply` to change it. |
 
 ---
 
