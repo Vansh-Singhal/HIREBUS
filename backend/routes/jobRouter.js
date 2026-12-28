@@ -1,13 +1,19 @@
 import express from "express";
-import isLoggedIn from "../middlewares/isLoggedIn.js";
-import { deleteJob, getAllJobs, getJobById, getJobsByAdmin, postJob } from "../controllers/job.js";
+import { deleteJob, getAllJobs, getJobById, getJobsByAdmin, postJob, updateJob } from "../controllers/job.js";
+import isLoggedIn, { optionalLogin, requireRole } from "../middlewares/isLoggedIn.js";
+import { checkId, validateBody, validateQuery } from "../middlewares/validate.js";
+import { createJobSchema, jobFiltersSchema, updateJobSchema } from "../validators/job.js";
+
 const jobRouter = express.Router();
+const recruiter = [isLoggedIn, requireRole("recruiter")];
 
-jobRouter.post("/post",isLoggedIn, postJob);
-jobRouter.get("/get", getAllJobs);
-jobRouter.get("/get/:id", getJobById);
-jobRouter.get("/admin/get",isLoggedIn, getJobsByAdmin);
-jobRouter.delete("/admin/delete/:id",isLoggedIn, deleteJob);
+jobRouter.param("id", checkId);
 
+jobRouter.post("/post", recruiter, validateBody(createJobSchema), postJob);
+jobRouter.get("/get", optionalLogin, validateQuery(jobFiltersSchema), getAllJobs);
+jobRouter.get("/get/:id", optionalLogin, getJobById);
+jobRouter.get("/admin/get", recruiter, getJobsByAdmin);
+jobRouter.put("/admin/update/:id", recruiter, validateBody(updateJobSchema), updateJob);
+jobRouter.delete("/admin/delete/:id", recruiter, deleteJob);
 
 export default jobRouter;

@@ -1,141 +1,104 @@
-import debug from "debug";
-import { jobdb } from "../models/job.js";
 import { applicationdb } from "../models/application.js";
-const dbgr = debug("development:jobController");
+import { companydb } from "../models/company.js";
+import { JOB_TYPES, jobdb } from "../models/job.js";
+import { deleteJobs, jobQuery, withActivity } from "../services/jobs.js";
+import { galleryView, jobView } from "../services/views.js";
+import { AppError } from "../utils/errors.js";
+import { JOB_SORTS } from "../validators/job.js";
 
-export const postJob = async (req,res) => {
-    try {
-        const {title, description, requirements, salary, location, jobType, experience, position, company} = req.body;
+const owned = (req) => ({ _id: req.params.id, created_by: req.id });
 
-        const userId = req.id;
-        if (!title || !description || !requirements || !salary || !location || !jobType || !experience || !position || !company){
-            return res.status(400).json({
-                message : "Something is missing",
-                success : false
-            })  
-        };
+const checkOwnCompany = async (req) => {
+    if (await companydb.exists({ _id: req.body.company, userId: req.id })) return;
+    const message = "Choose one of your own companies";
+    throw new AppError(403, message, { company: message });
+};
 
-        let job = await jobdb.create({
-            title,
-            description,
-            requirements : requirements.split(","),
-            salary,
-            location,
-            jobType,
-            experience,
-            position,
-            company,
-            created_by : userId
-        });
+export const postJob = async (req, res) => {
+    await checkOwnCompany(req);
+    const job = await jobdb.create({ ...req.body, created_by: req.id });
+    await job.populate("company");
+    res.status(201).json({ message: "Job posted", job: jobView(job), success: true });
+};
 
-        return res.status(201).json({
-            message : "New job created successfully",
-            job,
-            success : true
-        })
-    } catch (err) {
-        dbgr(err.message);
-    }
-}
+export const updateJob = async (req, res) => {
+    if (req.body.company) await checkOwnCompany(req);
+    const job = await jobdb.findOneAndUpdate(
+        owned(req),
+        { $set: req.body },
+        { returnDocument: "after", runValidators: true }
+    ).populate("company");
+    if (!job) throw new AppError(404, "Job not found");
+    res.json({ message: "Job updated", job: jobView(job), success: true });
+};
 
-export const getAllJobs = async (req,res) => {
-    try {
-        const keyword = req.query.keyword || "";
-        const query = {
-            $or : [
-                {title : {$regex:keyword, $options:"i"}},
-                {description : {$regex:keyword, $options:"i"}}
-            ]
-        };
+export const getAllJobs = async (req, res) => {
+    const { jobType, sort, page, limit } = req.filters;
+    const base = await jobQuery(req.filters);
+    const query = jobType.length ? { ...base, jobType: { $in: jobType } } : base;
 
-        const jobs = await jobdb.find(query).populate({
-            path : "company"
-        }).sort({createdAt:-1});
+    const [jobs, total, typeCounts] = await Promise.all([
+        // The collation sorts titles without regard to capitals.
+        jobdb.find(query).collation({ locale: "en" }).sort(JOB_SORTS[sort]).skip((page - 1) * limit).limit(limit).populate("company").lean(),
+        jobdb.countDocuments(query),
+        jobdb.aggregate([{ $match: jobdb.find(base).cast(jobdb) }, { $group: { _id: "$jobType", count: { $sum: 1 } } }])
+    ]);
+    const counts = new Map(typeCounts.map(({ _id, count }) => [_id, count]));
 
-        if (!jobs){
-            return res.status(404).json({
-                message : "Jobs not found",
-                success : false
-            })
-        };
+    res.json({
+        message: "Jobs found",
+        jobs: await withActivity(jobs, req),
+        total,
+        page,
+        pages: Math.max(1, Math.ceil(total / limit)),
+        // How many jobs each type would show with the other filters left as they are.
+        jobTypes: JOB_TYPES.map((type) => ({ type, count: counts.get(type) ?? 0 })),
+        success: true
+    });
+};
 
-        return res.status(200).json({
-            message: "Jobs found successfully",
-            jobs,
-            success : true
-        });
-    } catch (err) {
-        dbgr(err.message);
-    }
-}
+export const getJobById = async (req, res) => {
+    const job = await jobdb.findById(req.params.id).populate("company").lean();
+    if (!job) throw new AppError(404, "Job not found");
 
-export const getJobById = async (req,res) => {
-    try {
-        const jobId = req.params.id;
-        const job = await jobdb.findOne({_id : jobId}).populate({
-            path : 'company'
-        }).populate({
-            path : 'application'
-        });
+    const [view] = await withActivity([job], req);
+    res.json({
+        message: "Job found",
+        job: {
+            ...view,
+            gallery: galleryView(job.company),
+            isOwner: String(job.created_by) === String(req.id)
+        },
+        success: true
+    });
+};
 
-        if (!job) return res.status(404).json({
-            message : "Job not found",
-            success : false
-        })
+export const getJobsByAdmin = async (req, res) => {
+    const jobs = await jobdb.find({ created_by: req.id }).sort({ createdAt: -1 }).populate("company").lean();
+    const counts = await applicationdb.aggregate([
+        { $match: { job: { $in: jobs.map((job) => job._id) } } },
+        { $group: {
+            _id: "$job",
+            total: { $sum: 1 },
+            pending: { $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] } },
+            accepted: { $sum: { $cond: [{ $eq: ["$status", "accepted"] }, 1, 0] } },
+            rejected: { $sum: { $cond: [{ $eq: ["$status", "rejected"] }, 1, 0] } }
+        } }
+    ]);
+    const countsByJob = new Map(counts.map(({ _id, ...rest }) => [String(_id), rest]));
 
-        return res.status(200).json({
-            message : "Job fetched Successfully",
-            job,
-            success : true
-        })
-    } catch (err) {
-        dbgr(err.message);
-    }
-}
+    res.json({
+        message: "Jobs found",
+        jobs: jobs.map((job) => ({
+            ...jobView(job),
+            applications: countsByJob.get(String(job._id)) ?? { total: 0, pending: 0, accepted: 0, rejected: 0 }
+        })),
+        success: true
+    });
+};
 
-export const getJobsByAdmin = async (req,res) => {
-    try {
-        const userId = req.id;
-        const jobs = await jobdb.find({created_by : userId}).populate({
-            path : 'company'
-        }).populate({
-            path : 'application'
-        });
-
-        if (!jobs){
-            return res.status(404).json({
-                message : "No jobs found",
-                success : false
-            })
-        };
-
-        return res.status(200).json({
-            message : "Jobs fetched successfully",
-            jobs,
-            success : true
-        });
-    } catch (err) {
-        dbgr(err.message);
-    }
-}
-
-export const deleteJob = async (req,res) => {
-    try{
-        const userId = req.id;
-        const jobId = req.params.id;
-        const job = await jobdb.findOneAndDelete({created_by : userId,
-            _id : jobId
-        });
-        let applications = await applicationdb.deleteMany({job : jobId});
-
-        return res.status(200).json({
-            message: "Job Deleted Successfully",
-            job,
-            applications,
-            success : true
-        })
-    }
-    catch(err){
-        dbgr(err.message);
-    }
-}
+export const deleteJob = async (req, res) => {
+    if (!await jobdb.exists(owned(req))) throw new AppError(404, "Job not found");
+    const removed = await deleteJobs([req.params.id]);
+    res.json({ message: "Job deleted", removed, success: true });
+};
