@@ -1,34 +1,38 @@
-import jwt from "jsonwebtoken";
-import debug from "debug";
+import { isValidObjectId } from "mongoose";
+import { userdb } from "../models/user.js";
+import { readToken } from "../utils/generateToken.js";
+import { AppError } from "../utils/errors.js";
 
-const dbgr = debug("development:middlewares");
+// The role comes from the database, so a deleted account's token stops working.
+const findSessionUser = async (req) => {
+    const session = await readToken(req.cookies.token);
+    if (!session || !isValidObjectId(session.id)) return null;
+    return userdb.findById(session.id).select("role").lean();
+};
 
-const isLoggedIn = async (req,res,next) => {
-    try{
-        const token = req.cookies.token;
+const isLoggedIn = async (req, res, next) => {
+    const user = await findSessionUser(req);
+    if (!user) throw new AppError(401, "Please sign in to continue");
 
-        if (!token){
-            return res.status(401).json({
-                message: "User not authenticated",
-                success: false
-            });
-        }
+    req.id = user._id;
+    req.role = user.role;
+    next();
+};
 
-        let decoded = jwt.verify(token, process.env.JWT_KEY);
-
-        if (!decoded){
-            return res.status(401).json({
-                message: "Invalid Token",
-                success: false
-            });
-        }
-
-        req.id = decoded.id;
-        next();
+// For public routes that show more to someone who is signed in.
+export const optionalLogin = async (req, res, next) => {
+    const user = await findSessionUser(req);
+    if (user) {
+        req.id = user._id;
+        req.role = user.role;
     }
-    catch(err){
-        dbgr(err.message);
-    }
-}
+    next();
+};
+
+// Use after isLoggedIn.
+export const requireRole = (role) => (req, res, next) => {
+    if (req.role === role) return next();
+    next(new AppError(403, `Only ${role}s can do this`));
+};
 
 export default isLoggedIn;
