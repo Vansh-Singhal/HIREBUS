@@ -3,7 +3,7 @@
 import fs from "node:fs/promises";
 import os from "node:os";
 import path from "node:path";
-import { MongoMemoryServer } from "mongodb-memory-server";
+import { MongoMemoryServer } from "mongodb-memory-server-core";
 
 const mongo = await MongoMemoryServer.create();
 const storageDir = await fs.mkdtemp(path.join(os.tmpdir(), "nextstop-test-"));
