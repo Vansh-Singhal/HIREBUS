@@ -1,4 +1,3 @@
-import React from "react";
 import { FaBriefcase, FaFileAlt } from "react-icons/fa";
 
 const ProfessionalInfo = ({ profileData, handleInputChange, handleSkillsChange, handleFileChange }) => {

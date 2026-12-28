@@ -1,4 +1,3 @@
-import React from "react";
 import Navbar from "../../shared/Navbar.jsx";
 import HeroSection from "./HeroSection.jsx";
 import HomeJobs from "./HomeJobs.jsx";

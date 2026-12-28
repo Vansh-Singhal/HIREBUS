@@ -1,4 +1,3 @@
-import React from 'react';
 import Navbar from '../../../shared/Navbar.jsx';
 import Footer from '../../../shared/Footer.jsx';
 import CompanyPage from './CompanyPage.jsx';

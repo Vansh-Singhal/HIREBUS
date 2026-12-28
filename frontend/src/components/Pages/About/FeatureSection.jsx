@@ -1,4 +1,3 @@
-import React from "react";
 import { FaUsers, FaBriefcase, FaHandshake } from "react-icons/fa";
 
 // FeatureCard component

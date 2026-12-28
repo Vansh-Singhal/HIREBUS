@@ -1,4 +1,3 @@
-import React from 'react';
 import { FaBuilding, FaGraduationCap, FaBriefcase } from "react-icons/fa";
 
 export default function HomeJobs() {

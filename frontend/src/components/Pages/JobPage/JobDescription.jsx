@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react"
+import { useEffect, useState } from "react"
 import Navbar from "../../shared/Navbar"
 import Footer from "../../shared/Footer"
 import JobCard from "./JobCard"
@@ -38,14 +38,9 @@ const JobDescription = () => {
     }
   }, [jobId, dispatch, user?._id]);
 
-  const [isApplied, setIsApplied] = useState(false);
+  const [justApplied, setJustApplied] = useState(false);
+  const isApplied = justApplied || Boolean(singleJob?.myApplication);
   const [isBookmarked, setIsBookmarked] = useState(false);
-
-  useEffect(() => {
-    if (singleJob && user) {
-      setIsApplied(singleJob?.application?.some(application => application?.applicant === user?._id) || false);
-    }
-  }, [singleJob, user]);
 
   const handleApply = async () => {
     if (!user || (user?.role === "recruiter")) {
@@ -54,10 +49,10 @@ const JobDescription = () => {
     }
     else {
       try {
-        let res = await axios.get(`${APPLICATION_API_ENDPOINT}/apply/${jobId}`, { withCredentials: true });
+        let res = await axios.post(`${APPLICATION_API_ENDPOINT}/apply/${jobId}`, {}, { withCredentials: true });
         if (res.data.success === true) {
           toast.success(res.data.message);
-          setIsApplied(true);
+          setJustApplied(true);
         }
       } catch (error) {
         console.log(error.message);
@@ -96,31 +91,15 @@ const JobDescription = () => {
                 <div className="flex items-center">
                   <FaUsers className="text-[#3d5a6c] mr-2" size={24} />
                   <span className="text-2xl font-bold text-[#3d5a6c]">
-                    {singleJob ? singleJob?.position : 0}
+                    {singleJob?.applicants ?? 0}
                   </span>
                 </div>
                 <div className="text-gray-600">
                   <span className="font-semibold">
-                    {singleJob ? singleJob?.position - singleJob?.application?.filter((item) => {
-                      return (item?.status === "accepted")
-                    }).length : 0}
+                    {singleJob?.position ?? 0}
                   </span>{" "}
-                  spots left
+                  openings
                 </div>
-              </div>
-
-
-              {/* Progress Bar */}
-              <div className="mt-4 bg-gray-200 rounded-full h-2">
-                <div
-                  className="bg-[#72a98f] h-2 rounded-full"
-                  style={{
-                    width: `${singleJob && singleJob?.application
-                      ? ((singleJob?.application?.filter((item) => item?.status === "accepted").length) / singleJob?.position) * 100
-                      : 0
-                      }%`,
-                  }}
-                ></div>
               </div>
 
 

@@ -1,4 +1,5 @@
-import React, { useState } from "react";
+import ResumeLink from '../../../shared/ResumeLink';
+import { useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { Link } from "react-router-dom";
 import { FaCheck, FaTimes, FaUser } from "react-icons/fa";
@@ -96,10 +97,10 @@ export default function ApplicationTable() {
                                         <td className="px-6 py-4">
                                             <div className="flex items-center">
                                                 <div className="size-10 rounded-full bg-[#433a3f] text-white flex items-center justify-center mr-3">
-                                                    {application.applicant.avatar ? (
+                                                    {application.applicant.profile?.photo?.sm ? (
                                                         <img
-                                                            src={application.applicant.avatar || "/placeholder.svg"}
-                                                            alt={application.applicant.name}
+                                                            src={application.applicant.profile?.photo?.sm || "/placeholder.svg"}
+                                                            alt={application.applicant.fullname}
                                                             className="size-10 rounded-full"
                                                         />
                                                     ) : (
@@ -108,7 +109,7 @@ export default function ApplicationTable() {
                                                 </div>
                                                 <div>
                                                     <div className="font-medium text-gray-900">
-                                                        {application.applicant.name}
+                                                        {application.applicant.fullname}
                                                     </div>
                                                     <div className="text-gray-500">
                                                         {application.applicant.email}
@@ -120,13 +121,7 @@ export default function ApplicationTable() {
                                             {new Date(application.createdAt).toLocaleDateString()}
                                         </td>
                                         <td className="px-6 py-4 text-gray-500">
-                                            {application.applicant.profile?.resume ? (
-                                                <Link className="text-blue-500 hover:text-blue-700" to={application.applicant.profile.resume}>
-                                                    {application.applicant.profile.resumeOriginalName}
-                                                </Link>
-                                            ) : (
-                                                "No resume uploaded"
-                                            )}
+                                            <ResumeLink user={application.applicant} />
 
                                         </td>
 

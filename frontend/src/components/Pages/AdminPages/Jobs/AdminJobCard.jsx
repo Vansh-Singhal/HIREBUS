@@ -1,4 +1,3 @@
-import React from "react";
 import { Link } from "react-router-dom";
 import { FaMapMarkerAlt, FaClock, FaDollarSign, FaGraduationCap } from "react-icons/fa";
 import { removeAdminJob } from "../../../../redux/jobSlice.jsx";
@@ -11,7 +10,7 @@ const Avatar = ({ company }) => {
   return (
     <div className="size-12 rounded-full flex items-center justify-center text-gray-600 text-xl font-bold">
       {company?.logo ? (
-        <img src={company.logo} className="size-9 rounded-full" alt="Company Logo" />
+        <img src={company.logo.sm} className="size-9 rounded-full" alt="Company Logo" />
       ) : (
         company?.name ? company.name[0] : "J"
       )}

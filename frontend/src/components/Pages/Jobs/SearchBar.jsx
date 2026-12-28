@@ -1,6 +1,5 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { FaSearch, FaFilter } from 'react-icons/fa';
-import { useSelector } from 'react-redux';
 
 const SearchBar = ({ onFilterChange }) => {
 

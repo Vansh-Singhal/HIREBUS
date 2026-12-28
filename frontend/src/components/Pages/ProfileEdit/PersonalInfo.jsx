@@ -1,4 +1,3 @@
-import React from "react"
 import { FaUser, FaEnvelope, FaPhone } from "react-icons/fa"
 
 const PersonalInfo = ({ profileData, handleInputChange }) => {

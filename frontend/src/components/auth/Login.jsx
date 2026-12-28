@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import Navbar from '../shared/Navbar';
 import { FaEnvelope, FaLock } from 'react-icons/fa';
 import { LuLoaderCircle } from "react-icons/lu";

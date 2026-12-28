@@ -1,4 +1,3 @@
-import React from 'react'
 import { useState } from "react";
 import { FaPlus } from "react-icons/fa";
 import { MdDelete } from "react-icons/md";
@@ -71,7 +70,7 @@ export default function CompanyPage() {
                             {filteredCompanies.map((company, index) => (
                                 <tr key={index} className="">
                                     <td className="p-3">
-                                        <img src={company.logo} alt="Logo" className="m-2 size-8 rounded-full" />
+                                        <img src={company.logo?.sm} alt="Logo" className="m-2 size-8 rounded-full" />
                                     </td>
                                     <td className="p-3">{company.name}</td>
                                     <td className="p-3 text-blue-500 hover:text-blue-700 hover:cursor-pointer"><a href={company.website}>{company.website}</a></td>

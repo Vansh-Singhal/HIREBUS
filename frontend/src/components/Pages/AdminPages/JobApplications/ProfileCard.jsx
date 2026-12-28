@@ -1,4 +1,4 @@
-import React from "react";
+import ResumeLink from '../../../shared/ResumeLink';
 import { FaEnvelope, FaPhone, FaBriefcase } from "react-icons/fa"
 
 const ProfileCard = ({ user }) => {
@@ -8,7 +8,7 @@ const ProfileCard = ({ user }) => {
           <div className="p-6">
             <div className="flex items-center justify-center mb-4">
               <img
-                src={user.profile.profilepic || "/placeholder.svg"}
+                src={user.profile.photo?.sm || "/placeholder.svg"}
                 alt="Profile"
                 className="w-32 h-32 rounded-full object-cover border-4 border-[#72a98f]"
               />
@@ -49,7 +49,7 @@ const ProfileCard = ({ user }) => {
           </div>
           <div className="bg-gray-100 px-6 py-4">
             <h3 className="text-lg font-semibold text-[#433a3f] mb-2">Resume</h3>
-            <a href={user.profile.resume} className="text-blue-500 hover:text-blue-700">{user.profile.resumeOriginalName || "No resume available."}</a>
+            <ResumeLink user={user} />
           </div>
         </div>
       );

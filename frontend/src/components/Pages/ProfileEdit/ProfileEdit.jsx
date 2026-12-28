@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import { useState } from "react"
 import { useSelector, useDispatch } from "react-redux"
 import Navbar from "../../shared/Navbar"
 import Footer from "../../shared/Footer"
@@ -25,7 +25,7 @@ const ProfileEdit = () => {
         bio: user?.profile?.bio || "",
         skills: user?.profile?.skills || [],
         resume: user?.profile?.resume || "",
-        profilepic: user?.profile?.profilepic || "",
+        profilepic: user?.profile?.photo?.sm || "",
     })
 
     const handleInputChange = (e) => {

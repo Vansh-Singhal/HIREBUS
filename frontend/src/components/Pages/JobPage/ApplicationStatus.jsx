@@ -1,4 +1,3 @@
-import React from "react"
 import { FaCheckCircle, FaClock } from "react-icons/fa"
 
 const ApplicationStatus = ({ isApplied }) => {

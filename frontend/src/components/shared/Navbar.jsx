@@ -1,4 +1,4 @@
-import React, { useState } from "react"
+import { useState } from "react"
 import { IoIosLogOut, IoMdMenu, IoMdClose } from "react-icons/io"
 import { CgProfile } from "react-icons/cg"
 import { Link, useNavigate } from "react-router-dom"
@@ -10,8 +10,8 @@ import { setUser } from "../../redux/authSlice"
 import { setAllCompanies } from "../../redux/companySlice"
 
 const Avatar = ({ user }) => {
-  return user?.profile.profilepic ? (
-    <img src={user?.profile.profilepic || "/placeholder.svg"} className="size-9 rounded-full" alt="" />
+  return user?.profile.photo?.sm ? (
+    <img src={user?.profile.photo?.sm || "/placeholder.svg"} className="size-9 rounded-full" alt="" />
   ) : (
     <div className="size-9 bg-gray-300 rounded-full flex items-center justify-center text-gray-600 text-xl font-bold">
       {user ? user.fullname[0] : ""}
@@ -27,7 +27,7 @@ const Menu = ({ user, onClose }) => {
     try {
       dispatch(setUser(null))
       dispatch(setAllCompanies([]))
-      const res = await axios.get(`${USER_API_ENDPOINT}/logout`, { withCredentials: true })
+      const res = await axios.post(`${USER_API_ENDPOINT}/logout`, {}, { withCredentials: true })
 
       if (res.data.success) {
         toast.success(res.data.message)
@@ -87,7 +87,7 @@ const Navbar = () => {
     try {
       dispatch(setUser(null))
       dispatch(setAllCompanies([]))
-      const res = await axios.get(`${USER_API_ENDPOINT}/logout`, { withCredentials: true })
+      const res = await axios.post(`${USER_API_ENDPOINT}/logout`, {}, { withCredentials: true })
 
       if (res.data.success) {
         toast.success(res.data.message)
@@ -110,7 +110,7 @@ const Navbar = () => {
     </Link>
   )
 
-  const NavLinks = ({ onClose }) => (
+  const navLinks = (onClose) => (
     <>
       <NavLink to="/" onClick={onClose}>
         Home
@@ -147,7 +147,7 @@ const Navbar = () => {
 
           {/* Desktop Menu */}
           <div className="hidden md:flex items-center space-x-6">
-            <NavLinks onClose={() => { }} />
+            {navLinks()}
             {!user ? (
               <div className="space-x-1">
                 <Link to="/login">
@@ -200,7 +200,7 @@ const Navbar = () => {
           )}
 
           {/* Nav Links */}
-          <NavLinks onClose={() => setIsMobileMenuOpen(false)} />
+          {navLinks(() => setIsMobileMenuOpen(false))}
 
           {/* Profile and Logout Options */}
           {user && (

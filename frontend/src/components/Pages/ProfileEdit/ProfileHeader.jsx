@@ -1,4 +1,3 @@
-import React from "react"
 import { FaCamera } from "react-icons/fa"
 
 const ProfileHeader = ({ profileData, handleFileChange }) => {

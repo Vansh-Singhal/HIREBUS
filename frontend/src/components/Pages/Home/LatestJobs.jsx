@@ -1,4 +1,3 @@
-import React from "react";
 import JobCard from "../../shared/JobCard";
 import { useSelector } from "react-redux";
 
@@ -13,7 +12,7 @@ const LatestJobs = () => {
                         alljobs.length <= 0 ?
                             <span className="text-md text-gray-400">Jobs not found...</span>
                             :
-                            alljobs.slice(0, 6).map((item, idx) => {
+                            alljobs.slice(0, 6).map((item) => {
                                 return <JobCard key={item._id} job={item} />
                             })
                     }

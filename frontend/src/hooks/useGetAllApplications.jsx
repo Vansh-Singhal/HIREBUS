@@ -13,7 +13,7 @@ const useGetAllApplications = () => {
             try {
                 const res = await axios.get(`${APPLICATION_API_ENDPOINT}/applicants/get/${jobId}`, { withCredentials: true });
                 if (res.data.success) {
-                    dispatch(setAllApplications(res.data.job.application));
+                    dispatch(setAllApplications(res.data.applications));
                 }
             } catch (error) {
                 console.log(error);

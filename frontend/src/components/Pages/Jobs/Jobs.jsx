@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import Navbar from "../../shared/Navbar";
 import Footer from "../../shared/Footer";
 import JobCard from "../../shared/JobCard";

@@ -1,4 +1,3 @@
-import React from "react"
 import { FaBuilding, FaMapMarkerAlt, FaClock, FaDollarSign, FaBookmark, FaShare } from "react-icons/fa"
 
 const JobCard = ({ job, onApply, onBookmark, isApplied, isBookmarked }) => {

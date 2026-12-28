@@ -1,4 +1,3 @@
-import React from "react"
 import { FaRocket, FaUsers, FaBriefcase } from "react-icons/fa"
 
 const HeroSection = () => {
