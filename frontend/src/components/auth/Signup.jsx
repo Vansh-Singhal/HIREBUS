@@ -4,7 +4,6 @@ import { FaUser, FaEnvelope, FaLock, FaPhone } from 'react-icons/fa';
 import { LuLoaderCircle } from "react-icons/lu";
 import { Link, useNavigate } from 'react-router-dom';
 import axios from 'axios';
-import FormData from 'form-data';
 import { USER_API_ENDPOINT } from '../../utils/constant';
 import { toast } from 'react-toastify';
 import { useDispatch, useSelector } from 'react-redux';
@@ -52,7 +51,6 @@ export default function Signup() {
     try {
       const res = await axios.post(`${USER_API_ENDPOINT}/register`, formData, {
         headers: {
-          "Content-Type": "multipart/form-data"
         },
         withCredentials: true
       });
