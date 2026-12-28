@@ -1,28 +1,29 @@
 import mongoose from "mongoose";
+import fileSchema from "./file.js";
+
+const galleryItemSchema = mongoose.Schema({
+    caption: String,
+    file: { type: fileSchema, required: true }
+});
 
 const companySchema = mongoose.Schema({
-    name : {
-        type : String,
-        required : true,
-        unique : true
+    name: {
+        type: String,
+        required: true,
+        unique: true
     },
-    description : {
-        type : String
-    },
-    website : {
-        type : String
-    },
-    location : {
-        type : String
-    },
-    logo : {
-        type : String
-    },
-    userId : {
-        type : mongoose.Schema.Types.ObjectId,
-        ref : 'User',
-        required : true
+    description: String,
+    website: String,
+    location: String,
+    logo: String,
+    gallery: [galleryItemSchema],
+    userId: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: "User",
+        required: true
     }
-},{timestamps:true});
+}, { timestamps: true });
 
-export const companydb = mongoose.model("Company",companySchema);
+companySchema.index({ userId: 1 });
+
+export const companydb = mongoose.model("Company", companySchema);
