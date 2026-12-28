@@ -1,149 +1,149 @@
-import debug from "debug";
-import { applicationdb } from "../models/application.js";
+import { COMPANIES_PER_RECRUITER, GALLERY } from "../config/limits.js";
 import { companydb } from "../models/company.js";
 import { jobdb } from "../models/job.js";
-import getUri from "../utils/dataUri.js";
-import { uploadFile } from "../utils/cloudinary.js";
-const dbgr = debug("development:companyController");
+import { deleteJobs, withActivity } from "../services/jobs.js";
+import { addItem, hasRoom, removeItem, reorderItems } from "../services/mediaList.js";
+import { removeFile, saveFile } from "../services/storage/index.js";
+import { companyView, galleryView } from "../services/views.js";
+import { AppError } from "../utils/errors.js";
 
-export const registerCompany = async (req,res) => {
-    try{
-        const {companyName, website, description, location} = req.body;
-        let file = req.file;
-        
-        let fileUri = getUri(file);
-        let cloudRes = await uploadFile(fileUri);
+const ownerView = (company) => ({ ...companyView(company), gallery: galleryView(company) });
 
-        if (!companyName || !website || !description || !location || !file){
-            return res.status(400).json({
-                message: "Something is missing",
-                success: false
-            });
-        }
+// Every change goes through this filter, so a record that isn't theirs is never touched.
+const owned = (req) => ({ _id: req.params.id, userId: req.id });
 
-        let company = await companydb.findOne({name : companyName});
+// Runs before an upload is read, so files for someone else's company are refused early.
+export const requireOwnCompany = async (req, res, next) => {
+    if (!await companydb.exists(owned(req))) throw new AppError(404, "Company not found");
+    next();
+};
 
-        if (company){
-            return res.status(400).json({
-                message : "You cannot register same company twice",
-                success : false
-            });
-        }
+export const registerCompany = async (req, res) => {
+    const { companyName, website, description, location } = req.body;
+    const logo = req.files?.logo?.[0];
 
-        company = await companydb.create({
-            name : companyName,
+    if (await companydb.countDocuments({ userId: req.id }) >= COMPANIES_PER_RECRUITER) {
+        throw new AppError(409, `You can create up to ${COMPANIES_PER_RECRUITER} companies`);
+    }
+    if (await companydb.exists({ name: companyName }).collation({ locale: "en", strength: 2 })) {
+        const message = "A company with this name already exists";
+        throw new AppError(409, message, { companyName: message });
+    }
+
+    const file = logo && await saveFile(logo, { folder: "company-logos" });
+    try {
+        const company = await companydb.create({
+            name: companyName,
             website,
-            logo : cloudRes.secure_url,
             description,
-            userId : req.id
+            location,
+            logo: file?.url,
+            userId: req.id
         });
-
-        return res.status(201).json({
-            message : "Company registered Successfully",
-            company,
-            success : true
-        });
-    }
-    catch(err){
-        dbgr(err.message);
-    }
-}
-
-export const getCompany = async (req,res) => {
-    try {
-        const userId = req.id;
-        const companies = await companydb.find({userId});
-
-        if (!companies){
-            return res.status(404).json({
-                message : "Companies not found",
-                success : false
-            })
-        }
-
-        return res.status(200).json({
-            message : "Companies Fetched",
-            companies,
-            success : true
-        })
-    } 
-    catch (err) {
-        dbgr(err.message)
-    }
-}
-
-export const getCompanyById = async (req,res) => {
-    try {
-        const companyId = req.params.id;
-        const company = await companydb.findOne({_id : companyId});
-
-        if (!company){
-            return res.status(404).json({
-                message : "Company not found",
-                success : false
-            })
-        }
-
-        return res.status(200).json({
-            message : "Company fetched successfully",
-            company,
-            success : true
-        });
-    } 
-    catch (err) {
-        dbgr(err.message)
-    }
-}
-
-export const updateCompany = async (req,res) => {
-    try {
-        const {name, description, website, location} = req.body;
-        const file = req.file;
-        let company = await companydb.findOne({_id: req.params.id});
-        if (!company){
-            return res.status(404).json({
-                message : "Company not found",
-                success : false
-            });
-        }
-
-        if (name) company.name = name;
-        if (description) company.description = description;
-        if (website) company.website = website;
-        if (location) company.location = location;
-
-        await company.save();
-
-        return res.status(200).json({
-            message : "Company information updated",
-            company,
-            success : true
-        })
-        
+        res.status(201).json({ message: "Company created", company: ownerView(company), success: true });
     } catch (err) {
-        dbgr(err.message)
+        await removeFile(file);
+        throw err;
     }
-}
+};
 
-export const deleteCompany = async (req,res) => {
+export const getCompany = async (req, res) => {
+    const companies = await companydb.find({ userId: req.id }).sort({ createdAt: -1 }).lean();
+    const counts = await jobdb.aggregate([
+        { $match: { company: { $in: companies.map((company) => company._id) } } },
+        { $group: { _id: "$company", count: { $sum: 1 } } }
+    ]);
+    const jobsIn = new Map(counts.map(({ _id, count }) => [String(_id), count]));
+
+    res.json({
+        message: "Companies found",
+        companies: companies.map((company) => ({
+            ...ownerView(company),
+            jobCount: jobsIn.get(String(company._id)) ?? 0
+        })),
+        success: true
+    });
+};
+
+// The public company page.
+export const getCompanyById = async (req, res) => {
+    const company = await companydb.findById(req.params.id).lean();
+    if (!company) throw new AppError(404, "Company not found");
+
+    const jobs = await jobdb.find({ company: company._id }).populate("company").sort({ createdAt: -1 }).limit(50).lean();
+    res.json({
+        message: "Company found",
+        company: { ...ownerView(company), isOwner: String(company.userId) === String(req.id) },
+        jobs: await withActivity(jobs, req),
+        success: true
+    });
+};
+
+export const updateCompany = async (req, res) => {
+    const { name, description, website, location } = req.body;
+    const logo = req.files?.logo?.[0];
+
+    const file = logo && await saveFile(logo, { folder: "company-logos" });
     try {
-        const userId = req.id;
-        const companyId = req.params.id;
-        let company = await companydb.findOneAndDelete({_id : companyId});
-        let jobs = await jobdb.find({company : companyId});
-
-        jobs.map(async (jobData) => {
-            await applicationdb.deleteMany({job : jobData._id})
-        })
-
-        jobs = await jobdb.deleteMany({company : companyId});
-        return res.status(200).json({
-            message: "Company Deleted Successfully",
-            company,
-            jobs,
-            success : true
-        })
-    } catch (error) {
-        dbgr(error.message);
+        const before = await companydb.findOneAndUpdate(
+            owned(req),
+            { $set: { name, description, website, location, logo: file?.url } },
+            { returnDocument: "before", runValidators: true }
+        );
+        if (!before) throw new AppError(404, "Company not found");
+        if (file) await removeFile(before.logo);
+    } catch (err) {
+        await removeFile(file);
+        throw err;
     }
-}
+    await sendCompany(req, res, "Company updated");
+};
+
+const sendCompany = async (req, res, message, status = 200) => {
+    const company = await companydb.findOne(owned(req)).lean();
+    res.status(status).json({ message, company: ownerView(company), success: true });
+};
+
+export const deleteCompany = async (req, res) => {
+    const company = await companydb.findOneAndDelete(owned(req)).lean();
+    if (!company) throw new AppError(404, "Company not found");
+
+    const jobIds = await jobdb.find({ company: company._id }).distinct("_id");
+    const removed = await deleteJobs(jobIds);
+    await Promise.all([company.logo, ...(company.gallery ?? []).map((item) => item.file)].map(removeFile));
+
+    res.json({ message: "Company deleted", removed, success: true });
+};
+
+export const addGalleryItem = async (req, res) => {
+    const upload = req.files?.file?.[0];
+    if (!upload) throw new AppError(400, "Choose a photo or video", { file: "Choose a photo or video" });
+
+    const full = () => new AppError(409, upload.kind === "video"
+        ? `A gallery can have ${GALLERY.video} video`
+        : `A gallery can have ${GALLERY.image} photos`);
+    if (!await hasRoom(companydb, owned(req), "gallery", upload.kind, GALLERY)) throw full();
+
+    const file = await saveFile(upload, { folder: "company-galleries" });
+    if (!await addItem(companydb, owned(req), "gallery", { ...req.body, file }, GALLERY)) throw full();
+    await sendCompany(req, res, "Added to the gallery", 201);
+};
+
+export const updateGalleryItem = async (req, res) => {
+    const { matchedCount } = await companydb.updateOne(
+        { ...owned(req), "gallery._id": req.params.itemId },
+        { $set: { "gallery.$.caption": req.body.caption } }
+    );
+    if (!matchedCount) throw new AppError(404, "Not found");
+    await sendCompany(req, res, "Caption saved");
+};
+
+export const reorderGallery = async (req, res) => {
+    await reorderItems(companydb, owned(req), "gallery", req.body.order);
+    await sendCompany(req, res, "Gallery order saved");
+};
+
+export const deleteGalleryItem = async (req, res) => {
+    await removeItem(companydb, owned(req), "gallery", req.params.itemId);
+    await sendCompany(req, res, "Removed from the gallery");
+};
