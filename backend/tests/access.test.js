@@ -47,7 +47,7 @@ test("signed-out visitors can only read public pages", async () => {
         assert.equal((await visitor.get(path)).status, 200, path);
     }
     const refused = await Promise.all([
-        visitor.get("/api/user/me"),
+        visitor.get("/api/user/saved"),
         visitor.put("/api/user/profile/update").attach("profilepic", files.png, "a.png"),
         visitor.get("/api/application/get"),
         visitor.get(`/api/application/applicants/get/${job._id}`),

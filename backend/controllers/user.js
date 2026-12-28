@@ -80,9 +80,10 @@ export const logoutUser = async (req, res) => {
     res.clearCookie("token", options).json({ message: "Signed out", success: true });
 };
 
+// Asked on every page load, so being signed out is an answer and not an error.
 export const getMe = async (req, res) => {
-    const user = await userdb.findById(req.id).lean();
-    res.json({ message: "Profile found", user: selfView(user), success: true });
+    const user = req.id ? await userdb.findById(req.id).lean() : null;
+    res.json({ message: user ? "Signed in" : "Not signed in", user: user && selfView(user), success: true });
 };
 
 export const updateProfile = async (req, res) => {

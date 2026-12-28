@@ -18,7 +18,7 @@ test("signing up saves the account before answering, and signs in", async () => 
     assert.equal(response.body.user.contact, "0987654321", "leading zeros are kept");
     assert.doesNotMatch(response.text, /password/i);
     assert.equal(await users().countDocuments(), 1);
-    assert.equal((await agent.get("/api/user/me")).status, 200);
+    assert.equal((await agent.get("/api/user/me")).body.user.email, "asha@example.com");
 });
 
 test("the session cookie can't be read by scripts or sent from other sites", async () => {
@@ -94,7 +94,9 @@ test("invalid, expired and orphaned sessions get a 401 and never hang", async ()
     const deletedUser = new mongoose.Types.ObjectId().toString();
 
     for (const value of ["", "garbage", await token(agent.user._id, "-1m"), await token(deletedUser, "1h"), await token("nope", "1h")]) {
-        const response = await request(app).get("/api/user/me").set("Cookie", `token=${value}`);
+        const me = await request(app).get("/api/user/me").set("Cookie", `token=${value}`);
+        assert.deepEqual([me.status, me.body.user], [200, null]);
+        const response = await request(app).get("/api/application/get").set("Cookie", `token=${value}`);
         assert.equal(response.status, 401);
         assert.equal(response.body.success, false);
     }
@@ -104,7 +106,8 @@ test("signing out ends the session, and is not a GET", async () => {
     const agent = await signUp("student");
     assert.equal((await agent.get("/api/user/logout")).status, 404);
     assert.equal((await agent.post("/api/user/logout")).status, 200);
-    assert.equal((await agent.get("/api/user/me")).status, 401);
+    assert.equal((await agent.get("/api/user/me")).body.user, null);
+    assert.equal((await agent.get("/api/application/get")).status, 401);
 });
 
 test("repeated wrong passwords are slowed down for that account only", async () => {

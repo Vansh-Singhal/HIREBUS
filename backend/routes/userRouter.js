@@ -3,7 +3,7 @@ import {
     addPortfolioItem, deletePhoto, deletePortfolioItem, deleteResume, getMe, getResume, getSavedJobs, loginUser,
     logoutUser, registerUser, reorderPortfolio, saveJob, unsaveJob, updatePortfolioItem, updateProfile
 } from "../controllers/user.js";
-import isLoggedIn, { requireRole } from "../middlewares/isLoggedIn.js";
+import isLoggedIn, { optionalLogin, requireRole } from "../middlewares/isLoggedIn.js";
 import { acceptUploads } from "../middlewares/multer.js";
 import { authLimiter, loginLimiter, uploadLimiter } from "../middlewares/rateLimit.js";
 import { checkId, validateBody } from "../middlewares/validate.js";
@@ -19,7 +19,7 @@ userRouter.post("/register", authLimiter, acceptUploads({ file: ["image"] }), va
 userRouter.post("/login", authLimiter, loginLimiter, validateBody(loginSchema), loginUser);
 userRouter.post("/logout", logoutUser);
 
-userRouter.get("/me", isLoggedIn, getMe);
+userRouter.get("/me", optionalLogin, getMe);
 userRouter.put(
     "/profile/update",
     isLoggedIn,
