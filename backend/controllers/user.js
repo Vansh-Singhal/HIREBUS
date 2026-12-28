@@ -1,221 +1,249 @@
-import debug from "debug";
 import bcrypt from "bcrypt";
+import { PORTFOLIO, SAVED_JOBS } from "../config/limits.js";
+import { applicationdb } from "../models/application.js";
+import { jobdb } from "../models/job.js";
 import { userdb } from "../models/user.js";
-import { generateToken } from "../utils/generateToken.js";
-import getUri from "../utils/dataUri.js";
-import { uploadFile } from "../utils/cloudinary.js";
-const dbgr = debug("development:authController");
+import { withActivity } from "../services/jobs.js";
+import { addItem, hasRoom, removeItem, reorderItems } from "../services/mediaList.js";
+import { privateLinks, removeFile, saveFile } from "../services/storage/index.js";
+import { selfView } from "../services/views.js";
+import { AppError } from "../utils/errors.js";
+import { generateToken, sessionCookie } from "../utils/generateToken.js";
+
+const PORTFOLIO_PATH = "profile.portfolio";
+const EMAIL_TAKEN = "An account with this email already exists";
+
+// Ignores capitals, so older accounts with a mixed-case email are still found.
+const findByEmail = (email) => userdb.find({ email }).collation({ locale: "en", strength: 2 }).limit(5).lean();
+
+// Compared when no account matches, so both cases take the same time.
+const unusedHash = bcrypt.hash("no account has this password", 10);
+
+const signIn = async (req, res, user) => {
+    res.cookie("token", await generateToken(user), sessionCookie(req));
+};
 
 export const registerUser = async (req, res) => {
-    try {
-        const { fullname, email, contact, password, role } = req.body;
-        let file = req.file;
-        let fileUri = getUri(file);
-        let cloudRes = await uploadFile(fileUri);
-        if (!fullname || !email || !contact || !password || !role) {
-            return res.status(400).json({
-                message: "Something is missing",
-                success: false
-            });
-        }
+    const { fullname, email, contact, password, role } = req.body;
 
-        let user = await userdb.findOne({ email });
-        if (user) {
-            return res.status(400).json({
-                message: "User email already exists",
-                success: false
-            });
-        }
-
-        bcrypt.genSalt(10, (err, salt) => {
-            bcrypt.hash(password, salt, async (err, hash) => {
-                user = await userdb.create({
-                    fullname,
-                    email,
-                    contact,
-                    password: hash,
-                    role,
-                    profile : {
-                        profilepic : cloudRes.secure_url
-                    }
-                });
-            });
-        });
-
-        return res.status(201).json({
-            message: "Account created Successfully",
-            success: true
-        })
+    if ((await findByEmail(email)).length) {
+        throw new AppError(409, EMAIL_TAKEN, { email: EMAIL_TAKEN });
     }
-    catch (err) {
-        dbgr(err.message);
+
+    let user = await userdb.create({
+        fullname,
+        email,
+        emailNormalized: email,
+        contact,
+        password: await bcrypt.hash(password, 10),
+        role
+    });
+
+    // The photo is optional, so a failed upload doesn't undo the new account.
+    let message = "Account created";
+    const photo = req.files?.file?.[0];
+    if (photo) {
+        try {
+            const { url } = await saveFile(photo, { folder: "profile-photos" });
+            user = await userdb.findByIdAndUpdate(user._id, { "profile.profilepic": url }, { returnDocument: "after" });
+        } catch (err) {
+            console.warn("Signup photo was not saved:", err.message);
+            message = "Account created, but your photo couldn't be saved. You can add it from your profile.";
+        }
     }
-}
+
+    await signIn(req, res, user);
+    res.status(201).json({ message, user: selfView(user), success: true });
+};
 
 export const loginUser = async (req, res) => {
-    try {
-        let { email, password, role } = req.body;
+    const { email, password } = req.body;
+    const candidates = await findByEmail(email);
 
-        if (!email || !password || !role) {
-            return res.status(400).json({
-                message: "Something is missing",
-                success: false
-            });
+    // Older data can hold the same email twice, so the password decides which account it is.
+    let user = null;
+    for (const candidate of candidates) {
+        if (await bcrypt.compare(password, candidate.password)) {
+            user = candidate;
+            break;
         }
-
-        let user = await userdb.findOne({ email });
-
-        if (!user) {
-            return res.status(400).json({
-                message: "Email or Password Incorrect",
-                success: false
-            });
-        }
-
-        if (role !== user.role) {
-            return res.status(400).json({
-                message: "Account does not exist for role",
-                success: false
-            });
-        }
-
-        const result = await bcrypt.compare(password, user.password);
-
-        if (!result) {
-            return res.status(400).json({
-                message: "Email or Password Incorrect",
-                success: false
-            });
-        }
-
-        user = {
-            _id: user._id,
-            fullname: user.fullname,
-            email: user.email,
-            role: user.role,
-            contact: user.contact,
-            profile: user.profile
-        }
-
-        let token = generateToken(user);
-        res.status(200).cookie("token", token, { maxAge: 1 * 24 * 60 * 60 * 1000, httpsOnly: true, sameSite: 'strict' }).json({
-            message: `Welcome back, ${user.fullname}`,
-            user,
-            success: true
-        });
     }
-    catch (err) {
-        dbgr(err.message);
-    }
+    if (!candidates.length) await bcrypt.compare(password, await unusedHash);
+    if (!user) throw new AppError(401, "Email or password is incorrect");
 
-
-}
+    await signIn(req, res, user);
+    res.json({ message: `Welcome back, ${user.fullname}`, user: selfView(user), success: true });
+};
 
 export const logoutUser = async (req, res) => {
-    try {
-        return res.status(200).cookie("token", "", { maxAge: 0 }).json({
-            message: "User logged out successfully",
-            success: true
-        });
-    }
-    catch (err) {
-        dbgr(err.message);
-    }
-}
+    const { maxAge, ...options } = sessionCookie(req);
+    res.clearCookie("token", options).json({ message: "Signed out", success: true });
+};
+
+export const getMe = async (req, res) => {
+    const user = await userdb.findById(req.id).lean();
+    res.json({ message: "Profile found", user: selfView(user), success: true });
+};
 
 export const updateProfile = async (req, res) => {
-    try {
-        // Destructure the incoming request body
-        let { fullname, email, contact, bio, skills } = req.body;
-        let files = req.files;
+    const { fullname, email, contact, bio, skills } = req.body;
+    const photo = req.files?.profilepic?.[0];
+    const resume = req.files?.resume?.[0];
 
-        const userId = req.id;
-        let user = await userdb.findOne({ _id: userId });
+    if (resume && req.role !== "student") throw new AppError(403, "Only students can add a resume");
 
-        // Check if the user exists immediately
-        if (!user) {
-            return res.status(400).json({
-                message: "User not found",
-                success: false
-            });
-        }
-
-        // Process file uploads only if files are present
-        if (files) {
-            // If req.files is not an array, assume it is an object with keys (e.g., "resume", "profilepic")
-            if (!Array.isArray(files)) {
-                for (const field in files) {
-                    if (Object.prototype.hasOwnProperty.call(files, field)) {
-                        let fileArray = files[field];
-                        for (const file of fileArray) {
-                            const fileURI = getUri(file);
-                            try {
-                                const cloudResponse = await uploadFile(fileURI);
-                                if (field === "resume") {
-                                    user.profile.resume = cloudResponse.secure_url;
-                                    user.profile.resumeOriginalName = file.originalname;
-                                } else if (field === "profilepic") {
-                                    user.profile.profilepic = cloudResponse.secure_url;
-                                }
-                            } catch (error) {
-                                dbgr(`Error uploading ${file.originalname}: ${error.message}`);
-                            }
-                        }
-                    }
-                }
-            } else {
-                for (const file of files) {
-                    dbgr("Uploading file:", file.originalname);
-                    const fileURI = getUri(file);
-                    try {
-                        const cloudResponse = await uploadFile(fileURI);
-                        if (file.fieldname === "resume") {
-                            user.profile.resume = cloudResponse.secure_url;
-                        } else if (file.fieldname === "profilepic") {
-                            user.profile.profilepic = cloudResponse.secure_url;
-                        }
-                    } catch (error) {
-                        dbgr(`Error uploading ${file.originalname}: ${error.message}`);
-                    }
-                }
-            }
-        }
-
-        // Update user data from req.body
-        if (fullname) user.fullname = fullname;
-        if (email) user.email = email;
-        if (contact) user.contact = contact;
-        if (bio) user.profile.bio = bio;
-        if (skills) {
-            // Assuming skills is a comma-separated string
-            const skillsArray = skills.split(",").map(s => s.trim());
-            user.profile.skills = skillsArray;
-        }
-
-        // Save all changes once
-        await user.save();
-
-        // Prepare the response object
-        const responseUser = {
-            _id: user._id,
-            fullname: user.fullname,
-            email: user.email,
-            role: user.role,
-            contact: user.contact,
-            profile: user.profile
-        };
-
-        return res.status(200).json({
-            message: "Profile updated successfully",
-            user: responseUser,
-            success: true
-        });
-    } catch (err) {
-        dbgr(err.message);
-        return res.status(500).json({
-            message: err.message,
-            success: false
-        });
+    const before = await userdb.findById(req.id).lean();
+    const changes = { fullname, contact, "profile.bio": bio, "profile.skills": skills };
+    if (email && email !== before.email.toLowerCase()) {
+        const others = (await findByEmail(email)).filter((user) => !user._id.equals(req.id));
+        if (others.length) throw new AppError(409, EMAIL_TAKEN, { email: EMAIL_TAKEN });
+        changes.email = email;
+        changes.emailNormalized = email;
     }
 
-}
+    const saved = [];
+    try {
+        if (photo) {
+            const file = await saveFile(photo, { folder: "profile-photos" });
+            saved.push(file);
+            changes["profile.profilepic"] = file.url;
+        }
+        if (resume) {
+            const file = await saveFile(resume, { folder: "resumes", isPrivate: true, name: "resume" });
+            saved.push(file);
+            changes["profile.resumeFile"] = file;
+            changes["profile.resumeOriginalName"] = resume.originalname.slice(0, 120);
+        }
+
+        // Mongoose leaves out undefined values, so only the fields that were sent change.
+        const user = await userdb.findByIdAndUpdate(
+            req.id,
+            { $set: changes, ...(resume && { $unset: { "profile.resume": 1 } }) },
+            { returnDocument: "after", runValidators: true }
+        );
+
+        if (photo) await removeFile(before.profile?.profilepic);
+        if (resume) await removeFile(before.profile?.resumeFile ?? before.profile?.resume);
+        res.json({ message: "Profile updated", user: selfView(user), success: true });
+    } catch (err) {
+        await Promise.all(saved.map(removeFile));
+        throw err;
+    }
+};
+
+export const deletePhoto = async (req, res) => {
+    const before = await userdb.findByIdAndUpdate(req.id, { "profile.profilepic": "" }, { returnDocument: "before" });
+    await removeFile(before.profile?.profilepic);
+    await sendProfile(req, res, "Photo removed");
+};
+
+export const deleteResume = async (req, res) => {
+    const before = await userdb.findByIdAndUpdate(
+        req.id,
+        { $unset: { "profile.resume": 1, "profile.resumeFile": 1, "profile.resumeOriginalName": 1 } },
+        { returnDocument: "before" }
+    );
+    await removeFile(before.profile?.resumeFile ?? before.profile?.resume);
+    await sendProfile(req, res, "Resume removed");
+};
+
+const sendProfile = async (req, res, message, status = 200) => {
+    const user = await userdb.findById(req.id).lean();
+    res.status(status).json({ message, user: selfView(user), success: true });
+};
+
+// A student is visible to a recruiter once they have applied to one of that recruiter's jobs.
+const canReview = async (recruiterId, studentId) => {
+    const jobs = await applicationdb.find({ applicant: studentId }).distinct("job");
+    return Boolean(await jobdb.exists({ _id: { $in: jobs }, created_by: recruiterId }));
+};
+
+const isMissing = async (url) => {
+    try {
+        const response = await fetch(url, { method: "HEAD", signal: AbortSignal.timeout(4000) });
+        return response.status === 404;
+    } catch {
+        return false;
+    }
+};
+
+export const getResume = async (req, res) => {
+    const isOwner = String(req.id) === req.params.id;
+    if (!isOwner && !(req.role === "recruiter" && await canReview(req.id, req.params.id))) {
+        throw new AppError(403, "You can only open the resumes of people who applied to your jobs");
+    }
+
+    const user = await userdb.findById(req.params.id).select("profile").lean();
+    const { resumeFile, resume: oldUrl, resumeOriginalName } = user?.profile ?? {};
+    if (!resumeFile && !oldUrl) throw new AppError(404, "No resume has been added");
+    if (!resumeFile && await isMissing(oldUrl)) throw new AppError(410, "This resume file is no longer available");
+
+    const links = resumeFile ? privateLinks(resumeFile) : { url: oldUrl, previewUrl: null, expiresAt: null };
+    res.set("Cache-Control", "no-store");
+    res.json({
+        message: "Resume found",
+        resume: { ...links, name: resumeOriginalName || "Resume.pdf" },
+        success: true
+    });
+};
+
+export const addPortfolioItem = async (req, res) => {
+    const upload = req.files?.file?.[0];
+    if (!upload) throw new AppError(400, "Choose an image or video", { file: "Choose an image or video" });
+
+    const owner = { _id: req.id };
+    const full = () => new AppError(409, `A portfolio can have ${PORTFOLIO.total} items, including ${PORTFOLIO.video} video`);
+    if (!await hasRoom(userdb, owner, PORTFOLIO_PATH, upload.kind, PORTFOLIO)) throw full();
+
+    const file = await saveFile(upload, { folder: "portfolios" });
+    if (!await addItem(userdb, owner, PORTFOLIO_PATH, { ...req.body, file }, PORTFOLIO)) throw full();
+    await sendProfile(req, res, "Added to your portfolio", 201);
+};
+
+export const updatePortfolioItem = async (req, res) => {
+    const { title, description, link } = req.body;
+    const { matchedCount } = await userdb.updateOne(
+        { _id: req.id, "profile.portfolio._id": req.params.itemId },
+        { $set: {
+            "profile.portfolio.$.title": title,
+            "profile.portfolio.$.description": description,
+            "profile.portfolio.$.link": link
+        } }
+    );
+    if (!matchedCount) throw new AppError(404, "Not found");
+    await sendProfile(req, res, "Portfolio item updated");
+};
+
+export const reorderPortfolio = async (req, res) => {
+    await reorderItems(userdb, { _id: req.id }, PORTFOLIO_PATH, req.body.order);
+    await sendProfile(req, res, "Portfolio order saved");
+};
+
+export const deletePortfolioItem = async (req, res) => {
+    await removeItem(userdb, { _id: req.id }, PORTFOLIO_PATH, req.params.itemId);
+    await sendProfile(req, res, "Portfolio item removed");
+};
+
+export const getSavedJobs = async (req, res) => {
+    const { savedJobs = [] } = await userdb.findById(req.id).select("savedJobs").lean();
+    const jobs = await jobdb.find({ _id: { $in: savedJobs } }).populate("company").lean();
+    // Most recently saved first.
+    const position = new Map(savedJobs.map((id, index) => [String(id), index]));
+    jobs.sort((a, b) => position.get(String(b._id)) - position.get(String(a._id)));
+    res.json({ message: "Saved jobs found", jobs: await withActivity(jobs, req), success: true });
+};
+
+export const saveJob = async (req, res) => {
+    if (!await jobdb.exists({ _id: req.params.id })) throw new AppError(404, "Job not found");
+    const { matchedCount } = await userdb.updateOne(
+        { _id: req.id, [`savedJobs.${SAVED_JOBS - 1}`]: { $exists: false } },
+        { $addToSet: { savedJobs: req.params.id } }
+    );
+    if (!matchedCount) throw new AppError(409, `You can save up to ${SAVED_JOBS} jobs`);
+    res.json({ message: "Job saved", saved: true, success: true });
+};
+
+export const unsaveJob = async (req, res) => {
+    await userdb.updateOne({ _id: req.id }, { $pull: { savedJobs: req.params.id } });
+    res.json({ message: "Job removed from your saved list", saved: false, success: true });
+};

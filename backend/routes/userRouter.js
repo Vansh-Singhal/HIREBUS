@@ -1,13 +1,52 @@
 import express from "express";
-import { loginUser, logoutUser, registerUser, updateProfile } from "../controllers/user.js";
-import isLoggedIn from "../middlewares/isLoggedIn.js";
-import { multipleUploads, singleUpload } from "../middlewares/multer.js";
+import {
+    addPortfolioItem, deletePhoto, deletePortfolioItem, deleteResume, getMe, getResume, getSavedJobs, loginUser,
+    logoutUser, registerUser, reorderPortfolio, saveJob, unsaveJob, updatePortfolioItem, updateProfile
+} from "../controllers/user.js";
+import isLoggedIn, { requireRole } from "../middlewares/isLoggedIn.js";
+import { acceptUploads } from "../middlewares/multer.js";
+import { authLimiter, loginLimiter, uploadLimiter } from "../middlewares/rateLimit.js";
+import { checkId, validateBody } from "../middlewares/validate.js";
+import { loginSchema, orderSchema, portfolioItemSchema, profileSchema, registerSchema } from "../validators/user.js";
+
 const userRouter = express.Router();
+const student = [isLoggedIn, requireRole("student")];
 
+userRouter.param("id", checkId);
+userRouter.param("itemId", checkId);
 
-userRouter.post("/register",singleUpload,registerUser);
-userRouter.post("/login",loginUser);
-userRouter.put("/profile/update",multipleUploads,isLoggedIn,updateProfile);
-userRouter.get("/logout",isLoggedIn,logoutUser);
+userRouter.post("/register", authLimiter, acceptUploads({ file: ["image"] }), validateBody(registerSchema), registerUser);
+userRouter.post("/login", authLimiter, loginLimiter, validateBody(loginSchema), loginUser);
+userRouter.post("/logout", logoutUser);
+
+userRouter.get("/me", isLoggedIn, getMe);
+userRouter.put(
+    "/profile/update",
+    isLoggedIn,
+    uploadLimiter,
+    acceptUploads({ profilepic: ["image"], resume: ["pdf"] }),
+    validateBody(profileSchema),
+    updateProfile
+);
+userRouter.delete("/profile/photo", isLoggedIn, deletePhoto);
+userRouter.delete("/profile/resume", student, deleteResume);
+
+userRouter.post(
+    "/portfolio",
+    student,
+    uploadLimiter,
+    acceptUploads({ file: ["image", "video"] }),
+    validateBody(portfolioItemSchema),
+    addPortfolioItem
+);
+userRouter.put("/portfolio/order", student, validateBody(orderSchema), reorderPortfolio);
+userRouter.put("/portfolio/:itemId", student, validateBody(portfolioItemSchema), updatePortfolioItem);
+userRouter.delete("/portfolio/:itemId", student, deletePortfolioItem);
+
+userRouter.get("/saved", student, getSavedJobs);
+userRouter.post("/saved/:id", student, saveJob);
+userRouter.delete("/saved/:id", student, unsaveJob);
+
+userRouter.get("/:id/resume", isLoggedIn, getResume);
 
 export default userRouter;
