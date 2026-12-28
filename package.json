@@ -9,6 +9,7 @@
     "build": "npm install && npm install --prefix frontend --include=dev && npm run build --prefix frontend",
     "start": "node backend/app.js",
     "lint": "eslint .",
+    "pretest": "node backend/tests/helpers/download.js",
     "test": "node --import ./backend/tests/helpers/setup.js --test --test-concurrency=4 \"backend/tests/*.test.js\"",
     "seed": "node backend/scripts/seed.js",
     "migrate": "node backend/scripts/migrate.js"
