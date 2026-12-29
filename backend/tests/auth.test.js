@@ -124,9 +124,13 @@ test("repeated wrong passwords are slowed down for that account only", async () 
 
 test("no other spelling of an email gets around its sign-in limit", async () => {
     await signUp("student", { email: "strasse@example.com" });
-    // The database's comparison ignores or folds all of these.
+    // An account from before the migration, which is found through the database's comparison.
+    await users().insertOne({ fullname: "Old", email: "Altstrasse@example.com", contact: 9876543210, role: "student", password: await bcrypt.hash(PASSWORD, 4) });
+    assert.equal((await signIn("altstrasse@example.com")).status, 200);
+    // That comparison ignores or folds all of these.
     for (const email of ["ｓtrasse", "straße", "stra\u034fsse", "stras\ufe0fse", "stra\u200bsse", "stra\u00adsse"]) {
         assert.equal((await signIn(`${email}@example.com`)).status, 401, "the right password doesn't help");
+        assert.equal((await signIn(`alt${email}@example.com`)).status, 401, "nor for an old account");
     }
     for (let i = 0; i < 10; i += 1) await signIn(i % 2 ? " STRASSE@example.com " : "strasse@example.com", "wrong");
     assert.equal((await signIn("Strasse@Example.com")).status, 429);
