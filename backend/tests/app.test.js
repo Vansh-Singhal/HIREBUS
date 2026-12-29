@@ -14,3 +14,8 @@ test("responses carry security headers", async () => {
 test("missing assets are a 404 and not the page", async () => {
     assert.equal((await request(app).get("/assets/gone.js")).status, 404);
 });
+
+test("the health check tells callers their address, and a header can't fake it", async () => {
+    const { body } = await request(app).get("/api/health").set("X-Forwarded-For", "203.0.113.9").expect(200);
+    assert.match(body.address, /127\.0\.0\.1|::1/);
+});

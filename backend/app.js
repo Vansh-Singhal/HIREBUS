@@ -43,8 +43,11 @@ app.use(compression());
 app.use(express.json({ limit: "100kb" }));
 app.use(cookieParser());
 
+// Also tells callers their own address as the server sees it. If that is wrong after
+// a deployment, sign-in limits count the wrong visitor: see TRUST_PROXY in the README.
 app.get("/api/health", (req, res) => {
-    res.json({ message: "The API is running", success: true });
+    res.set("Cache-Control", "no-store");
+    res.json({ message: "The API is running", address: req.ip, success: true });
 });
 if (env.storageDriver === "local") {
     const { serveFile } = await import("./services/storage/local.js");
