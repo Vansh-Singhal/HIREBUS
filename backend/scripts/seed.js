@@ -3,13 +3,16 @@
 //   npm run seed
 import bcrypt from "bcrypt";
 import mongoose from "mongoose";
+import path from "path";
 import { fileURLToPath } from "url";
 import connectdb, { ensureIndexes } from "../config/mongoose-connection.js";
 import { applicationdb } from "../models/application.js";
 import { companydb } from "../models/company.js";
 import { jobdb } from "../models/job.js";
 import { userdb } from "../models/user.js";
-import { removeFile } from "../services/storage/index.js";
+import { removeFile, saveFile } from "../services/storage/index.js";
+import { detectKind } from "../utils/fileKind.js";
+import env from "../config/env.js";
 import { requireDevDatabase } from "./devOnly.js";
 import * as data from "./seedData.js";
 
@@ -27,6 +30,32 @@ const removeStoredFiles = async () => {
     for (const file of files) await removeFile(file);
 };
 
+const upload = async (name, options) => {
+    const file = path.join(import.meta.dirname, "media", name);
+    return saveFile({ path: file, originalname: name, kind: await detectKind(file) }, options);
+};
+
+// Keeps the order of the list while its files upload together.
+const uploadItems = (items, folder) => Promise.all(
+    items.map(async ({ file, ...details }) => ({ ...details, file: await upload(file, { folder }) }))
+);
+
+// The database is usable without pictures, so seeding works before uploads are set up.
+const canUpload = env.storageDriver === "local" || Boolean(env.cloudinary.apiSecret);
+
+const personMedia = async ({ resume, portfolio = [] }) => (canUpload ? {
+    ...(resume && {
+        resumeFile: await upload(resume, { folder: "resumes", isPrivate: true, name: "resume" }),
+        resumeOriginalName: resume
+    }),
+    portfolio: await uploadItems(portfolio, "portfolios")
+} : {});
+
+const companyMedia = async ({ logo, gallery }) => (canUpload ? {
+    logo: (await upload(logo, { folder: "company-logos" })).url,
+    gallery: await uploadItems(gallery, "company-galleries")
+} : {});
+
 export const seed = async () => {
     // Checked again here, on the database that is really connected.
     requireDevDatabase(mongoose.connection.name);
@@ -36,16 +65,21 @@ export const seed = async () => {
     await ensureIndexes();
 
     const password = await bcrypt.hash(data.DEMO_PASSWORD, 10);
-    const addUser = (role) => ({ bio, skills, email, ...person }) => userdb.create({
-        ...person, role, password, email, emailNormalized: email, profile: { bio, skills }
+    const addUser = (role) => async ({ bio, skills, email, resume, portfolio, ...person }) => userdb.create({
+        ...person,
+        role,
+        password,
+        email,
+        emailNormalized: email,
+        profile: { bio, skills, ...await personMedia({ resume, portfolio }) }
     });
     const recruiters = await Promise.all(data.recruiters.map(addUser("recruiter")));
     const students = await Promise.all(data.students.map(addUser("student")));
 
     const jobs = new Map();
-    for (const { jobs: openings, recruiter, ...details } of data.companies) {
+    for (const { jobs: openings, recruiter, logo, gallery, ...details } of data.companies) {
         const userId = recruiters[recruiter]._id;
-        const company = await companydb.create({ ...details, userId });
+        const company = await companydb.create({ ...details, ...await companyMedia({ logo, gallery }), userId });
         for (const { hoursAgo: age, ...opening } of openings) {
             const job = await jobdb.create({
                 location: details.location, ...opening, company: company._id, created_by: userId, createdAt: hoursAgo(age)
@@ -81,6 +115,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
     await connectdb();
     const counts = await seed();
     console.log(`Added ${Object.entries(counts).map(([name, count]) => `${count} ${name}`).join(", ")}.`);
+    if (!canUpload) console.log("Pictures were left out, because uploads are not set up. See .env.example.");
     console.log(`Sign in as ${data.students[0].email} or ${data.recruiters[0].email} with the password "${data.DEMO_PASSWORD}".`);
     await mongoose.disconnect();
 }

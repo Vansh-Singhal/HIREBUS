@@ -1,11 +1,13 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import mongoose from "mongoose";
-import { app, request } from "./helpers/app.js";
+import { app, request, storedFiles } from "./helpers/app.js";
 import { requireDevDatabase } from "../scripts/devOnly.js";
 import { migrate } from "../scripts/migrate.js";
 import { seed } from "../scripts/seed.js";
-import { DEMO_PASSWORD, students } from "../scripts/seedData.js";
+import * as data from "../scripts/seedData.js";
+
+const { DEMO_PASSWORD, students } = data;
 
 test("seed scripts refuse any database that isn't clearly for development", () => {
     for (const name of [undefined, "", "test", "_dev", "nextstop", "nextstop_dev_live"]) {
@@ -52,4 +54,9 @@ test("the seed data loads, and loading it again replaces it", async () => {
     assert.equal(body.total, counts.jobs);
     const signIn = await request(app).post("/api/user/login").send({ email: students[0].email, password: DEMO_PASSWORD });
     assert.equal(signIn.status, 200);
+    assert.equal(signIn.body.user.profile.portfolio.length, students[0].portfolio.length);
+
+    const uploads = data.companies.flatMap(({ gallery }) => [1, ...gallery]).length
+        + students.flatMap(({ resume, portfolio = [] }) => [...(resume ? [1] : []), ...portfolio]).length;
+    assert.equal((await storedFiles()).length, uploads, "the first run's files are deleted");
 });
