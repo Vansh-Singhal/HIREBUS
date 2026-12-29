@@ -93,9 +93,9 @@ export const updateProfile = async (req, res) => {
 
     if (resume && req.role !== "student") throw new AppError(403, "Only students can add a resume");
 
-    const before = await userdb.findById(req.id).lean();
+    const current = await userdb.findById(req.id).lean();
     const changes = { fullname, contact, "profile.bio": bio, "profile.skills": skills };
-    if (email && email !== before.email.toLowerCase()) {
+    if (email && email !== current.email.toLowerCase()) {
         const others = (await findByEmail(email)).filter((user) => !user._id.equals(req.id));
         if (others.length) throw new AppError(409, EMAIL_TAKEN, { email: EMAIL_TAKEN });
         changes.email = email;
@@ -117,19 +117,20 @@ export const updateProfile = async (req, res) => {
         }
 
         // Mongoose leaves out undefined values, so only the fields that were sent change.
-        const user = await userdb.findByIdAndUpdate(
+        // The files to delete come from the update itself, so changes made together clean up after each other.
+        const before = await userdb.findByIdAndUpdate(
             req.id,
             { $set: changes, ...(resume && { $unset: { "profile.resume": 1 } }) },
-            { returnDocument: "after", runValidators: true }
+            { returnDocument: "before", runValidators: true }
         );
 
         if (photo) await removeFile(before.profile?.profilepic);
         if (resume) await removeFile(before.profile?.resumeFile ?? before.profile?.resume);
-        res.json({ message: "Profile updated", user: selfView(user), success: true });
     } catch (err) {
         await Promise.all(saved.map(removeFile));
         throw err;
     }
+    await sendProfile(req, res, "Profile updated");
 };
 
 export const deletePhoto = async (req, res) => {

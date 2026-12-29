@@ -1,5 +1,5 @@
 import { COMPANIES_PER_RECRUITER, GALLERY } from "../config/limits.js";
-import { companydb } from "../models/company.js";
+import { ANY_CASE, companydb } from "../models/company.js";
 import { jobdb } from "../models/job.js";
 import { contains, deleteJobs, withActivity } from "../services/jobs.js";
 import { addItem, hasRoom, removeItem, reorderItems } from "../services/mediaList.js";
@@ -18,17 +18,22 @@ export const requireOwnCompany = async (req, res, next) => {
     next();
 };
 
+const checkNameIsFree = async (name, field, exceptId) => {
+    if (!await companydb.exists({ name, _id: { $ne: exceptId } }).collation(ANY_CASE)) return;
+    const message = "A company with this name already exists";
+    throw new AppError(409, message, { [field]: message });
+};
+
+const tooMany = () => new AppError(409, `You can create up to ${COMPANIES_PER_RECRUITER} companies`);
+
 export const registerCompany = async (req, res) => {
     const { companyName, website, description, location } = req.body;
     const logo = req.files?.logo?.[0];
 
     if (await companydb.countDocuments({ userId: req.id }) >= COMPANIES_PER_RECRUITER) {
-        throw new AppError(409, `You can create up to ${COMPANIES_PER_RECRUITER} companies`);
+        throw tooMany();
     }
-    if (await companydb.exists({ name: companyName }).collation({ locale: "en", strength: 2 })) {
-        const message = "A company with this name already exists";
-        throw new AppError(409, message, { companyName: message });
-    }
+    await checkNameIsFree(companyName, "companyName");
 
     const file = logo && await saveFile(logo, { folder: "company-logos" });
     try {
@@ -40,6 +45,12 @@ export const registerCompany = async (req, res) => {
             logo: file?.url,
             userId: req.id
         });
+        // Requests sent together can all pass the check above, so the extra ones go again.
+        const kept = await companydb.find({ userId: req.id }).sort({ _id: 1 }).limit(COMPANIES_PER_RECRUITER).distinct("_id");
+        if (!kept.some((id) => id.equals(company._id))) {
+            await companydb.deleteOne({ _id: company._id });
+            throw tooMany();
+        }
         res.status(201).json({ message: "Company created", company: ownerView(company), success: true });
     } catch (err) {
         await removeFile(file);
@@ -112,6 +123,7 @@ export const getCompanyById = async (req, res) => {
 export const updateCompany = async (req, res) => {
     const { name, description, website, location } = req.body;
     const logo = req.files?.logo?.[0];
+    if (name) await checkNameIsFree(name, "name", req.params.id);
 
     const file = logo && await saveFile(logo, { folder: "company-logos" });
     try {

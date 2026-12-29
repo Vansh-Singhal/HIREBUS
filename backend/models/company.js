@@ -25,5 +25,8 @@ const companySchema = mongoose.Schema({
 }, { timestamps: true });
 
 companySchema.index({ userId: 1 });
+// "Lake" and "LAKE" are the same name.
+export const ANY_CASE = { locale: "en", strength: 2 };
+companySchema.index({ name: 1 }, { name: "name_any_case", unique: true, collation: ANY_CASE });
 
 export const companydb = mongoose.model("Company", companySchema);

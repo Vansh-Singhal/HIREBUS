@@ -151,12 +151,20 @@ test("records from the old version load with fields and relations missing", asyn
     }
 });
 
+test("a zero byte in a search finds nothing strange", async () => {
+    assert.equal((await request(app).get("/api/job/get?keyword=%00")).status, 200);
+});
+
 test("every bad request gets a JSON answer", async () => {
     const agent = await signUp("recruiter");
     const cases = [
         [agent.get("/api/job/get/not-an-id"), 404],
         [agent.get("/api/job/get/507f1f77bcf86cd799439011"), 404],
         [agent.get("/api/nothing/here"), 404],
+        [agent.get("/api/job/get/%E0%A4%A"), 400],
+        [agent.post("/api/job/post").set("Content-Type", "application/json").set("Content-Encoding", "odd").send("{}"), 415],
+        [agent.post("/api/company/register").set("Content-Type", "multipart/form-data; boundary=x").send("--x\r\nContent-Dis"), 400],
+        [agent.post("/api/company/register").set("Content-Type", "multipart/form-data").send("--x"), 400],
         [agent.post("/api/job/post").set("Content-Type", "application/json").send("{oops"), 400],
         [agent.post("/api/job/post").send({}), 400],
         [agent.post("/api/job/post").send({ title: "x".repeat(200_000) }), 413]

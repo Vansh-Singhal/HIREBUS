@@ -63,7 +63,7 @@ app.use("/api", apiNotFound);
 app.use("/assets", express.static(path.join(dist, "assets"), { immutable: true, maxAge: "1y", fallthrough: false }));
 app.use(express.static(dist, { index: false, maxAge: "1h" }));
 app.use((req, res, next) => {
-    if (req.method !== "GET") return next();
+    if (!["GET", "HEAD"].includes(req.method)) return next();
     res.set("Cache-Control", "no-cache");
     res.sendFile(path.join(dist, "index.html"), (err) => err && next(err));
 });
@@ -77,7 +77,16 @@ const start = async () => {
         console.error("Could not connect to MongoDB, so the server is stopping:", err.message);
         process.exit(1);
     }
-    app.listen(env.port, () => console.log(`Server running on port ${env.port}`));
+    if (env.jwtKey.length < 32 || env.jwtKey === "a-long-random-string") {
+        console.warn("JWT_KEY is easy to guess. Use at least 32 random characters, or others could sign in as anyone.");
+    }
+    app.listen(env.port, (err) => {
+        if (err) {
+            console.error(`Could not listen on port ${env.port}:`, err.message);
+            process.exit(1);
+        }
+        console.log(`Server running on port ${env.port}`);
+    });
     await ensureIndexes();
 };
 

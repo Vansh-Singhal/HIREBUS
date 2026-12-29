@@ -103,6 +103,13 @@ test("replacing or removing a photo or resume deletes the old file", async () =>
     assert.deepEqual([profile.photo, profile.resume, (await storedFiles()).length], [null, null, 0]);
 });
 
+test("changing a photo many times at once leaves one file", async () => {
+    const student = await signUp("student");
+    await Promise.all(Array.from({ length: 5 }, () => student.put("/api/user/profile/update").attach("profilepic", files.png, "a.png")));
+    assert.equal((await storedFiles()).length, 1);
+    await student.delete("/api/user/profile/photo");
+});
+
 test("a company is saved with its location and can change its logo", async () => {
     const recruiter = await signUp("recruiter");
     const company = await createCompany(recruiter, { companyName: "River" });
@@ -118,6 +125,8 @@ test("a company is saved with its location and can change its logo", async () =>
     const taken = await recruiter.put(path).field("name", "Lake").attach("logo", files.png, "c.png");
     assert.equal(taken.status, 409);
     assert.equal((await storedFiles()).length, 1, "the unused logo was deleted");
+    assert.equal((await recruiter.put(path).send({ name: "LAKE" })).status, 409);
+    assert.equal((await recruiter.put(path).send({ name: "RIVER" })).status, 200, "changing its own capitals is fine");
     assert.equal((await recruiter.post("/api/company/register").send({ companyName: "LAKE", website: "a.co", description: "x", location: "x" })).status, 409);
     await recruiter.delete(`/api/company/delete/${company._id}`);
 });
