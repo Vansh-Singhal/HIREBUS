@@ -72,3 +72,59 @@ test("a recruiter sets up a company, posts a job and accepts an applicant, who s
     await expect(student.getByRole("listitem").filter({ hasText: job }).first()).toContainText("Accepted");
     await other.close();
 });
+
+test("photos moved quickly are saved one at a time, and a delete can't be dismissed halfway", async ({ page }) => {
+    await signUp(page, { name: "Rhea Reorder", role: "recruiter" });
+    await page.goto("/admin/company/create");
+    await page.getByLabel("Company name").fill(`Quickhands ${crypto.randomUUID().slice(0, 8)}`);
+    await page.getByLabel("Website").fill("quick.example");
+    await page.getByLabel("Location").fill("Bhopal, India");
+    await page.getByLabel("Description").fill("We move things.");
+    await page.getByRole("button", { name: "Add company" }).click();
+
+    const photos = page.getByRole("list").filter({ has: page.getByRole("button", { name: /^Delete/ }) }).getByRole("listitem");
+    for (const [index, caption] of ["One", "Two", "Three"].entries()) {
+        await page.getByLabel("Add photo or video").setInputFiles(media("copper-1.webp"));
+        await expect(photos).toHaveCount(index + 1);
+        await page.getByRole("button", { name: `Edit Photo ${index + 1}` }).click();
+        await page.getByRole("textbox", { name: "Caption" }).fill(caption);
+        await page.getByRole("button", { name: "Save", exact: true }).click();
+        await expect(photos.nth(index)).toContainText(caption);
+    }
+
+    // The first save is the slowest, so sending them together would end in the wrong order.
+    let open = 0;
+    let most = 0;
+    let delay = 600;
+    await page.route("**/gallery/order", async (route) => {
+        most = Math.max(most, open += 1);
+        const wait = delay;
+        delay = 50;
+        await new Promise((resolve) => { setTimeout(resolve, wait); });
+        await route.continue();
+        open -= 1;
+    });
+    await page.getByRole("button", { name: "Move Three earlier" }).click();
+    await page.getByRole("button", { name: "Move Three earlier" }).click();
+    await page.getByRole("button", { name: "Move Two earlier" }).click();
+    await expect(photos).toContainText(["Three", "Two", "One"]);
+    await expect.poll(async () => {
+        const { companies: [company] } = await (await page.request.get("/api/company/get")).json();
+        return company.gallery.map(({ caption }) => caption).join();
+    }).toBe("Three,Two,One");
+    expect(most).toBe(1);
+    await expect(photos).toContainText(["Three", "Two", "One"]);
+
+    await page.route("**/gallery/*", async (route) => {
+        await new Promise((resolve) => { setTimeout(resolve, 800); });
+        await route.continue();
+    });
+    await page.getByRole("button", { name: "Delete One" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.getByRole("button", { name: /^Delete/ }).click();
+    await expect(dialog.getByText("Deleting…")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(dialog.getByText("Deleting…")).toBeVisible();
+    await expect(dialog).toHaveCount(0);
+    await expect(photos).toHaveCount(2);
+});

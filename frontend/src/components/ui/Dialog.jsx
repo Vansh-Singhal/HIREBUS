@@ -3,7 +3,8 @@ import { LuX } from 'react-icons/lu';
 import { IconButton } from './Button.jsx';
 
 // The browser's own dialog: it keeps focus inside, closes on Escape and gives focus back.
-const Dialog = ({ open, onClose, title, wide = false, children }) => {
+// `locked` keeps it open while something is being done.
+const Dialog = ({ open, onClose, title, wide = false, locked = false, children }) => {
   const ref = useRef(null);
 
   useEffect(() => {
@@ -17,14 +18,15 @@ const Dialog = ({ open, onClose, title, wide = false, children }) => {
       ref={ref}
       aria-label={title}
       onClose={onClose}
-      onClick={(event) => event.target === ref.current && ref.current.close()}
+      onCancel={(event) => locked && event.preventDefault()}
+      onClick={(event) => event.target === ref.current && !locked && ref.current.close()}
       className={`sheet max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] rounded-panel bg-surface text-ink shadow-overlay ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
     >
       {open && (
         <div className="p-5 sm:p-7">
           <div className="mb-4 flex items-start justify-between gap-4">
             <h2 className="pt-1.5 text-heading">{title}</h2>
-            <IconButton label="Close" icon={LuX} className="-mr-2" onClick={() => ref.current.close()} />
+            <IconButton label="Close" icon={LuX} className="-mr-2" disabled={locked} onClick={() => ref.current.close()} />
           </div>
           {children}
         </div>

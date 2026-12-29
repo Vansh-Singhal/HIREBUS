@@ -20,10 +20,10 @@ const ConfirmDialog = ({ open, onClose, title, confirmLabel, onConfirm, children
   };
 
   return (
-    <Dialog open={open} onClose={onClose} title={title}>
+    <Dialog open={open} onClose={onClose} title={title} locked={busy}>
       <div className="text-muted">{children}</div>
       <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <Button onClick={onClose}>Cancel</Button>
+        <Button disabled={busy} onClick={onClose}>Cancel</Button>
         <Button variant="danger" busy={busy} onClick={confirm}>{busy ? 'Deleting…' : confirmLabel}</Button>
       </div>
     </Dialog>

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { LuArrowLeft, LuArrowRight, LuPencil, LuTrash2 } from 'react-icons/lu';
 import useUpload from '../../hooks/useUpload.js';
 import { IMAGE_ACCEPT, VIDEO_ACCEPT } from '../../utils/files.js';
@@ -20,13 +20,16 @@ const EMPTY = [];
 // Adds, reorders, edits and deletes media. Used for company galleries and portfolios.
 // `onAdd(file, onProgress)`, `onReorder(ids)` and `onDelete(item)` return promises.
 const MediaManager = ({ items = EMPTY, limits, limitText, addLabel, nameOf, onPick, onAdd, onReorder, onEdit, onDelete }) => {
-  // The new order shows straight away, and goes back if it can't be saved.
-  const [draft, setDraft] = useState({ base: items, order: null });
+  // Ids in the order just chosen. It shows straight away, and goes back if it can't be saved.
+  const [draft, setDraft] = useState(null);
+  const saving = useRef({ busy: false, next: null });
   const [dragged, setDragged] = useState(null);
   const [removing, setRemoving] = useState(null);
   const upload = useUpload(['image', 'video']);
-  if (draft.base !== items) setDraft({ base: items, order: null });
-  const shown = draft.order ?? items;
+  if (draft && String(draft) === String(items.map(({ _id }) => _id))) setDraft(null);
+  const shown = draft
+    ? [...draft.map((id) => items.find(({ _id }) => _id === id)).filter(Boolean), ...items.filter(({ _id }) => !draft.includes(_id))]
+    : items;
 
   const count = (kind) => items.filter((item) => item.kind === kind).length;
   const isFull = limits.total
@@ -47,13 +50,25 @@ const MediaManager = ({ items = EMPTY, limits, limitText, addLabel, nameOf, onPi
 
   const reorder = async (from, to) => {
     if (to < 0 || to >= shown.length || from === to) return;
-    const order = move(shown, from, to);
-    setDraft({ base: items, order });
+    const order = move(shown, from, to).map(({ _id }) => _id);
+    setDraft(order);
+    // One request at a time, so an older order can never arrive last.
+    const queue = saving.current;
+    queue.next = order;
+    if (queue.busy) return;
+    queue.busy = true;
     try {
-      await onReorder(order.map(({ _id }) => _id));
+      while (queue.next) {
+        const next = queue.next;
+        queue.next = null;
+        await onReorder(next);
+      }
     } catch (error) {
-      setDraft({ base: items, order: null });
+      queue.next = null;
+      setDraft(null);
       toast.error(error.message);
+    } finally {
+      queue.busy = false;
     }
   };
 
