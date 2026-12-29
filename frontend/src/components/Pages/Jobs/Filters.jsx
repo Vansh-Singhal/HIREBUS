@@ -1,12 +1,15 @@
 import { useState } from 'react';
 import { LuSlidersHorizontal } from 'react-icons/lu';
-import { JOB_TYPES } from '../../../utils/constants.js';
+import { JOB_TYPES, lineFor, OTHER_TYPE } from '../../../utils/constants.js';
 import Button from '../../ui/Button.jsx';
 import { SelectField } from '../../ui/Field.jsx';
 
 const Filters = ({ filters, typeCounts, activeCount, onChange, onClear }) => {
   const [open, setOpen] = useState(false);
   const counts = new Map((typeCounts ?? []).map(({ type, count }) => [type, count]));
+
+  const hasOther = counts.has(OTHER_TYPE) || filters.jobType.includes(OTHER_TYPE);
+  const types = [...Object.keys(JOB_TYPES), ...(hasOther ? [OTHER_TYPE] : [])];
 
   const toggleType = (type) => onChange({
     jobType: filters.jobType.includes(type) ? filters.jobType.filter((name) => name !== type) : [...filters.jobType, type],
@@ -26,7 +29,7 @@ const Filters = ({ filters, typeCounts, activeCount, onChange, onClear }) => {
       <div id="filters" className={`${open ? '' : 'max-lg:hidden'} grid gap-6 max-lg:mt-4 max-lg:rounded-panel max-lg:border-2 max-lg:border-hairline max-lg:bg-surface max-lg:p-5`}>
         <fieldset>
           <legend className="mb-2 font-bold">Job type</legend>
-          {Object.entries(JOB_TYPES).map(([type, { bg }]) => (
+          {types.map((type) => (
             <label key={type} className="flex min-h-11 items-center gap-3">
               <input
                 type="checkbox"
@@ -35,7 +38,7 @@ const Filters = ({ filters, typeCounts, activeCount, onChange, onClear }) => {
                 onChange={() => toggleType(type)}
                 className="size-5 accent-ink"
               />
-              <span aria-hidden="true" className={`${bg} h-2 w-6 rounded-full`} />
+              <span aria-hidden="true" className={`${lineFor(type).bg} h-2 w-6 rounded-full`} />
               <span className="grow">{type}</span>
               <span className="text-small text-muted tabular-nums">
                 <span className="sr-only">, jobs: </span>{counts.get(type) ?? 0}

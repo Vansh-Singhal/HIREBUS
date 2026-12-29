@@ -4,7 +4,7 @@ import { JOB_TYPES, jobdb } from "../models/job.js";
 import { deleteJobs, jobQuery, withActivity } from "../services/jobs.js";
 import { galleryView, jobView } from "../services/views.js";
 import { AppError } from "../utils/errors.js";
-import { JOB_SORTS } from "../validators/job.js";
+import { JOB_SORTS, OTHER_TYPE } from "../validators/job.js";
 
 const owned = (req) => ({ _id: req.params.id, created_by: req.id });
 
@@ -35,7 +35,9 @@ export const updateJob = async (req, res) => {
 export const getAllJobs = async (req, res) => {
     const { jobType, sort, page, limit } = req.filters;
     const base = await jobQuery(req.filters);
-    const query = jobType.length ? { ...base, jobType: { $in: jobType } } : base;
+    const query = jobType.length
+        ? { ...base, $or: [{ jobType: { $in: jobType } }, ...(jobType.includes(OTHER_TYPE) ? [{ jobType: { $nin: JOB_TYPES } }] : [])] }
+        : base;
 
     const [jobs, total, typeCounts] = await Promise.all([
         // The collation sorts titles without regard to capitals.
@@ -43,7 +45,11 @@ export const getAllJobs = async (req, res) => {
         jobdb.countDocuments(query),
         jobdb.aggregate([{ $match: jobdb.find(base).cast(jobdb) }, { $group: { _id: "$jobType", count: { $sum: 1 } } }])
     ]);
-    const counts = new Map(typeCounts.map(({ _id, count }) => [_id, count]));
+    const counts = new Map(JOB_TYPES.map((type) => [type, 0]));
+    for (const { _id, count } of typeCounts) {
+        const type = JOB_TYPES.includes(_id) ? _id : OTHER_TYPE;
+        counts.set(type, (counts.get(type) ?? 0) + count);
+    }
 
     res.json({
         message: "Jobs found",
@@ -52,7 +58,7 @@ export const getAllJobs = async (req, res) => {
         page,
         pages: Math.max(1, Math.ceil(total / limit)),
         // How many jobs each type would show with the other filters left as they are.
-        jobTypes: JOB_TYPES.map((type) => ({ type, count: counts.get(type) ?? 0 })),
+        jobTypes: [...counts].map(([type, count]) => ({ type, count })),
         success: true
     });
 };

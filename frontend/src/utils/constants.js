@@ -15,5 +15,6 @@ export const JOB_TYPES = {
   Remote: { bg: 'bg-line-remote', color: 'var(--line-remote)' },
 };
 
-// Older data may hold a type that isn't in the list.
+// The filter for older jobs, whose type may not be in the list.
+export const OTHER_TYPE = 'Other';
 export const lineFor = (jobType) => JOB_TYPES[jobType] ?? { bg: 'bg-muted', color: 'var(--muted)' };

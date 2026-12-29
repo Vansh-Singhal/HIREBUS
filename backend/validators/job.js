@@ -28,10 +28,13 @@ export const JOB_SORTS = {
     title: { title: 1, _id: 1 }
 };
 
+// Stands for whatever older jobs hold that isn't in the list.
+export const OTHER_TYPE = "Other";
+
 export const jobFiltersSchema = z.object({
     keyword: filterText.default(""),
     location: filterText.default(""),
-    jobType: filterText.default("").transform((value) => value.split(",").filter((type) => JOB_TYPES.includes(type))),
+    jobType: filterText.default("").transform((value) => value.split(",").filter((type) => type === OTHER_TYPE || JOB_TYPES.includes(type))),
     company: id("Unknown company").optional(),
     postedWithin: z.coerce.number().int().min(1).max(365).optional().catch(undefined),
     sort: z.enum(Object.keys(JOB_SORTS)).catch("newest"),

@@ -19,3 +19,9 @@ test("the health check tells callers their address, and a header can't fake it",
     const { body } = await request(app).get("/api/health").set("X-Forwarded-For", "203.0.113.9").expect(200);
     assert.match(body.address, /127\.0\.0\.1|::1/);
 });
+
+test("a HEAD request gets the same answer as the page", async () => {
+    const [head, get] = [await request(app).head("/jobs"), await request(app).get("/jobs")];
+    assert.equal(head.status, get.status);
+    assert.equal(head.headers["content-type"], get.headers["content-type"]);
+});

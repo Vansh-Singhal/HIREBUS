@@ -37,6 +37,18 @@ test("jobs can be searched, filtered, sorted and paged", async () => {
     assert.deepEqual([filtered.total, count("Remote"), count("Internship"), count("Full-time")], [1, 1, 1, 0]);
 });
 
+test("job types from the old version are counted and can be filtered as Other", async () => {
+    await postSome();
+    assert.equal((await search({})).jobTypes.length, 5);
+    await collection("jobs").updateOne({ title: "Analyst" }, { $set: { jobType: "full time, office" } });
+
+    const { total, jobTypes } = await search({});
+    assert.equal(jobTypes.reduce((sum, { count }) => sum + count, 0), total);
+    assert.deepEqual(jobTypes.at(-1), { type: "Other", count: 1 });
+    assert.deepEqual(titles(await search({ jobType: "Other" })), ["Analyst"]);
+    assert.deepEqual(titles(await search({ jobType: "Other,Internship" })), ["Analyst", "Designer (UI)"]);
+});
+
 test("a search is plain text, never a pattern or a query", async () => {
     await postSome();
     assert.deepEqual(titles(await search({ keyword: "(" })), ["Designer (UI)"]);
