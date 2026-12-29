@@ -30,6 +30,8 @@ test("a tab left open waits for the server to wake up again", async ({ page }) =
         await awake;
         await route.continue();
     });
+    // Any answer still on its way would show that the server is awake.
+    await page.waitForLoadState("networkidle");
     await page.clock.fastForward("16:00");
     await page.getByRole("button", { name: "Save details" }).click();
     await page.clock.fastForward(45_000);
@@ -54,6 +56,8 @@ test("an upload after a long pause has time for waking and for storing", async (
         await awake;
         await route.continue();
     });
+    // Any answer still on its way would show that the server is awake.
+    await page.waitForLoadState("networkidle");
     await page.clock.fastForward("16:00");
     await page.getByLabel("Add photo").setInputFiles(media("copper-1.webp"));
     await leaving;

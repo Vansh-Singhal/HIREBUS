@@ -172,3 +172,25 @@ test("downloading an old resume, which has no download link, stays in the app", 
     await after(500);
     await expect(page).toHaveURL(/\/profile$/);
 });
+
+test("one quick click opens a company, and a first touch only unfolds it", async ({ page, browser, baseURL }) => {
+    const last = (on) => on.getByRole("main").getByRole("listitem").getByRole("link").last();
+    // Some computers with a mouse say that they can't point at things.
+    await page.addInitScript(() => {
+        const { matchMedia } = window;
+        window.matchMedia = (query) => matchMedia.call(window, query === "(hover: none)" ? "all" : query);
+    });
+    await page.goto("/browse");
+    await last(page).click();
+    await expect(page).toHaveURL(/\/company\/\w+$/);
+
+    const phone = await browser.newContext({ baseURL, hasTouch: true, isMobile: true, viewport: { width: 360, height: 780 } });
+    const tab = await phone.newPage();
+    await tab.goto("/browse");
+    await last(tab).tap();
+    await expect(tab.getByRole("main").getByRole("listitem").last()).toHaveClass(/is-open/);
+    await expect(tab).toHaveURL(/\/browse$/);
+    await last(tab).tap();
+    await expect(tab).toHaveURL(/\/company\/\w+$/);
+    await phone.close();
+});
