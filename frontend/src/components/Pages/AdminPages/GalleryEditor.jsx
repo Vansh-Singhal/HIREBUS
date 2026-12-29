@@ -19,12 +19,12 @@ const CaptionForm = ({ companyId, item, onDone }) => {
     onDone();
   });
   return (
-    <form {...formProps} className="grid gap-4">
+    <form {...formProps} className="grid gap-3">
       <Notice tone="error">{errors.form}</Notice>
       <TextField label="Caption" name="caption" maxLength={140} defaultValue={item.caption} error={errors.caption} hint="Say what the picture shows. Screen readers read it out." />
-      <div className="flex justify-end gap-3">
-        <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" busy={busy}>Save</Button>
+      <div className="mt-3 flex gap-2 *:flex-1">
+        <Button variant="soft" onClick={onDone}>Cancel</Button>
+        <Button type="submit" busy={busy}>Save</Button>
       </div>
     </form>
   );
@@ -41,6 +41,7 @@ const GalleryEditor = ({ company }) => {
     <>
       <MediaManager
         items={company.gallery}
+        hasCover
         limits={GALLERY}
         limitText={`Up to ${GALLERY.image} photos and ${GALLERY.video} video of up to ${VIDEO_SECONDS} seconds and 20 MB. The first photo is the cover.`}
         addLabel="Add photo or video"

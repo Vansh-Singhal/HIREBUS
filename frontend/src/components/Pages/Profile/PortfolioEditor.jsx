@@ -25,8 +25,8 @@ const FilePreview = ({ file }) => {
   }, [file]);
   if (!url) return <div className="h-44" />;
   return file.type.startsWith('video/')
-    ? <video src={url} muted controls className="h-44 w-full rounded-control bg-panel object-contain" />
-    : <img src={url} alt="" className="h-44 w-full rounded-control bg-sunken object-contain" />;
+    ? <video src={url} muted controls className="h-44 w-full rounded-3xl bg-soft object-contain" />
+    : <img src={url} alt="" className="h-44 w-full rounded-3xl bg-soft object-contain" />;
 };
 
 // Adds a new item when `file` is given, or edits `item`.
@@ -37,7 +37,7 @@ const ItemForm = ({ file, item, onDone }) => {
   const { errors, busy, formProps } = useForm(async (values) => {
     if (item) {
       await update({ itemId: item._id, ...values }).unwrap();
-      toast.success('Portfolio item saved');
+      toast.success('Portfolio piece saved');
       onDone();
       return;
     }
@@ -58,16 +58,16 @@ const ItemForm = ({ file, item, onDone }) => {
   });
 
   return (
-    <form {...formProps} className="grid gap-4">
+    <form {...formProps} className="grid gap-3">
       {file && <FilePreview file={file} />}
       <Notice tone="error">{errors.form ?? upload.error}</Notice>
       <TextField label="Title" name="title" required maxLength={80} defaultValue={item?.title} error={errors.title} />
       <TextArea label="Description" name="description" optional rows={3} maxLength={400} defaultValue={item?.description} error={errors.description} />
       <TextField label="Link" name="link" optional inputMode="url" autoComplete="off" placeholder="example.com/project" defaultValue={item?.link} error={errors.link} />
-      {upload.busy && <div><ProgressBar value={upload.value} label="Upload progress" /><p className="mt-1 text-small font-semibold">{upload.label}</p></div>}
-      <div className="flex flex-wrap justify-end gap-3">
-        <Button onClick={onDone}>Cancel</Button>
-        <Button type="submit" variant="primary" busy={busy}>{item ? 'Save' : 'Add to portfolio'}</Button>
+      {upload.busy && <div><ProgressBar value={upload.value} label="Upload progress" /><p className="mt-1.5 text-small">{upload.label}</p></div>}
+      <div className="mt-3 flex flex-wrap gap-2 *:flex-1">
+        <Button variant="soft" onClick={onDone}>Cancel</Button>
+        <Button type="submit" busy={busy}>{item ? 'Save' : 'Add to portfolio'}</Button>
       </div>
     </form>
   );
@@ -85,7 +85,7 @@ const PortfolioEditor = () => {
       <MediaManager
         items={user.profile.portfolio}
         limits={PORTFOLIO}
-        limitText={`Up to ${PORTFOLIO.total} items. One can be a video, up to ${VIDEO_SECONDS} seconds and 20 MB.`}
+        limitText={`Up to ${PORTFOLIO.total} pieces. One can be a video, up to ${VIDEO_SECONDS} seconds and 20 MB.`}
         addLabel="Add image or video"
         nameOf={(item) => item.title}
         onPick={(file) => setForm({ file })}
@@ -93,7 +93,7 @@ const PortfolioEditor = () => {
         onEdit={(item) => setForm({ item })}
         onDelete={(item) => remove({ itemId: item._id }).unwrap()}
       />
-      <Dialog open={Boolean(form)} onClose={() => setForm(null)} title={form?.item ? 'Edit portfolio item' : 'Add to your portfolio'}>
+      <Dialog open={Boolean(form)} onClose={() => setForm(null)} title={form?.item ? 'Edit this piece' : 'Add to your portfolio'}>
         {form && <ItemForm {...form} onDone={() => setForm((now) => (now === form ? null : now))} />}
       </Dialog>
     </>

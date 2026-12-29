@@ -10,8 +10,8 @@ import Button from '../ui/Button.jsx';
 const WrongRole = ({ role, own }) => {
   usePageTitle(`For ${role}s`);
   return (
-    <div className="wrap pt-12">
-      <EmptyState headingLevel="h1" title={`This page is for ${role}s`} action={<Button variant="primary" to="/">Go to the home page</Button>}>
+    <div className="wrap page">
+      <EmptyState headingLevel="h1" title={`This page is for ${role}s`} action={<Button to="/">Go to the home page</Button>}>
         You’re signed in as a {own}.
       </EmptyState>
     </div>
@@ -26,9 +26,9 @@ const RequireRole = ({ role }) => {
 
   if (error && !ready) {
     const retry = () => dispatch(userApi.endpoints.me.initiate(undefined, { subscribe: false, forceRefetch: true }));
-    return <div className="wrap pt-12"><ErrorState error={error} onRetry={retry} title="We couldn’t check your account" /></div>;
+    return <div className="wrap page"><ErrorState error={error} onRetry={retry} title="We couldn’t check your account" /></div>;
   }
-  if (!ready) return <div className="wrap pt-12"><LoadingRows /></div>;
+  if (!ready) return <div className="wrap page"><LoadingRows /></div>;
   if (!user) return <Redirect to="/login" from={location.pathname + location.search} />;
   if (role && user.role !== role) return <WrongRole role={role} own={user.role} />;
   return <Outlet />;

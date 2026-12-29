@@ -16,7 +16,7 @@ const router = createBrowserRouter([
   {
     element: <Layout />,
     // While the first page's code downloads.
-    hydrateFallbackElement: <Layout><div className="wrap pt-12"><LoadingRows /></div></Layout>,
+    hydrateFallbackElement: <Layout><div className="wrap page"><LoadingRows /></div></Layout>,
     // Only if the header or footer itself fails.
     errorElement: <main><RouteError /></main>,
     // A page that fails leaves the header and footer working.

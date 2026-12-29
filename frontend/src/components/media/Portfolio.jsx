@@ -10,7 +10,7 @@ const Portfolio = ({ items, name }) => {
 
   return (
     <>
-      <ul className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
+      <ul className="works">
         {items.map((item, index) => (
           <li key={item._id} className="min-w-0">
             <button
@@ -18,14 +18,14 @@ const Portfolio = ({ items, name }) => {
               data-cursor={item.kind === 'video' ? 'Play' : 'View'}
               onClick={() => setOpen(index)}
               aria-label={`${mediaKind(item)}, open ${item.title}`}
-              className="media-tile block w-full overflow-hidden rounded-control"
+              className="zooms"
             >
-              <MediaTile item={item} sizes="(min-width: 640px) 360px, 100vw" className="aspect-4/3 w-full" />
+              <MediaTile item={item} sizes="(min-width: 640px) 360px, 100vw" className="size-full" />
             </button>
-            <h3 className="mt-3 text-body leading-snug font-bold">{item.title}</h3>
+            <h3 className="mt-4 text-row">{item.title}</h3>
             {item.description && <p className="mt-1 text-small text-muted">{item.description}</p>}
             {item.link && (
-              <a href={item.link} target="_blank" rel="noreferrer nofollow" className="text-link mt-1.5 inline-flex max-w-full items-center gap-1.5 text-small font-bold">
+              <a href={item.link} target="_blank" rel="noreferrer nofollow" className="text-link mt-1.5 inline-flex max-w-full items-center gap-1.5 py-1 text-small">
                 <span className="truncate">{shortUrl(item.link)}</span>
                 <LuExternalLink aria-hidden="true" className="size-4 shrink-0" />
               </a>

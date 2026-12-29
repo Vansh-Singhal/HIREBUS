@@ -1,26 +1,36 @@
-const KEY = 'nextstop-theme';
-export const THEMES = ['light', 'dark', 'system'];
+import { paintStop } from '../hooks/useStop.js';
 
-// Private windows can refuse storage. The theme then lasts until the page closes.
-export const savedTheme = () => {
-  try {
-    const theme = localStorage.getItem(KEY);
-    return THEMES.includes(theme) ? theme : 'system';
-  } catch {
-    return 'system';
-  }
+const KEY = 'nextstop-palette';
+
+// `dots` are only for the picker. The colours themselves are in styles/palettes.css.
+export const PALETTES = [
+  { name: 'midnight', label: 'Midnight', text: 'Deep and light blue', ground: '#082338', dots: ['#bbe1fa', '#3282b8', '#0f4c75'] },
+  { name: 'harbour', label: 'Harbour', text: 'Bright, with navy', ground: '#f9f7f7', dots: ['#112d4e', '#3f72af', '#dbe2ef'] },
+  { name: 'pulse', label: 'Pulse', text: 'Dark, with pink and aqua', ground: '#121a2e', dots: ['#ff2e63', '#08d9d6', '#eaeaea'] },
+];
+
+// public/theme.js puts the saved palette on the page before anything is drawn.
+const listeners = new Set();
+export const currentPalette = () => document.documentElement.dataset.palette ?? 'midnight';
+export const subscribe = (listener) => {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
 };
 
-export const applyTheme = (theme) => {
-  if (theme === 'system') delete document.documentElement.dataset.theme;
-  else document.documentElement.dataset.theme = theme;
+const paintBrowser = () => {
+  const { ground } = PALETTES.find(({ name }) => name === currentPalette());
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', ground);
 };
+paintBrowser();
 
-export const saveTheme = (theme) => {
-  applyTheme(theme);
+export const choosePalette = (name) => {
+  document.documentElement.dataset.palette = name;
+  paintBrowser();
+  paintStop(name);
+  listeners.forEach((listener) => listener());
   try {
-    localStorage.setItem(KEY, theme);
+    localStorage.setItem(KEY, name);
   } catch {
-    // Nothing to do: the choice still applies to this page.
+    // Private windows can refuse storage. The choice then lasts until the page closes.
   }
 };

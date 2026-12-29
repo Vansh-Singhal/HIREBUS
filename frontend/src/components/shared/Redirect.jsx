@@ -14,7 +14,7 @@ const Redirect = ({ to, from }) => {
     if (!isLeaving(pathname)) navigate(to, { replace: true, state: from && { from } });
   }, [navigate, to, from, state, key, pathname]);
 
-  return <div className="wrap pt-12"><LoadingRows /></div>;
+  return <div className="wrap page"><LoadingRows /></div>;
 };
 
 export default Redirect;

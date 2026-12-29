@@ -4,18 +4,16 @@ import { useSelector } from 'react-redux';
 const WakeNotice = () => {
   const isSlow = useSelector((state) => state.server === 'slow');
   return (
-    <div role="status">
+    <div role="status" className="pointer-events-none fixed inset-x-3 top-20 z-30 flex justify-center">
       {isSlow && (
-        <div className="border-b-2 border-hairline bg-surface">
-          <div className="wrap flex items-center gap-4 py-3">
-            <span aria-hidden="true" className="wake-line relative block h-1 w-20 shrink-0 rounded-full bg-hairline">
-              <span className="wake-dot absolute -top-1.5 left-0 size-4 rounded-full border-4 border-ink bg-signal" />
-            </span>
-            <p className="text-small">
-              <strong>The server is starting up.</strong> It sleeps when nobody is using it, so the first visit can take
-              up to a minute. The page fills in by itself.
-            </p>
-          </div>
+        <div className="toast glass pointer-events-auto max-w-xl px-5! py-3! text-ink!">
+          <span aria-hidden="true" className="relative h-1 w-20 shrink-0 rounded-full bg-line">
+            <span className="wake-bus absolute -top-1 left-0 h-3 w-7 rounded-full bg-accent" />
+          </span>
+          <p className="text-small font-normal">
+            <strong className="font-semibold">The server is starting up.</strong> It sleeps when nobody is using it, so the first visit can take
+            up to a minute. The page fills in by itself.
+          </p>
         </div>
       )}
     </div>

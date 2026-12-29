@@ -3,7 +3,7 @@ import { LuPlay } from 'react-icons/lu';
 import { mediaKind } from '../../utils/format.js';
 import Photo from './Photo.jsx';
 
-// A picture from the video. If it can't be made, the dark tile and the play sign remain.
+// A picture from the video. If it can't be made, the plain tile and the play sign remain.
 const Poster = ({ item, alt }) => {
   const [failed, setFailed] = useState(false);
   if (failed) return <span className="block size-full" />;
@@ -14,12 +14,12 @@ const Poster = ({ item, alt }) => {
 const MediaTile = ({ item, alt = '', sizes, className = '' }) => {
   if (item.kind !== 'video') return <Photo item={item} alt={alt} sizes={sizes} className={`object-cover ${className}`} />;
   return (
-    <span className={`relative block bg-panel ${className}`}>
+    <span className={`relative block bg-soft ${className}`}>
       {item.poster
         ? <Poster item={item} alt={alt} />
         : <video src={item.url} muted preload="metadata" tabIndex={-1} aria-label={alt || 'Video'} className="size-full object-cover" />}
-      <span className="absolute bottom-2 left-2 inline-flex items-center gap-1.5 rounded-[0.25rem] bg-panel px-2 py-1 text-tiny font-bold text-panel-ink">
-        <LuPlay aria-hidden="true" className="size-3.5 fill-signal text-signal" />
+      <span className="absolute bottom-3 left-3 inline-flex items-center gap-1.5 glass rounded-full px-3 py-1.5 text-small font-medium">
+        <LuPlay aria-hidden="true" className="size-3.5 fill-current" />
         {mediaKind(item)}
       </span>
     </span>

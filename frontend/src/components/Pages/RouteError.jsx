@@ -10,14 +10,14 @@ const RouteError = () => {
   console.error(error);
   const notDownloaded = DOWNLOAD.test(error?.message ?? '');
   return (
-    <div className="wrap pt-20">
-      <h1 className="text-title">{notDownloaded ? 'This page didn’t download' : 'Something went wrong on this page'}</h1>
-      <p className="mt-3 max-w-xl text-lead text-muted">
+    <div className="wrap page">
+      <h1>{notDownloaded ? 'This page didn’t download' : 'Something went wrong on this page'}</h1>
+      <p className="mt-5 max-w-xl text-lead text-muted">
         {notDownloaded ? 'Check your connection, then reload.' : 'Reloading usually fixes it.'}
       </p>
-      <div className="mt-8 flex flex-wrap gap-3">
-        <Button variant="primary" onClick={() => window.location.reload()}>Reload</Button>
-        <Button href="/">Go to the home page</Button>
+      <div className="mt-8 flex flex-wrap gap-2">
+        <Button onClick={() => window.location.reload()}>Reload</Button>
+        <Button variant="soft" href="/">Go to the home page</Button>
       </div>
     </div>
   );

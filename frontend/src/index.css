@@ -1,233 +1,131 @@
 @import "tailwindcss";
-@import "./motion.css";
+@import "./styles/palettes.css";
+@import "./styles/parts.css";
+@import "./styles/home.css";
+@import "./styles/pages.css";
+@import "./styles/motion.css";
 
-/* Overpass, the signage typeface, served from this site. The rupee sign is its own
-   1 KB file, so a price doesn't download the whole extended set. Its letters sit high
-   in the line, which the overrides correct. */
+/* Funnel, served from this site. It has no rupee sign, so that one letter is its own 1 KB file. */
 @font-face {
-  font-family: "Overpass";
-  src: url("@fontsource-variable/overpass/files/overpass-latin-wght-normal.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Funnel Sans";
+  src: url("@fontsource-variable/funnel-sans/files/funnel-sans-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 800;
   font-display: swap;
-  ascent-override: 95%;
-  descent-override: 31%;
-  unicode-range: U+D, U+20-7E, U+A0-FF, U+131, U+152-153, U+2BC, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+20AC, U+2122, U+2212;
+  unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
 }
 @font-face {
-  font-family: "Overpass";
-  src: url("@fontsource-variable/overpass/files/overpass-latin-ext-wght-normal.woff2") format("woff2");
-  font-weight: 100 900;
+  font-family: "Funnel Sans";
+  src: url("@fontsource-variable/funnel-sans/files/funnel-sans-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 300 800;
   font-display: swap;
-  ascent-override: 95%;
-  descent-override: 31%;
-  unicode-range: U+100-130, U+132-151, U+154-17F, U+1E80-1E85, U+1E9E, U+1EF2-1EF9;
+  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-15B, U+15E-161, U+164-165, U+16A-17E, U+192, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
 }
 @font-face {
-  font-family: "Overpass";
-  src: url("./assets/fonts/overpass-rupee.woff2") format("woff2");
+  font-family: "Funnel Display";
+  src: url("@fontsource-variable/funnel-display/files/funnel-display-latin-wght-normal.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+  unicode-range: U+20-7E, U+A0-AC, U+AE-B4, U+B6-FF, U+131, U+152-153, U+2C6, U+2DA, U+2DC, U+2013-2014, U+2018-201A, U+201C-201E, U+2022, U+2026, U+2039-203A, U+2044, U+20AC, U+2122, U+2212;
+}
+@font-face {
+  font-family: "Funnel Display";
+  src: url("@fontsource-variable/funnel-display/files/funnel-display-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 300 800;
+  font-display: swap;
+  unicode-range: U+100-107, U+10A-113, U+116-11B, U+11E-123, U+126-127, U+12A-12B, U+12E-130, U+132-133, U+136-137, U+139-13E, U+141-148, U+14A-14D, U+150-151, U+154-15B, U+15E-161, U+164-165, U+16A-17E, U+192, U+218-21B, U+1E80-1E85, U+1E9E, U+1EF2-1EF3;
+}
+@font-face {
+  font-family: "Rupee";
+  src: url("./assets/fonts/rupee.woff2") format("woff2");
   font-weight: 100 900;
   font-display: swap;
-  ascent-override: 95%;
-  descent-override: 31%;
   unicode-range: U+20B9;
 }
-/* Arial, sized like Overpass, so text barely moves when the real font arrives. */
-@font-face {
-  font-family: "Overpass Fallback";
-  src: local("Arial");
-  size-adjust: 97%;
-  ascent-override: 98%;
-  descent-override: 32%;
-  line-gap-override: 0%;
-}
-
-/* Design tokens. Every colour has a light and a dark value; the theme switch only
-   changes `color-scheme`. */
-:root {
-  color-scheme: light dark;
-
-  --ground: light-dark(#f2f4f3, #101416);
-  --surface: light-dark(#ffffff, #1a2023);
-  --sunken: light-dark(#e6eae9, #0b0e10);
-  --ink: light-dark(#15191c, #f1f4f3);
-  --muted: light-dark(#525b60, #a6b0b4);
-  --hairline: light-dark(#d3d9d8, #30393d);
-  --edge: light-dark(#7c868b, #78848a);
-
-  /* The station sign: yellow board by day, yellow lettering by night. */
-  --sign: light-dark(#ffc72c, #1a2023);
-  --sign-ink: light-dark(#15191c, #ffc72c);
-  --signal: #ffc72c;
-  --signal-strong: #ffd65c;
-  --on-signal: #15191c;
-
-  /* The header, footer and departures board stay dark in both themes. */
-  --panel: light-dark(#15191c, #06080a);
-  --panel-raised: light-dark(#242a2e, #161c1f);
-  --panel-ink: #f6f8f7;
-  --panel-muted: #aab4b8;
-  --panel-line: #3b444a;
-
-  --good: light-dark(#0b6e41, #5fd39b);
-  --bad: light-dark(#b3261e, #ff9d94);
-  --bad-fill: #b3261e;
-  --focus: light-dark(#1d5fd1, #ffc72c);
-
-  /* One line colour for each job type. Always shown with the type's name. */
-  --line-full: light-dark(#1d5fd1, #7fabff);
-  --line-part: light-dark(#0b7a46, #55cf92);
-  --line-contract: light-dark(#c2410c, #ff9a5c);
-  --line-intern: light-dark(#b01e72, #ff8cc6);
-  --line-remote: light-dark(#6335b8, #b99cff);
-  --on-line: light-dark(#ffffff, #101416);
-
-  --overlay-shadow: 0 1.25rem 3rem -0.75rem rgb(6 8 10 / 0.45);
-}
-[data-theme="light"] { color-scheme: light; }
-[data-theme="dark"] { color-scheme: dark; }
 
 @theme inline {
-  --color-ground: var(--ground);
-  --color-surface: var(--surface);
-  --color-sunken: var(--sunken);
+  --color-ground: var(--bg);
   --color-ink: var(--ink);
   --color-muted: var(--muted);
-  --color-hairline: var(--hairline);
-  --color-edge: var(--edge);
-  --color-sign: var(--sign);
-  --color-sign-ink: var(--sign-ink);
-  --color-signal: var(--signal);
-  --color-signal-strong: var(--signal-strong);
-  --color-on-signal: var(--on-signal);
-  --color-panel: var(--panel);
-  --color-panel-raised: var(--panel-raised);
-  --color-panel-ink: var(--panel-ink);
-  --color-panel-muted: var(--panel-muted);
-  --color-panel-line: var(--panel-line);
-  --color-good: var(--good);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-soft: var(--soft);
+  --color-line: var(--line);
   --color-bad: var(--bad);
-  --color-bad-fill: var(--bad-fill);
-  --color-focus: var(--focus);
-  --color-line-full: var(--line-full);
-  --color-line-part: var(--line-part);
-  --color-line-contract: var(--line-contract);
-  --color-line-intern: var(--line-intern);
-  --color-line-remote: var(--line-remote);
-  --color-on-line: var(--on-line);
-
-  --shadow-overlay: var(--overlay-shadow);
 }
 
 @theme {
-  --font-sans: "Overpass", "Overpass Fallback", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Funnel Sans", "Rupee", system-ui, sans-serif;
+  --font-display: "Funnel Display", "Funnel Sans", "Rupee", system-ui, sans-serif;
 
-  --text-tiny: 0.8125rem;
-  --text-tiny--line-height: 1.4;
   --text-small: 0.9375rem;
   --text-small--line-height: 1.5;
   --text-body: 1.0625rem;
-  --text-body--line-height: 1.6;
-  --text-lead: clamp(1.125rem, 1rem + 0.5vw, 1.3125rem);
+  --text-body--line-height: 1.55;
+  --text-lead: clamp(1.125rem, 1.6vw, 1.3125rem);
   --text-lead--line-height: 1.5;
-  --text-heading: clamp(1.375rem, 1.25rem + 0.6vw, 1.75rem);
-  --text-heading--line-height: 1.2;
-  --text-title: clamp(1.875rem, 1.45rem + 1.9vw, 3.125rem);
-  --text-title--line-height: 1.06;
-  --text-display: clamp(3.25rem, 1.6rem + 7.4vw, 7.5rem);
-  --text-display--line-height: 0.92;
+  --text-row: 1.4375rem;
+  --text-row--line-height: 1.25;
+  --text-heading: clamp(1.625rem, 2.2vw, 1.875rem);
+  --text-heading--line-height: 1.1;
+  --text-section: clamp(2.375rem, 5.6vw, 4.75rem);
+  --text-section--line-height: 1;
+  --text-title: clamp(2.875rem, 7vw, 6.5rem);
+  --text-title--line-height: 0.92;
 
-  --radius-control: 0.375rem;
-  --radius-panel: 0.625rem;
-
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --default-transition-duration: 140ms;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --default-transition-duration: 300ms;
   --default-transition-timing-function: var(--ease-out);
 }
 
 @layer base {
   html {
-    background: var(--ground);
-    scroll-padding-top: 5rem;
+    background: var(--bg);
+    overflow-y: scroll;
+    scroll-padding-top: 6rem;
     -webkit-text-size-adjust: 100%;
   }
   body {
     @apply bg-ground font-sans text-body text-ink;
     min-width: 20rem;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
   }
   h1, h2, h3 {
-    font-weight: 800;
-    letter-spacing: -0.018em;
+    font-family: var(--font-display);
+    font-weight: 500;
+    letter-spacing: -0.04em;
+    line-height: 1;
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
   /* People type long links and words. They break rather than widen the page. */
-  h1, h2, h3, p, dd { overflow-wrap: anywhere; }
+  h1, h2, h3, p, dd, li { overflow-wrap: anywhere; }
   button, summary, [role="button"], label:has(input), select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible {
-    outline: 3px solid var(--focus);
-    outline-offset: 2px;
+    outline: 2px solid var(--accent);
+    outline-offset: 4px;
+    border-radius: 0.625rem;
   }
-  /* These surfaces are dark or yellow, where the usual focus colour would fade. */
-  .on-panel :focus-visible { outline-color: var(--signal); }
-  .on-sign :focus-visible { outline-color: var(--sign-ink); }
-  ::selection { background: var(--signal); color: var(--on-signal); }
+  ::selection { background: var(--accent); color: var(--on-accent); }
 }
 
 @utility wrap {
-  width: min(100% - 2rem, 75rem);
+  width: 100%;
+  max-width: 80rem;
   margin-inline: auto;
-  @variant sm { width: min(100% - 4rem, 75rem); }
+  padding-inline: clamp(1.25rem, 4vw, 3rem);
 }
 
-/* Text links are underlined in the line colour, so they never depend on colour alone. */
+/* An inner page, starting below the floating header. */
+@utility page {
+  padding-block: 7.25rem 5.5rem;
+}
+
 @utility text-link {
   text-decoration: underline;
+  text-decoration-color: var(--accent);
   text-decoration-thickness: 2px;
-  text-underline-offset: 0.2em;
-  text-decoration-color: var(--signal);
+  text-underline-offset: 0.3em;
   @variant hover { text-decoration-thickness: 3px; }
-}
-
-/* A station: a ring on a line. Set --stop to the line's colour. */
-@utility stop {
-  border-radius: 9999px;
-  border: 3px solid var(--stop, var(--ink));
-  background: var(--surface);
-}
-
-/* Native dialogs. Only opacity and transform move. */
-@layer components {
-  dialog.sheet {
-    margin: auto;
-    opacity: 0;
-    transform: translateY(0.75rem);
-    transition: opacity 160ms var(--ease-out), transform 160ms var(--ease-out), overlay 160ms allow-discrete, display 160ms allow-discrete;
-  }
-  dialog.sheet[open] {
-    opacity: 1;
-    transform: none;
-    @starting-style { opacity: 0; transform: translateY(0.75rem); }
-  }
-  dialog.sheet::backdrop {
-    background: rgb(6 8 10 / 0.62);
-    opacity: 0;
-    transition: opacity 160ms, overlay 160ms allow-discrete, display 160ms allow-discrete;
-  }
-  dialog.sheet[open]::backdrop {
-    opacity: 1;
-    @starting-style { opacity: 0; }
-  }
-
-  .skeleton { background: var(--sunken); animation: wait 1.2s ease-in-out infinite alternate; }
-  @keyframes wait { to { opacity: 0.45; } }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after, ::backdrop {
-    animation-duration: 1ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 1ms !important;
-    scroll-behavior: auto !important;
-  }
 }

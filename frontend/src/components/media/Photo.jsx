@@ -2,14 +2,14 @@ import { useState } from 'react';
 import { LuImageOff } from 'react-icons/lu';
 
 // An uploaded photo in the size the screen needs. `sizes` describes its width on screen,
-// as in the HTML attribute. A file that has gone shows a message in its place.
-const Photo = ({ item, alt, sizes = '100vw', className = '', eager = false }) => {
+// as in the HTML attribute. A file that has gone shows `fallback`, or a message.
+const Photo = ({ item, alt, sizes = '100vw', className = '', eager = false, fallback, style }) => {
   const [failed, setFailed] = useState(false);
   const urls = item.sizes;
 
   if (failed || !urls) {
-    return (
-      <span className={`flex flex-col items-center justify-center gap-2 bg-sunken p-3 text-center text-small text-muted ${className}`}>
+    return fallback ?? (
+      <span className={`flex flex-col items-center justify-center gap-2 bg-soft p-3 text-center text-small text-muted ${className}`}>
         <LuImageOff aria-hidden="true" className="size-6" />
         This photo is no longer available
       </span>
@@ -25,8 +25,10 @@ const Photo = ({ item, alt, sizes = '100vw', className = '', eager = false }) =>
       alt={alt}
       loading={eager ? 'eager' : 'lazy'}
       decoding="async"
+      draggable="false"
       onError={() => setFailed(true)}
       className={className}
+      style={style}
     />
   );
 };

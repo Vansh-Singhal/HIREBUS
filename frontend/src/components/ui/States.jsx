@@ -1,34 +1,31 @@
 import Button from './Button.jsx';
 import Notice from './Notice.jsx';
 
-const Track = ({ broken = false }) => (
-  <svg viewBox="0 0 160 24" aria-hidden="true" className="mx-auto h-6 w-40" fill="none">
-    <path d={broken ? 'M12 12h50M98 12h50' : 'M12 12h136'} stroke="var(--edge)" strokeWidth="4" strokeLinecap="round" strokeDasharray={broken ? undefined : '1 9'} />
-    <circle cx="12" cy="12" r="7" stroke="var(--ink)" strokeWidth="4" fill="var(--surface)" />
-    <circle cx="148" cy="12" r="7" stroke="var(--ink)" strokeWidth="4" fill="var(--signal)" />
-  </svg>
+const Message = ({ title, headingLevel: Heading = 'h2', children, action, ...props }) => (
+  <div className="max-w-2xl py-12" {...props}>
+    <Heading className="text-section">{title}</Heading>
+    {children && <p className="mt-5 max-w-[46ch] text-lead text-muted">{children}</p>}
+    <div className="mt-7 flex flex-wrap gap-2 empty:hidden">{action}</div>
+  </div>
 );
 
 // `headingLevel` is h1 when the message is the whole page.
-export const EmptyState = ({ title, children, action, headingLevel: Heading = 'h2' }) => (
-  <div className="rounded-panel border-2 border-dashed border-hairline px-5 py-12 text-center">
-    <Track />
-    <Heading className="mt-5 text-heading">{title}</Heading>
-    {children && <p className="mx-auto mt-2 max-w-md text-muted">{children}</p>}
-    {action && <div className="mt-6 flex flex-wrap justify-center gap-3">{action}</div>}
-  </div>
-);
+export const EmptyState = (props) => <Message {...props} />;
 
-export const ErrorState = ({ error, onRetry, title = 'This didn’t load', action, headingLevel: Heading = 'h2' }) => (
-  <div role="alert" className="rounded-panel border-2 border-hairline bg-surface px-5 py-12 text-center">
-    <Track broken />
-    <Heading className="mt-5 text-heading">{title}</Heading>
-    <p className="mx-auto mt-2 max-w-md text-muted">{error?.message}</p>
-    <div className="mt-6 flex flex-wrap justify-center gap-3">
-      {onRetry && error?.status !== 404 && <Button onClick={onRetry}>Try again</Button>}
-      {action}
-    </div>
-  </div>
+export const ErrorState = ({ error, onRetry, title = 'This didn’t load', action, ...props }) => (
+  <Message
+    role="alert"
+    title={title}
+    action={(
+      <>
+        {onRetry && error?.status !== 404 && <Button onClick={onRetry}>Try again</Button>}
+        {action}
+      </>
+    )}
+    {...props}
+  >
+    {error?.message}
+  </Message>
 );
 
 // For a page that loads `data`. If only a refresh failed, what was there stays, with a note.
@@ -38,12 +35,12 @@ export const LoadError = ({ data, error, onRetry, ...props }) => {
   return (
     <Notice tone="error" className="mb-6 flex flex-wrap items-center justify-between gap-3">
       <span>This may be out of date. {error.message}</span>
-      <Button size="sm" onClick={onRetry}>Refresh</Button>
+      <Button variant="soft" size="sm" onClick={onRetry}>Refresh</Button>
     </Notice>
   );
 };
 
-export const Skeleton = ({ className = '' }) => <div aria-hidden="true" className={`skeleton rounded-control ${className}`} />;
+export const Skeleton = ({ className = '' }) => <div aria-hidden="true" className={`skeleton ${className}`} />;
 
 // Rows of placeholders, with one message for screen readers.
 export const LoadingRows = ({ count = 4, label = 'Loading', className = 'h-28' }) => (

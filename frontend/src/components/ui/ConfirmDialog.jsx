@@ -35,8 +35,8 @@ const ConfirmDialog = ({ open, onClose, title, confirmLabel, onConfirm, children
     <Dialog open={open} onClose={close} title={title} locked={busy}>
       <div className="text-muted">{children}</div>
       <Notice tone="error" className="mt-4">{problem}</Notice>
-      <div className="mt-6 flex flex-wrap justify-end gap-3">
-        <Button disabled={busy} onClick={close}>Cancel</Button>
+      <div className="mt-7 flex flex-wrap gap-2 *:flex-1">
+        <Button variant="soft" disabled={busy} onClick={close}>Cancel</Button>
         <Button variant="danger" busy={busy} onClick={confirm}>{busy ? 'Deleting…' : confirmLabel}</Button>
       </div>
     </Dialog>

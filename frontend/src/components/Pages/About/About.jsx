@@ -33,25 +33,24 @@ const SECTIONS = [
 const About = () => {
   const { user, ready } = useUser();
   return (
-    <div className="wrap">
+    <div className="wrap page">
       <PageHead title="About NextStop">
-        A job site for students and recruiters that shows more than a list of openings. It’s a personal project, built
-        with MongoDB, Express, React and Node.js.
+        <p className="max-w-[56ch]">
+          A job site for students and recruiters that shows more than a list of openings. It’s a personal project, built
+          with MongoDB, Express, React and Node.js.
+        </p>
       </PageHead>
-      <div className="relative ml-2 max-w-3xl border-l-8 border-ink pl-8 sm:pl-12">
-        {SECTIONS.map(({ title, points }) => (
-          <section key={title} className="relative pb-12 last:pb-2">
-            <span aria-hidden="true" className="stop absolute -left-[3.125rem] size-7 border-[6px] sm:-left-[4.125rem]" />
-            <h2 className="text-heading">{title}</h2>
-            <ul className="mt-3 grid gap-2.5">
-              {points.map((point) => <li key={point}>{point}</li>)}
-            </ul>
-          </section>
-        ))}
-      </div>
-      <div className="mt-10 flex flex-wrap gap-3">
-        <Button variant="primary" to="/jobs">See jobs</Button>
-        {ready && !user && <Button to="/signup">Create an account</Button>}
+      {SECTIONS.map(({ title, points }) => (
+        <section key={title} className="arrives grid gap-x-14 gap-y-4 border-t border-line py-10 md:grid-cols-[1fr_1.4fr]">
+          <h2 className="text-heading">{title}</h2>
+          <ul className="needs">
+            {points.map((point) => <li key={point}>{point}</li>)}
+          </ul>
+        </section>
+      ))}
+      <div className="mt-6 flex flex-wrap gap-2">
+        <Button to="/jobs">See jobs</Button>
+        {ready && !user && <Button variant="soft" to="/signup">Create an account</Button>}
       </div>
     </div>
   );

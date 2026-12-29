@@ -24,14 +24,14 @@ const Layout = ({ children = <Outlet /> }) => {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <a href="#main" className="sr-only z-50 rounded-control bg-signal px-4 py-3 font-bold text-on-signal focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
+      <a href="#main" className="sr-only z-50 rounded-full bg-accent px-5 py-3 font-semibold text-on-accent focus:not-sr-only focus:fixed focus:top-2 focus:left-2">
         Skip to content
       </a>
       <Header />
       <WakeNotice />
       {/* Fills the screen, so the footer never moves into view and out again while a page loads. */}
-      <main id="main" ref={main} tabIndex={-1} className="min-h-[calc(100dvh-4rem)] grow outline-none">
-        <Suspense fallback={<div className="wrap pt-12"><LoadingRows /></div>}>
+      <main id="main" ref={main} tabIndex={-1} className="min-h-dvh grow outline-none">
+        <Suspense fallback={<div className="wrap page"><LoadingRows /></div>}>
           {children}
         </Suspense>
       </main>

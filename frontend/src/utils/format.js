@@ -35,9 +35,12 @@ export const shortUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace
 
 // Enough to draw the top of the job page before it has loaded. Nothing personal,
 // because the browser keeps it with its history.
-export const jobPreview = ({ title, company, jobType, location, salary, experience, position, createdAt }) => (
-  { title, company, jobType, location, salary, experience, position, createdAt }
+export const jobPreview = ({ title, company, picture, jobType, location, salary, experience, position, createdAt }) => (
+  { title, company, picture, jobType, location, salary, experience, position, createdAt }
 );
+
+// "Pune, India" -> "Pune"
+export const city = (location) => location.split(',')[0];
 
 // "Photo", or "Video, 8 s" when the length is known.
 export const mediaKind = ({ kind, duration }) => {

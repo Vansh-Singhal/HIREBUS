@@ -1,22 +1,20 @@
 import usePageTitle from '../../hooks/usePageTitle.js';
+import BusStop from '../shared/BusStop.jsx';
 
-// The sign-in and sign-up pages share this board and form layout.
-const AuthPage = ({ title, lead, children }) => {
-  usePageTitle(title);
+// The form on one side, and the bus stop on the other. `view` and `words` are for the stop.
+const AuthPage = ({ title, pageTitle, lead, view, words, children }) => {
+  usePageTitle(pageTitle);
   return (
-    <div className="wrap grid items-start gap-8 pt-8 sm:pt-12 lg:grid-cols-[1fr_1.1fr] lg:gap-16">
-      <div className="on-sign relative overflow-hidden rounded-panel bg-sign p-6 text-sign-ink sm:p-9 lg:sticky lg:top-28 lg:min-h-[26rem]">
-        <h1 className="text-title">{title}</h1>
-        <p className="mt-3 max-w-sm text-lead">{lead}</p>
-        <svg viewBox="0 0 400 180" aria-hidden="true" fill="none" className="absolute -right-10 bottom-0 w-[26rem] max-w-none max-lg:hidden" stroke="currentColor" strokeWidth="9">
-          <path d="M-10 150H120L230 40H420" />
-          <circle cx="60" cy="150" r="12" fill="var(--sign)" strokeWidth="7" />
-          <circle cx="175" cy="95" r="12" fill="var(--sign)" strokeWidth="7" />
-          <circle cx="300" cy="40" r="20" fill="var(--surface)" />
-        </svg>
+    <section className="split">
+      <div className="pane">
+        <div>
+          <h1 className="text-section">{title}</h1>
+          <p className="mt-4 mb-8 text-lead text-muted">{lead}</p>
+          {children}
+        </div>
       </div>
-      <div className="max-w-xl">{children}</div>
-    </div>
+      <BusStop view={view} words={words} half className="tone-deep" />
+    </section>
   );
 };
 

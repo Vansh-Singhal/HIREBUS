@@ -32,14 +32,13 @@ const LogoPicker = ({ company, onChange, error }) => {
 
   return (
     <div>
-      <p className="mb-1.5 font-bold">Logo <span className="font-normal text-muted">(optional)</span></p>
-      <div className="flex items-center gap-4">
+      <div className="flex flex-wrap items-center gap-4 py-2">
         {preview
-          ? <img src={preview} alt="New logo" className="size-14 rounded-control bg-white object-cover ring-1 ring-hairline" />
+          ? <img src={preview} alt="New logo" className="size-14 rounded-2xl bg-white object-cover" />
           : company?.logo && <Avatar name={company.name} sizes={company.logo} shape="company" />}
         <FileButton accept={IMAGE_ACCEPT} label={preview || company?.logo ? 'Change logo' : 'Choose logo'} inputLabel="Logo" onPick={pick} />
+        <p className="text-small text-muted">Optional. A square image works best.</p>
       </div>
-      <p className="mt-1.5 text-small text-muted">A square image works best.</p>
       <FieldError>{problem || error}</FieldError>
     </div>
   );
@@ -69,26 +68,33 @@ const DetailsForm = ({ company }) => {
   });
 
   return (
-    <form {...formProps} className="grid gap-6">
+    <form {...formProps} className="grid gap-3">
       <Notice tone="error">{errors.form}</Notice>
       <TextField label="Company name" name={nameField} required maxLength={80} autoComplete="organization" defaultValue={company?.name} error={errors[nameField]} />
-      <div className="grid gap-6 sm:grid-cols-2">
+      <div className="grid gap-3 sm:grid-cols-2">
         <TextField label="Website" name="website" required inputMode="url" autoComplete="url" placeholder="example.com" defaultValue={company?.website} error={errors.website} />
         <TextField label="Location" name="location" required maxLength={120} placeholder="City, country" defaultValue={company?.location} error={errors.location} />
       </div>
-      <TextArea label="Description" name="description" required maxLength={2000} rows={6} defaultValue={company?.description} error={errors.description} hint="What you make, how many of you there are, and what a normal week is like." />
+      <TextArea label="Description" name="description" required maxLength={2000} rows={5} defaultValue={company?.description} error={errors.description} hint="What you make, how many of you there are, and what a normal week is like." />
       <LogoPicker company={company} onChange={setLogo} error={errors.logo} />
-      <Button type="submit" variant="primary" size="lg" busy={busy} className="justify-self-start">
+      <Button type="submit" busy={busy} className="mt-2 justify-self-start">
         {busy ? 'Saving…' : company ? 'Save details' : 'Add company'}
       </Button>
     </form>
   );
 };
 
+const Section = ({ title, children }) => (
+  <section className="edit-section">
+    <h2>{title}</h2>
+    <div className="min-w-0">{children}</div>
+  </section>
+);
+
 export const CreateCompany = () => (
-  <div className="wrap max-w-3xl">
+  <div className="wrap page">
     <PageHead title="Add a company" back={{ to: '/admin/company', label: 'Your companies' }}>You can add photos in the next step.</PageHead>
-    <DetailsForm />
+    <Section title="Details"><DetailsForm /></Section>
   </div>
 );
 
@@ -100,11 +106,12 @@ const EditCompanyPage = ({ id }) => {
   const company = data?.find(({ _id }) => _id === id);
 
   return (
-    <div className="wrap max-w-3xl">
+    <div className="wrap page">
       <PageHead
-        title={company ? `Edit ${company.name}` : 'Edit company'}
+        title={company ? company.name : 'Edit company'}
+        pageTitle={company ? `Edit ${company.name}` : 'Edit company'}
         back={{ to: '/admin/company', label: 'Your companies' }}
-        action={company && <Button to={`/company/${id}`}>See public page</Button>}
+        action={company && <Button variant="soft" to={`/company/${id}`}>See public page</Button>}
       />
       {error && !data && <ErrorState error={error} onRetry={refetch} />}
       {!data && !error && <LoadingRows count={4} className="h-16" />}
@@ -113,14 +120,8 @@ const EditCompanyPage = ({ id }) => {
       )}
       {company && (
         <>
-          <section className="mb-12">
-            <h2 className="mb-4 text-heading">Photos and video</h2>
-            <GalleryEditor company={company} />
-          </section>
-          <section className="border-t-2 border-hairline pt-8">
-            <h2 className="mb-5 text-heading">Details</h2>
-            <DetailsForm company={company} />
-          </section>
+          <Section title="Photos"><GalleryEditor company={company} /></Section>
+          <Section title="Details"><DetailsForm company={company} /></Section>
         </>
       )}
     </div>

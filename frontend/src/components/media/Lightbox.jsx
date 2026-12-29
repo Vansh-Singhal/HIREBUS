@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuChevronLeft, LuChevronRight, LuExternalLink, LuVideoOff, LuX } from 'react-icons/lu';
+import { LuArrowLeft, LuArrowRight, LuExternalLink, LuVideoOff, LuX } from 'react-icons/lu';
 import { IconButton } from '../ui/Button.jsx';
 import Photo from './Photo.jsx';
 
@@ -7,13 +7,13 @@ const Video = ({ item }) => {
   const [failed, setFailed] = useState(false);
   if (failed) {
     return (
-      <p role="alert" className="flex flex-col items-center gap-3 text-panel-muted">
+      <p role="alert" className="flex flex-col items-center gap-3 text-muted">
         <LuVideoOff aria-hidden="true" className="size-8" /> This video can’t be played
       </p>
     );
   }
   return (
-    <video src={item.url} poster={item.poster ?? undefined} controls playsInline onError={() => setFailed(true)} className="max-h-full max-w-full rounded-control">
+    <video src={item.url} poster={item.poster ?? undefined} controls playsInline onError={() => setFailed(true)} className="max-h-full max-w-full rounded-3xl">
       <track kind="captions" />
     </video>
   );
@@ -49,34 +49,34 @@ const Lightbox = ({ items, index, onMove, label }) => {
       aria-label={label}
       onClose={() => onMove(null)}
       onKeyDown={onKeyDown}
-      className="sheet on-panel m-0 h-dvh max-h-none w-screen max-w-none bg-panel text-panel-ink"
+      className="sheet full"
     >
       {item && (
         <div className="flex h-full flex-col">
           <div className="flex items-center justify-between py-2 pr-2 pl-5">
-            <p aria-live="polite" className="text-small font-bold tabular-nums">{index + 1} of {items.length}</p>
-            <IconButton label="Close" icon={LuX} className="hover:bg-panel-raised" onClick={() => ref.current.close()} />
+            <p aria-live="polite" className="text-small tabular-nums">{index + 1} of {items.length}</p>
+            <IconButton label="Close" icon={LuX} onClick={() => ref.current.close()} />
           </div>
 
           <div className="relative flex min-h-0 grow items-center justify-center px-2 sm:px-20">
             {item.kind === 'video' ? (
               <Video key={item._id} item={item} />
             ) : (
-              <Photo key={item._id} item={item} alt={text || 'Photo'} eager className="h-auto max-h-full w-auto max-w-full rounded-control object-contain" />
+              <Photo key={item._id} item={item} alt={text || 'Photo'} eager className="h-auto max-h-full w-auto max-w-full rounded-3xl object-contain" />
             )}
             {many && (
               <>
-                <IconButton label="Previous" icon={LuChevronLeft} onClick={() => step(-1)} className="absolute left-3 bg-panel-raised hover:bg-panel-line" />
-                <IconButton label="Next" icon={LuChevronRight} onClick={() => step(1)} className="absolute right-3 bg-panel-raised hover:bg-panel-line" />
+                <IconButton label="Previous" icon={LuArrowLeft} onClick={() => step(-1)} className="absolute left-3 bg-soft text-ink" />
+                <IconButton label="Next" icon={LuArrowRight} onClick={() => step(1)} className="absolute right-3 bg-soft text-ink" />
               </>
             )}
           </div>
 
-          <div className="mx-auto min-h-24 w-full max-w-3xl px-5 py-4 text-center">
-            {text && <p className="font-bold">{text}</p>}
-            {item.description && <p className="mt-1 text-small text-panel-muted">{item.description}</p>}
+          <div className="mx-auto max-h-48 min-h-24 overflow-y-auto w-full max-w-3xl px-5 py-4 text-center">
+            {text && <p className="font-semibold">{text}</p>}
+            {item.description && <p className="mt-1 text-small text-muted">{item.description}</p>}
             {item.link && (
-              <a href={item.link} target="_blank" rel="noreferrer nofollow" className="text-link mt-2 inline-flex items-center gap-1.5 text-small font-bold">
+              <a href={item.link} target="_blank" rel="noreferrer nofollow" className="text-link mt-2 inline-flex items-center gap-1.5 text-small">
                 Open project <LuExternalLink aria-hidden="true" className="size-4" />
               </a>
             )}

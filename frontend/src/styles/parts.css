@@ -1,0 +1,417 @@
+/* Parts used on many pages. Utilities in the markup win over these. */
+@layer components {
+  .glass {
+    background: color-mix(in oklab, var(--bg) 86%, transparent);
+    backdrop-filter: blur(22px) saturate(1.6);
+    box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--ink) 11%, transparent), inset 0 1px 0 rgb(255 255 255 / 0.22);
+  }
+
+  /* ---- The header: one floating piece of glass */
+  .site-header {
+    position: fixed;
+    z-index: 40;
+    inset: 0.875rem 0 auto;
+    pointer-events: none;
+  }
+  .site-bar {
+    pointer-events: auto;
+    display: flex;
+    align-items: center;
+    gap: 0.375rem;
+    width: fit-content;
+    max-width: calc(100% - 1.25rem);
+    height: 3.375rem;
+    margin: auto;
+    padding: 0 0.375rem 0 1.25rem;
+    border-radius: 1.6875rem;
+    font-size: 0.9375rem;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.5625rem;
+    min-height: 2.75rem;
+    margin-right: 1.125rem;
+    font: 600 1.125rem/1 var(--font-display);
+    letter-spacing: -0.03em;
+    i { width: 1.25rem; height: 0.5625rem; border-radius: 1rem; background: var(--accent); transition: width 500ms var(--ease-out); }
+    &:hover i { width: 2rem; }
+  }
+  .site-nav {
+    position: relative;
+    display: flex;
+    a {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 0.375rem;
+      min-height: 2.75rem;
+      padding: 0 0.875rem;
+      color: var(--muted);
+      white-space: nowrap;
+      transition: color 300ms;
+      &:hover, &[aria-current="page"] { color: var(--ink); }
+    }
+  }
+  /* Glides behind the chosen one of a few things. Placed by ui/Slider.jsx. */
+  .slider {
+    pointer-events: none;
+    position: absolute;
+    top: 0.25rem;
+    left: 0;
+    height: calc(100% - 0.5rem);
+    border-radius: 2rem;
+    background: var(--soft);
+  }
+  .dots {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    span { width: 0.9375rem; height: 0.9375rem; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); & + span { margin-left: -0.375rem; } }
+  }
+  .popover {
+    position: absolute;
+    right: 0;
+    top: 3.5rem;
+    width: min(19rem, calc(100vw - 2rem));
+    max-height: calc(100dvh - 6rem);
+    overflow-y: auto;
+    padding: 0.625rem;
+    border-radius: 1.5rem;
+    transform-origin: 88% 0;
+    &.glass { background: var(--bg); }
+  }
+  .swatch, .menu-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    min-height: 2.875rem;
+    padding: 0 0.75rem;
+    border-radius: 1rem;
+    text-align: left;
+    transition: background-color 250ms;
+    &:hover, &[aria-pressed="true"] { background: var(--soft); }
+  }
+  .swatch {
+    gap: 0.875rem;
+    padding-block: 0.625rem;
+    .colours { display: flex; i { width: 1.5rem; height: 1.5rem; border-radius: 50%; box-shadow: 0 0 0 2px var(--bg); & + i { margin-left: -0.375rem; } } }
+  }
+
+  /* ---- Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.625rem;
+    min-height: 3.375rem;
+    padding: 0.375rem 1.625rem;
+    border-radius: 1.6875rem;
+    background: var(--accent);
+    color: var(--on-accent);
+    font-weight: 600;
+    line-height: 1.2;
+    text-align: center;
+    transition: transform 400ms var(--ease-out), box-shadow 400ms, background-color 300ms, opacity 300ms;
+    svg { flex: none; width: 1.25rem; height: 1.25rem; transition: transform 400ms var(--ease-out); }
+    &:hover { transform: translateY(-2px); box-shadow: 0 0.875rem 2.125rem -0.875rem var(--accent); }
+    &:hover svg.go { transform: translateX(4px); }
+    &:active { transform: scale(0.97); }
+    &:is(:disabled, [aria-disabled="true"]) { opacity: 0.75; }
+    &.soft { background: var(--soft); color: var(--ink); &:hover { box-shadow: none; } }
+    &.glass { background: color-mix(in oklab, var(--bg) 86%, transparent); color: var(--ink); }
+    &.danger { background: var(--bad); color: var(--base-bg); &:hover { box-shadow: 0 0.875rem 2.125rem -0.875rem var(--bad); } }
+    &.plain { background: none; color: var(--muted); font-weight: 500; padding-inline: 0.75rem; &:hover { color: var(--ink); box-shadow: none; transform: none; } }
+    &.sm { min-height: 2.75rem; padding-inline: 1.125rem; font-size: 0.9375rem; border-radius: 1.375rem; }
+    &.lg { min-height: 3.875rem; border-radius: 1.9375rem; font-size: 1.125rem; }
+  }
+  .icon-btn {
+    display: inline-grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    color: var(--muted);
+    transition: background-color 250ms, color 250ms, opacity 250ms;
+    svg { width: 1.25rem; height: 1.25rem; }
+    &:hover { background: var(--soft); color: var(--ink); }
+    &:disabled { opacity: 0.35; background: none; }
+  }
+  .save {
+    display: grid;
+    flex: none;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 50%;
+    svg { width: 1.3125rem; height: 1.3125rem; transition: fill 300ms, stroke 300ms; }
+    &[aria-pressed="true"] svg { fill: var(--accent); stroke: var(--accent); }
+  }
+
+  /* ---- Fields. The label lives inside, and problems appear underneath. */
+  .field {
+    .box {
+      position: relative;
+      border-radius: 1.375rem;
+      background: var(--soft);
+      transition: box-shadow 300ms;
+      &:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+      &:has([aria-invalid="true"]) { box-shadow: inset 0 0 0 2px var(--bad); }
+      &:has(textarea) { padding-top: 2.25rem; }
+    }
+    label { position: absolute; left: 1.25rem; top: 0.6875rem; font-size: 0.875rem; line-height: 1.5; color: var(--muted); pointer-events: none; }
+    :is(input, textarea, select) {
+      display: block;
+      width: 100%;
+      padding: 2.125rem 1.25rem 0.75rem;
+      outline: none;
+      background: none;
+      line-height: 1.5;
+    }
+    :is(input, select) { height: 4.375rem; }
+    textarea { min-height: 5rem; padding-top: 0; resize: vertical; }
+    select { appearance: none; option { background: var(--bg); color: var(--ink); } }
+    ::placeholder { color: color-mix(in oklab, var(--muted) 85%, var(--bg)); opacity: 1; }
+    .inside { position: absolute; right: 0.5rem; top: 0.8125rem; height: 2.75rem; padding: 0 0.875rem; border-radius: 1.375rem; font-size: 0.9375rem; color: var(--muted); &:hover { color: var(--ink); } }
+    /* One fewer, one more */
+    .steps { position: absolute; right: 0.375rem; top: 0.8125rem; display: flex; }
+    input[type="number"] { appearance: textfield; &::-webkit-inner-spin-button { appearance: none; } }
+  }
+  .hint { padding: 0.4375rem 1.25rem 0; font-size: 0.90625rem; line-height: 1.5; color: var(--muted); text-wrap: balance; }
+  .problem { padding: 0.4375rem 1.25rem 0; font-size: 0.90625rem; line-height: 1.5; font-weight: 500; color: var(--bad); }
+
+  /* A search box: a pill with an icon, a field and a button. */
+  .search {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    height: 4rem;
+    padding: 0 0.625rem 0 1.5rem;
+    border-radius: 2rem;
+    background: var(--soft);
+    transition: box-shadow 300ms;
+    > svg { flex: none; width: 1.375rem; height: 1.375rem; }
+    &:focus-within { box-shadow: inset 0 0 0 2px var(--accent); }
+    input { flex: 1; width: 100%; height: 100%; outline: none; background: none; font-size: 1.125rem; text-overflow: ellipsis; }
+    ::placeholder { color: var(--muted); opacity: 1; }
+  }
+
+  /* Small choices next to each other, with a slider behind the chosen one. */
+  .tabs {
+    position: relative;
+    display: flex;
+    gap: 2px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    > .slider { background: var(--accent); }
+    :is(button, a) {
+      position: relative;
+      display: flex;
+      flex: none;
+      align-items: center;
+      gap: 0.375rem;
+      min-height: 2.75rem;
+      padding: 0 0.9375rem;
+      font-size: 0.9375rem;
+      color: var(--muted);
+      transition: color 300ms;
+      &:hover { color: var(--ink); }
+      &:focus-visible { outline-offset: -4px; border-radius: 1.375rem; }
+      &:is([aria-pressed="true"], [aria-current="true"]) { color: var(--on-accent); }
+    }
+  }
+
+  /* Radio buttons as two halves of one pill, or as chips. */
+  .halves {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 0.3125rem;
+    border-radius: 2.125rem;
+    background: var(--soft);
+    > .slider { top: 0.3125rem; height: calc(100% - 0.625rem); background: var(--accent); }
+    label > span { position: relative; display: grid; place-items: center; min-height: 3.625rem; padding: 0 0.5rem; border-radius: 1.8125rem; font-weight: 600; line-height: 1.15; text-align: center; transition: color 300ms; }
+    :checked + span { color: var(--on-accent); }
+  }
+  .halves label, .choices label {
+    position: relative;
+    input { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; }
+    :focus-visible + span { outline: 2px solid var(--accent); outline-offset: 3px; }
+  }
+  .choices {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.375rem;
+    legend { padding: 0.25rem 1.25rem 0.5rem; font-size: 0.875rem; color: var(--muted); }
+    label > span { display: flex; align-items: center; gap: 0.625rem; min-height: 3rem; padding: 0.25rem 1.125rem; border-radius: 1.5rem; background: var(--soft); transition: background-color 300ms, color 300ms; }
+    :checked + span { background: var(--accent); color: var(--on-accent); }
+  }
+
+  /* ---- People are pills, companies are soft squares */
+  .avatar {
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    background: var(--accent);
+    color: var(--on-accent);
+    line-height: 1;
+    user-select: none;
+    transition: width 500ms var(--ease-out);
+    img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
+    &[data-initials]::before { content: attr(data-initials); }
+    &.person { border-radius: 6rem; }
+    &.company { border-radius: 26%; background: linear-gradient(120deg, var(--soft), color-mix(in oklab, var(--accent) 40%, var(--bg))); color: var(--ink); }
+    &.sm { width: 2.875rem; height: 1.875rem; font: 600 0.8125rem/1 var(--font-sans); }
+    &.md { width: 5.5rem; height: 3.375rem; font: 500 1.375rem/1 var(--font-display); }
+    &.lg { width: 7rem; height: 4.125rem; font: 500 1.75rem/1 var(--font-display); }
+    &.xl { width: clamp(9.375rem, 19vw, 16.875rem); height: clamp(5.375rem, 10.5vw, 9.375rem); font: 500 clamp(2.375rem, 5vw, 4.5rem)/1 var(--font-display); letter-spacing: -0.03em; }
+    &.company.sm { width: 2rem; height: 2rem; }
+    &.company.md { width: 4.625rem; height: 4.625rem; }
+    &.company.lg { width: 6.5rem; height: 6.5rem; }
+    &.tinted { background: color-mix(in oklab, var(--tint) 50%, var(--bg)); color: var(--ink); }
+  }
+  /* Where a company has no picture. */
+  .no-picture {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(120deg, var(--soft), color-mix(in oklab, var(--accent) 40%, var(--bg)));
+    font: 500 clamp(2rem, 6vw, 4.5rem)/1 var(--font-display);
+    color: color-mix(in oklab, var(--ink) 80%, transparent);
+  }
+
+  /* ---- An application on its way: applied, viewed, decided */
+  .track {
+    position: relative;
+    padding-top: 1.75rem;
+    > .rail, > .run { position: absolute; top: 0.5rem; left: 0; right: 0; height: 3px; border-radius: 3px; background: var(--line); }
+    > .run { background: var(--accent); transform-origin: 0 50%; }
+    > .car {
+      position: absolute;
+      top: 1px;
+      left: 0;
+      display: grid;
+      place-items: center;
+      width: 2.125rem;
+      height: 1.0625rem;
+      border-radius: 1.0625rem;
+      background: var(--accent);
+      color: var(--on-accent);
+      svg { width: 0.875rem; height: 0.875rem; stroke-width: 4; }
+    }
+    ol { display: grid; grid-template-columns: repeat(3, 1fr); font-size: 0.9375rem; line-height: 1.35; }
+    li { color: var(--muted); &:nth-child(2) { text-align: center; } &:nth-child(3) { text-align: right; } }
+    b { display: block; font-weight: 500; }
+    .reached b { color: var(--ink); }
+  }
+
+  /* ---- Half form, half bus stop */
+  .split {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    min-height: 100svh;
+    > .pane {
+      display: grid;
+      align-items: center;
+      padding: 6.875rem clamp(1.25rem, 5vw, 5rem) 3.75rem;
+      > div { width: 100%; max-width: 35rem; margin-inline: auto; }
+    }
+    > .stage { position: sticky; inset: auto; top: 0.75rem; height: calc(100svh - 1.5rem); margin: 0.75rem 0.75rem 0.75rem 0; border-radius: 2.75rem; overflow: hidden; mask: none; }
+    @media (width <= 56.25rem) {
+      grid-template-columns: minmax(0, 1fr);
+      > .stage { grid-row: 1; position: relative; top: 0; height: 40svh; min-height: 18rem; margin: 0.625rem 0.625rem 0; border-radius: 2.25rem; }
+      > .pane { padding: 2.125rem 1.25rem 3.75rem; }
+    }
+  }
+  .stage {
+    position: absolute;
+    inset: 0;
+    canvas { display: block; width: 100% !important; height: 100% !important; }
+  }
+
+  /* ---- Pictures side by side. The one you point at takes more room. */
+  .strip {
+    display: flex;
+    gap: 0.625rem;
+    height: clamp(12.5rem, 30vw, 23.75rem);
+    > * { flex: 1; min-width: 0; overflow: hidden; border-radius: 1.875rem; transition: flex-grow 800ms var(--ease-out); }
+    > :is(:hover, :focus-within) { flex-grow: 2; }
+    :is(img, video) { width: 100%; height: 100%; object-fit: cover; }
+    & + .strip { margin-top: 0.625rem; }
+    @media (width <= 40rem) {
+      &.stacks { display: grid; grid-template-columns: 1fr 1fr; height: auto; > * { height: 9.5rem; border-radius: 1.5rem; } > :first-child:nth-last-child(odd) { grid-column: 1 / -1; height: 13.75rem; } }
+      &:not(.stacks) { height: 9.375rem; > :nth-child(n + 4) { display: none; } }
+    }
+  }
+
+  /* ---- Pictures that can be put in order */
+  .tiles {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.75rem;
+    ol { display: contents; }
+    :is(li, .add) { position: relative; aspect-ratio: 4 / 3; border-radius: 1.875rem; background: var(--soft); }
+    li {
+      overflow: hidden;
+      user-select: none;
+      transition: scale 300ms var(--ease-out), box-shadow 300ms;
+      > p { position: absolute; inset: auto 0 0; padding: 2.5rem 1.125rem 0.875rem; overflow: hidden; background: linear-gradient(transparent, rgb(4 14 26 / 0.82)); color: #fff; font-size: 0.9375rem; font-weight: 500; text-overflow: ellipsis; white-space: nowrap; pointer-events: none; }
+      > .tools { position: absolute; right: 0.625rem; top: 0.625rem; display: flex; border-radius: 1.4375rem; opacity: 0; transition: opacity 300ms; .icon-btn { width: 2.625rem; color: var(--ink); } }
+      > .cover { position: absolute; left: 0.75rem; top: 0.75rem; padding: 0.375rem 0.875rem; border-radius: 1.25rem; font-size: 0.875rem; font-weight: 500; }
+      &:is(:hover, :focus-within) > .tools { opacity: 1; }
+      &.is-dragged { z-index: 5; box-shadow: 0 1.875rem 3.75rem -1.25rem rgb(0 0 0 / 0.6); cursor: grabbing; > .tools { opacity: 0; } }
+      &.is-target { scale: 0.94; box-shadow: inset 0 0 0 3px var(--accent); img { opacity: 0.6; } }
+    }
+    &.leads li:first-child { grid-column: span 2; grid-row: span 2; aspect-ratio: auto; }
+    .add { display: grid; button { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 0.625rem; border-radius: inherit; font-weight: 600; transition: background-color 300ms; svg { width: 1.375rem; height: 1.375rem; } &:not(:disabled):hover { background: var(--soft); } } }
+    @media (hover: hover) { li { cursor: grab; } }
+    @media (hover: none) { li > .tools { opacity: 1; } }
+    @media (width <= 56.25rem) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (width <= 40rem) { grid-template-columns: minmax(0, 1fr); &.leads li:first-child { grid-column: auto; grid-row: auto; aspect-ratio: 4 / 3; } }
+  }
+
+  /* ---- Dialogs, messages and waiting */
+  dialog.sheet {
+    margin: auto;
+    padding: clamp(1.375rem, 4vw, 2.375rem);
+    width: min(35rem, calc(100vw - 2rem));
+    max-width: none;
+    max-height: calc(100dvh - 2rem);
+    overflow: auto;
+    border-radius: 2.375rem;
+    background: var(--bg);
+    color: var(--ink);
+    box-shadow: 0 3.75rem 7.5rem -2.5rem rgb(0 0 0 / 0.7), inset 0 0 0 1px color-mix(in oklab, var(--ink) 10%, transparent);
+    &.wide { width: min(56rem, calc(100vw - 2rem)); }
+    &.full { width: 100vw; height: 100dvh; max-height: none; padding: 0; border-radius: 0; }
+    &::backdrop { background: color-mix(in oklab, var(--base-bg) 55%, transparent); backdrop-filter: blur(14px); }
+  }
+  .toast {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    width: fit-content;
+    max-width: 100%;
+    min-height: 3.25rem;
+    padding: 0.25rem 0.375rem 0.25rem 1.375rem;
+    border-radius: 1.625rem;
+    background: color-mix(in oklab, var(--ink) 95%, transparent);
+    color: var(--bg);
+    font-weight: 500;
+  }
+  .skeleton { border-radius: 1.5rem; background: var(--soft); }
+
+  /* Small dash in front of a line in a list. */
+  .needs li {
+    position: relative;
+    padding: 0.375rem 0 0.375rem 1.75rem;
+    &::before { content: ""; position: absolute; left: 0; top: 1rem; width: 0.9375rem; height: 0.4375rem; border-radius: 1rem; background: var(--accent); }
+  }
+}

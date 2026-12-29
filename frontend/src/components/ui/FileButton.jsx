@@ -1,9 +1,8 @@
 import { useRef } from 'react';
-import { LuUpload } from 'react-icons/lu';
 import Button from './Button.jsx';
 
-// A normal button that opens the file picker.
-const FileButton = ({ accept, onPick, label, inputLabel = label, ...props }) => {
+// A normal button that opens the file picker. `as` can be another component than Button.
+const FileButton = ({ accept, onPick, label, inputLabel = label, as: Component = Button, children = label, ...props }) => {
   const ref = useRef(null);
   return (
     <>
@@ -21,7 +20,7 @@ const FileButton = ({ accept, onPick, label, inputLabel = label, ...props }) => 
           if (file) onPick(file);
         }}
       />
-      <Button icon={LuUpload} {...props} onClick={() => ref.current.click()}>{label}</Button>
+      <Component variant="soft" {...props} onClick={() => ref.current.click()}>{children}</Component>
     </>
   );
 };

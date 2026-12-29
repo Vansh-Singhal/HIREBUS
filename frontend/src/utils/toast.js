@@ -1,4 +1,4 @@
-// Short messages in the corner. components/ui/Toasts.jsx draws them.
+// Short messages at the bottom. components/ui/Toasts.jsx draws them.
 let toasts = [];
 let nextId = 1;
 const listeners = new Set();

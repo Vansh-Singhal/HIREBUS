@@ -1,0 +1,61 @@
+/* Three palettes, chosen in the header. Each has a base, a deep and a flipped set of the same
+   colours. A section takes one with `tone-base`, `tone-deep` or `tone-flip`, and everything
+   inside it follows. Registered as colours, so that a change glides. */
+@property --bg { syntax: "<color>"; inherits: true; initial-value: #082338; }
+@property --ink { syntax: "<color>"; inherits: true; initial-value: #f1f9ff; }
+@property --muted { syntax: "<color>"; inherits: true; initial-value: #a3cdea; }
+@property --accent { syntax: "<color>"; inherits: true; initial-value: #bbe1fa; }
+@property --on-accent { syntax: "<color>"; inherits: true; initial-value: #082338; }
+
+:root, :root[data-palette="midnight"] {
+  color-scheme: dark;
+  --base-bg: #082338; --base-ink: #f1f9ff; --base-muted: #a3cdea; --base-accent: #bbe1fa; --base-on-accent: #082338;
+  --deep-bg: #0f4c75; --deep-ink: #ffffff; --deep-muted: #bbe1fa; --deep-accent: #bbe1fa; --deep-on-accent: #0f4c75;
+  --flip-bg: #bbe1fa; --flip-ink: #082338; --flip-muted: #0f4c75; --flip-accent: #0f4c75; --flip-on-accent: #ffffff;
+  --tint: #3f9ad8;
+  --bad: #ffb0b0;
+  --still-hero: url("../assets/stop/hero-midnight.webp");
+  --still-end: url("../assets/stop/end-midnight.webp");
+  --still-door: url("../assets/stop/door-midnight.webp");
+  --still-board: url("../assets/stop/board-midnight.webp");
+}
+:root[data-palette="harbour"] {
+  color-scheme: light;
+  --base-bg: #f9f7f7; --base-ink: #112d4e; --base-muted: #3d5c84; --base-accent: #3f72af; --base-on-accent: #ffffff;
+  --deep-bg: #dbe2ef; --deep-ink: #112d4e; --deep-muted: #35527a; --deep-accent: #112d4e; --deep-on-accent: #f9f7f7;
+  --flip-bg: #112d4e; --flip-ink: #f9f7f7; --flip-muted: #b9c9e2; --flip-accent: #dbe2ef; --flip-on-accent: #112d4e;
+  --tint: #8fb0dd;
+  --bad: #a8123a;
+  --still-hero: url("../assets/stop/hero-harbour.webp");
+  --still-end: url("../assets/stop/end-harbour.webp");
+  --still-door: url("../assets/stop/door-harbour.webp");
+  --still-board: url("../assets/stop/board-harbour.webp");
+}
+:root[data-palette="pulse"] {
+  color-scheme: dark;
+  --base-bg: #121a2e; --base-ink: #f3fbfb; --base-muted: #a5d3d6; --base-accent: #ff2e63; --base-on-accent: #0b1020;
+  --deep-bg: #1e2a49; --deep-ink: #f3fbfb; --deep-muted: #a5d3d6; --deep-accent: #08d9d6; --deep-on-accent: #121a2e;
+  --flip-bg: #08d9d6; --flip-ink: #121a2e; --flip-muted: #1e2a49; --flip-accent: #121a2e; --flip-on-accent: #eafafa;
+  --tint: #4a6ac0;
+  --bad: #ffb8c9;
+  --still-hero: url("../assets/stop/hero-pulse.webp");
+  --still-end: url("../assets/stop/end-pulse.webp");
+  --still-door: url("../assets/stop/door-pulse.webp");
+  --still-board: url("../assets/stop/board-pulse.webp");
+}
+
+:root, .tone-base {
+  --bg: var(--base-bg); --ink: var(--base-ink); --muted: var(--base-muted); --accent: var(--base-accent); --on-accent: var(--base-on-accent);
+}
+.tone-deep {
+  --bg: var(--deep-bg); --ink: var(--deep-ink); --muted: var(--deep-muted); --accent: var(--deep-accent); --on-accent: var(--deep-on-accent);
+}
+.tone-flip {
+  --bg: var(--flip-bg); --ink: var(--flip-ink); --muted: var(--flip-muted); --accent: var(--flip-accent); --on-accent: var(--flip-on-accent);
+}
+:root, .tone-base, .tone-deep, .tone-flip {
+  --soft: color-mix(in oklab, var(--tint) 24%, transparent);
+  --line: color-mix(in oklab, var(--ink) 18%, transparent);
+  transition: --bg 800ms var(--ease-out), --ink 800ms var(--ease-out), --muted 800ms var(--ease-out), --accent 800ms var(--ease-out), --on-accent 800ms var(--ease-out);
+}
+.tone-base, .tone-deep, .tone-flip { background: var(--bg); color: var(--ink); }

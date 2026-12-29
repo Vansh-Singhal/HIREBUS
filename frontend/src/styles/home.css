@@ -1,0 +1,189 @@
+/* The home page */
+@layer components {
+  .band { padding-block: clamp(5.25rem, 11vw, 10rem); }
+  .band-head { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1.25rem 2.5rem; margin-bottom: clamp(2rem, 4vw, 3.5rem); }
+  /* Text on one side, something to look at on the other. */
+  .pair { display: grid; grid-template-columns: minmax(0, 0.88fr) minmax(0, 1.12fr); gap: 3rem 4.5rem; align-items: center; @media (width <= 56.25rem) { grid-template-columns: minmax(0, 1fr); } }
+
+  .hero {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    height: max(41.25rem, 100svh);
+    overflow: clip;
+    &::after { content: ""; position: absolute; inset: auto 0 0; height: 38%; background: linear-gradient(transparent, var(--bg)); pointer-events: none; }
+    > .wrap { position: relative; z-index: 1; padding-bottom: clamp(1.75rem, 5vh, 3.5rem); pointer-events: none; }
+    h1 { margin-left: -0.04em; font-size: clamp(3.625rem, 12.4vw, 12.25rem); letter-spacing: -0.06em; line-height: 0.86; span { display: inline-block; white-space: nowrap; } }
+    .below { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 37.5rem); gap: 1.5rem 3.75rem; align-items: end; margin-top: 1.875rem; }
+    .search { height: 4.375rem; padding-right: 0.5rem; border-radius: 2.1875rem; background: color-mix(in oklab, var(--bg) 86%, transparent); pointer-events: auto; }
+    @media (width <= 56.25rem) { .below { grid-template-columns: minmax(0, 1fr); margin-top: 1.375rem; } }
+    @media (width <= 35rem) {
+      h1 { font-size: 22.5vw; > span { white-space: normal; } }
+      .search { padding-left: 1.125rem; .btn { width: 3.375rem; padding: 0; span { display: none; } } }
+    }
+  }
+  @media (aspect-ratio >= 19 / 10) { .stage { mask: linear-gradient(90deg, transparent 3%, #000 24%); } }
+
+  /* The newest jobs, passing by */
+  .ticker {
+    overflow: hidden;
+    padding-block: 1.25rem;
+    mask: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent);
+    ul { display: flex; width: max-content; animation: ticker 60s linear infinite; }
+    &:is(:hover, :focus-within) ul { animation-play-state: paused; }
+    a { display: flex; align-items: center; gap: 0.625rem; min-height: 2.75rem; padding: 0.375rem 1.375rem; color: var(--muted); white-space: nowrap; &::before { content: ""; width: 1rem; height: 0.4375rem; border-radius: 1rem; background: var(--accent); } &:hover b { color: var(--accent); } }
+    b { font-weight: 500; color: var(--ink); transition: color 300ms; }
+    @media (prefers-reduced-motion: reduce) { overflow-x: auto; }
+  }
+  @keyframes ticker { to { transform: translateX(-50%); } }
+
+  /* Just posted: the row you point at opens */
+  .folds {
+    > li { position: relative; padding: 1.25rem 0; border-top: 1px solid var(--line); &:last-child { border-bottom: 1px solid var(--line); } }
+    /* The whole row is the link. */
+    h3 a::after { content: ""; position: absolute; inset: 0; }
+    .summary { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) 9.375rem; gap: 0.25rem 1.75rem; align-items: baseline; }
+    h3 { width: fit-content; font-size: clamp(1.5625rem, 3vw, 2.625rem); line-height: 1.1; }
+    h3 a { transition: padding 600ms var(--ease-out), color 400ms; }
+    .is-open h3 a { padding-left: 6px; color: var(--accent); }
+    .more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 750ms var(--ease-out); > div { overflow: hidden; visibility: hidden; transition: visibility 750ms; } }
+    .is-open .more { grid-template-rows: 1fr; > div { visibility: visible; } }
+    .inner { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 1.75rem; padding-top: 1.25rem; }
+    .picture { height: 16.875rem; border-radius: 1.625rem; overflow: hidden; :is(img, .no-picture) { width: 100%; height: 100%; object-fit: cover; scale: 1.18; transition: scale 1200ms var(--ease-out); } }
+    .is-open .picture :is(img, .no-picture) { scale: 1; }
+    @media (width <= 56.25rem) {
+      .summary { grid-template-columns: minmax(0, 1fr) auto; > :first-child { grid-column: 1 / -1; } }
+      .inner { grid-template-columns: minmax(0, 1fr); }
+      .picture { height: 13.75rem; }
+      .is-open h3 a { padding: 0; }
+    }
+  }
+
+  /* An application, drawn along a road while you scroll */
+  .journey {
+    position: relative;
+    height: 340vh;
+    .pin { position: sticky; top: 0; height: 100svh; overflow: clip; }
+    .wrap { position: relative; height: 100%; }
+    svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    h2 { position: absolute; top: clamp(5.75rem, 14vh, 9.375rem); max-width: 10em; }
+    li { position: absolute; width: min(18.125rem, 60vw); opacity: 0.55; transition: opacity 500ms, transform 700ms var(--ease-out); &.is-reached { opacity: 1; transform: translateY(-6px); } p { margin-top: 0.5rem; color: var(--muted); } }
+    h3 { font-size: clamp(1.75rem, 3vw, 2.625rem); }
+    @media (width <= 35rem) { li { width: auto; } }
+  }
+
+  /* One profile: a resume and two pieces of work, that lean with the pointer */
+  .pile {
+    position: relative;
+    height: clamp(26.25rem, 46vw, 37.5rem);
+    perspective: 1400px;
+    > * { position: absolute; border-radius: 1.625rem; overflow: hidden; box-shadow: 0 2.5rem 4.375rem -2.125rem rgb(0 0 0 / 0.55); transition: transform 900ms var(--ease-out); }
+    > img { object-fit: cover; aspect-ratio: 4 / 3; }
+    > :nth-child(1) { left: 2%; top: 4%; width: 50%; height: 80%; }
+    > :nth-child(2) { right: 0; top: 12%; width: 52%; }
+    > :nth-child(3) { right: 12%; bottom: 0; width: 44%; }
+  }
+  /* A sheet of paper is white in every palette. */
+  .paper {
+    background: #fff;
+    color: #112d4e;
+    padding: clamp(1.125rem, 2.2vw, 1.875rem);
+    font-size: clamp(0.75rem, 1vw, 0.875rem);
+    line-height: 1.5;
+    b { display: block; margin-bottom: 0.5rem; font: 500 clamp(1.25rem, 2vw, 1.75rem)/1.1 var(--font-display); letter-spacing: -0.03em; }
+    h3 { margin: 1rem 0 0.25rem; font: 600 1em/1.4 var(--font-sans); letter-spacing: 0; }
+  }
+
+  /* Job types, as wide as the page */
+  .kinds a {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1.25rem;
+    overflow: hidden;
+    padding: clamp(0.625rem, 1.2vw, 1.125rem) clamp(1.25rem, 4vw, 3rem);
+    transition: color 350ms;
+    &::before { content: ""; position: absolute; z-index: -1; inset: 0; border-radius: 0 60rem 60rem 0; background: var(--accent); transform: translateX(-101%); transition: transform 750ms var(--ease-out), border-radius 750ms; }
+    .name { font: 500 clamp(2.75rem, 8.6vw, 8.25rem)/1 var(--font-display); letter-spacing: -0.04em; transition: transform 750ms var(--ease-out); }
+    .count { flex: none; font-size: clamp(1.125rem, 2vw, 1.75rem); }
+    &:is(:hover, :focus-visible) { color: var(--on-accent); &::before { transform: none; border-radius: 0; } .name { transform: translateX(1.125rem); } }
+    &:focus-visible { outline-offset: -4px; }
+  }
+
+  /* A recruiter's desk to try out */
+  .desk {
+    padding: clamp(1.125rem, 2.2vw, 1.875rem);
+    border-radius: 2.125rem;
+    overflow: hidden;
+    box-shadow: 0 3.125rem 5.625rem -3.125rem rgb(0 0 0 / 0.6);
+    .people { display: flex; gap: 0.375rem; margin-bottom: 1.375rem; button { flex: 1; min-width: 0; min-height: 3.25rem; overflow: hidden; border-radius: 1.125rem; background: var(--soft); color: var(--muted); font-size: 0.9375rem; font-weight: 500; white-space: nowrap; transition: flex-grow 600ms var(--ease-out), background-color 400ms, color 400ms; &[aria-pressed="true"] { flex-grow: 1.7; background: var(--ink); color: var(--bg); } } }
+    .person { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.375rem; }
+    img { width: 100%; height: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 1.375rem; }
+    .answer { grid-column: 1 / -1; display: flex; gap: 0.5rem; min-height: 3.25rem; > * { flex: 1; } }
+    .answered { display: grid; place-items: center; border-radius: 1.625rem; background: var(--soft); font-weight: 600; }
+    @media (width <= 35rem) { .person { grid-template-columns: minmax(0, 1fr); } img { aspect-ratio: 16 / 9; } }
+  }
+
+  /* Questions */
+  .questions {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: 2.25rem 4.5rem;
+    @media (width <= 56.25rem) { grid-template-columns: minmax(0, 1fr); }
+    details {
+      interpolate-size: allow-keywords;
+      border-bottom: 1px solid var(--line);
+      p { max-width: 58ch; padding-bottom: 1.5rem; color: var(--muted); }
+      &::details-content { height: 0; overflow: clip; transition: height 500ms var(--ease-out), content-visibility 500ms allow-discrete; }
+      &[open]::details-content { height: auto; }
+      &[open] summary svg { transform: rotate(135deg); }
+    }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 1.25rem; padding: 1.375rem 0; list-style: none; font-size: clamp(1.1875rem, 1.8vw, 1.5rem); font-weight: 500; &::-webkit-details-marker { display: none; } svg { flex: none; width: 1.5rem; height: 1.5rem; color: var(--accent); transition: transform 500ms var(--ease-out); } }
+  }
+
+  /* The last bus of the page */
+  .last-stop {
+    position: relative;
+    display: grid;
+    place-items: start center;
+    min-height: max(56.25rem, 116svh);
+    padding-top: clamp(4.375rem, 9vw, 7.5rem);
+    overflow: clip;
+    text-align: center;
+    > .wrap { position: relative; z-index: 1; pointer-events: none; a { pointer-events: auto; } }
+    h2 { font-size: clamp(3.125rem, 9.5vw, 9.25rem); letter-spacing: -0.055em; line-height: 0.9; }
+    @media (width <= 56.25rem) { min-height: 47.5rem; }
+  }
+
+  /* ---- Companies, side by side (also on their own page) */
+  .companies {
+    display: flex;
+    gap: 0.625rem;
+    height: min(37.5rem, 70vh);
+    padding-inline: clamp(0.625rem, 1.5vw, 1.25rem);
+    > li { position: relative; flex: 1; min-width: 0; overflow: hidden; border-radius: 2.125rem; transition: flex-grow 950ms var(--ease-out); &.is-open { flex-grow: 4.6; } }
+    a { position: absolute; inset: 0; &:focus-visible { outline-offset: -5px; border-radius: 2.125rem; } }
+    :is(img, .no-picture) { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; scale: 1.08; transition: scale 1200ms var(--ease-out); }
+    .is-open :is(img, .no-picture) { scale: 1; }
+    .tag { position: absolute; left: 0.875rem; bottom: 0.875rem; padding: 0.75rem 1.25rem; border-radius: 1.5rem; white-space: nowrap; opacity: 0; transform: translateY(0.875rem); transition: opacity 500ms var(--ease-out), transform 500ms var(--ease-out); }
+    .is-open .tag { opacity: 1; transform: none; transition-delay: 250ms; }
+    @media (width <= 56.25rem) {
+      flex-direction: column;
+      height: calc(var(--count) * 5rem + 12.5rem);
+      > li { border-radius: 1.75rem; &.is-open { flex-grow: 4; } }
+    }
+  }
+  .about-company {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.5fr);
+    gap: 0.625rem 2.5rem;
+    min-height: 6.5rem;
+    margin-top: 1.75rem;
+    h2, h3 { font-size: 2.125rem; }
+    p { max-width: 62ch; color: var(--muted); }
+    @media (width <= 56.25rem) { grid-template-columns: minmax(0, 1fr); min-height: 14rem; }
+  }
+}

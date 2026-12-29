@@ -11,18 +11,13 @@ const Toast = ({ id, tone, message }) => {
 
   const Icon = tone === 'error' ? LuCircleAlert : LuCircleCheck;
   return (
-    <div className="toast pointer-events-auto flex items-start gap-3 rounded-control border-2 border-panel-line bg-panel py-2 pr-2 pl-4 text-panel-ink shadow-overlay">
-      <Icon aria-hidden="true" className="mt-2.5 size-5 shrink-0 text-signal" />
-      <p className="grow py-2 text-small font-semibold">
+    <div className="toast pointer-events-auto">
+      <Icon aria-hidden="true" className="size-5 shrink-0" />
+      <p>
         {tone === 'error' && <span className="sr-only">Error: </span>}
         {message}
       </p>
-      <button
-        type="button"
-        aria-label="Dismiss"
-        onClick={() => dismiss(id)}
-        className="grid size-10 shrink-0 place-items-center rounded-control hover:bg-panel-raised"
-      >
+      <button type="button" aria-label="Dismiss" onClick={() => dismiss(id)} className="grid size-11 shrink-0 place-items-center rounded-full">
         <LuX aria-hidden="true" className="size-4" />
       </button>
     </div>
@@ -34,7 +29,7 @@ const Toasts = () => {
   return (
     <div
       role="status"
-      className="on-panel pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 sm:left-auto sm:w-96"
+      className="toasts pointer-events-none fixed inset-x-4 bottom-6 z-50 flex flex-col items-center gap-2"
     >
       {toasts.map((toast) => <Toast key={toast.id} {...toast} />)}
     </div>
