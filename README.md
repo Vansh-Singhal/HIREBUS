@@ -138,7 +138,7 @@ The server also serves the website. This is how the current live site works.
 1. In Render, open the existing web service and go to *Settings*.
 2. Set **Branch** to `production` (or merge it into `main` first and keep `main`).
 3. Set **Build Command** to `npm run build` and **Start Command** to `npm run start`.
-4. Under *Environment*, keep the six existing values. Remove `DB_NAME` if it is there. Nothing new is required.
+4. Under *Environment*, keep the six existing values. Remove `DB_NAME` if it is there. Nothing new is required. If there is a `NODE_VERSION`, remove it, because `.node-version` already asks for Node 26. If `JWT_KEY` is shorter than 32 characters, replace it with a long random one: everyone has to sign in again once.
 5. Set **Health Check Path** to `/api/health`, and deploy.
 
 The free server sleeps when nobody visits, so the first page can take up to a minute.
