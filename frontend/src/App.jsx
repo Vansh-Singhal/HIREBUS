@@ -16,8 +16,10 @@ const router = createBrowserRouter([
     element: <Layout />,
     // While the first page's code downloads.
     hydrateFallbackElement: <Layout><div className="wrap pt-12"><LoadingRows /></div></Layout>,
-    errorElement: <RouteError />,
-    children: [
+    // Only if the header or footer itself fails.
+    errorElement: <main><RouteError /></main>,
+    // A page that fails leaves the header and footer working.
+    children: [{ errorElement: <RouteError />, children: [
       { path: '/', element: <Home /> },
       { path: '/login', lazy: page(() => import('./components/auth/Login.jsx')) },
       { path: '/signup', lazy: page(() => import('./components/auth/Signup.jsx')) },
@@ -53,7 +55,7 @@ const router = createBrowserRouter([
         ],
       },
       { path: '*', element: <NotFound /> },
-    ],
+    ] }],
   },
 ]);
 
