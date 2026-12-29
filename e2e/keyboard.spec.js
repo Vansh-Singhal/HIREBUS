@@ -1,4 +1,4 @@
-import { expect, signIn, test } from "./helpers.js";
+import { expect, signIn, signUp, test } from "./helpers.js";
 
 // Presses Tab until something with this name has focus, as a keyboard user would.
 const tabTo = async (page, name) => {
@@ -14,7 +14,7 @@ const tabTo = async (page, name) => {
 };
 
 test("finding and applying to a job works with the keyboard alone", async ({ page }) => {
-    await signIn(page, "noor@nextstop.example");
+    await signUp(page, { name: "Keya Keyboard" });
     await page.goto("/");
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "Skip to content" })).toBeFocused();

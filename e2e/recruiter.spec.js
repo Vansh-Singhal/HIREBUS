@@ -3,13 +3,18 @@ import { expect, media, signIn, signUp, test } from "./helpers.js";
 test("a recruiter sets up a company, posts a job and accepts an applicant, who sees it", async ({ page, browser, baseURL }) => {
     await signUp(page, { name: "Ravi Recruiter", role: "recruiter" });
 
+    // Company and job names must be unique for the test to be repeatable.
+    const id = crypto.randomUUID().slice(0, 8);
+    const company = `Lakeside Tools ${id}`;
+    const job = `Toolmaker ${id}`;
+
     await page.goto("/admin/company/create");
-    await page.getByLabel("Company name").fill("Lakeside Tools");
+    await page.getByLabel("Company name").fill(company);
     await page.getByLabel("Website").fill("lakeside.example");
     await page.getByLabel("Location").fill("Bhopal, India");
     await page.getByLabel("Description").fill("We make hand tools that last.");
     await page.getByRole("button", { name: "Add company" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Edit Lakeside Tools" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: `Edit ${company}` })).toBeVisible();
 
     const picker = page.getByLabel("Add photo or video");
     const photos = page.getByRole("list").filter({ has: page.getByRole("button", { name: /^Delete/ }) }).getByRole("listitem");
@@ -29,7 +34,7 @@ test("a recruiter sets up a company, posts a job and accepts an applicant, who s
     await expect(photos.first()).toContainText("The forge");
 
     await page.goto("/admin/job/create");
-    await page.getByLabel("Job title").fill("Toolmaker");
+    await page.getByLabel("Job title").fill(job);
     await page.getByLabel("Job type").selectOption("Contract");
     await page.getByLabel("Location").fill("Bhopal, India");
     await page.getByLabel("Salary").fill("₹9 LPA");
@@ -43,8 +48,8 @@ test("a recruiter sets up a company, posts a job and accepts an applicant, who s
     const other = await browser.newContext({ baseURL });
     const student = await other.newPage();
     await signIn(student, "leela@nextstop.example");
-    await student.goto("/jobs?keyword=toolmaker");
-    await student.getByRole("link", { name: "Toolmaker" }).click();
+    await student.goto(`/jobs?keyword=${id}`);
+    await student.getByRole("link", { name: job }).click();
     await expect(student.getByText("Patience, and care")).toBeVisible();
     await student.getByRole("button", { name: "The forge" }).click();
     await expect(student.getByRole("dialog")).toContainText("The forge");
@@ -64,6 +69,6 @@ test("a recruiter sets up a company, posts a job and accepts an applicant, who s
     await expect(review.getByRole("button", { name: "Undo decision" })).toBeVisible();
 
     await student.goto("/applications");
-    await expect(student.getByRole("listitem").filter({ hasText: "Toolmaker" }).first()).toContainText("Accepted");
+    await expect(student.getByRole("listitem").filter({ hasText: job }).first()).toContainText("Accepted");
     await other.close();
 });

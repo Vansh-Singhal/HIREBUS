@@ -26,7 +26,7 @@ export const signIn = async (page, email, password = DEMO_PASSWORD) => {
 };
 
 export const signUp = async (page, { name, role = "student" }) => {
-    const email = `${name.toLowerCase().replaceAll(" ", ".")}.${Date.now()}@example.com`;
+    const email = `${name.toLowerCase().replaceAll(" ", ".")}.${crypto.randomUUID().slice(0, 8)}@example.com`;
     await page.goto("/signup");
     await page.getByLabel(role === "recruiter" ? "I’m hiring" : "I’m looking for work").check();
     await page.getByLabel("Full name").fill(name);
