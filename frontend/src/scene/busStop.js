@@ -61,7 +61,9 @@ const isSoftware = (gl) => {
 
 // Below this many frames a second, first draw fewer pixels, and then give up.
 const SLOWEST = 14;
+// Judged after this many frames, or this many milliseconds when they are very slow.
 const JUDGE_AFTER = 24;
+const JUDGE_WITHIN = 2500;
 
 // Returns null where it can't run well. `onTooSlow` is called if that shows only later.
 const createBusStop = (onTooSlow) => {
@@ -236,13 +238,15 @@ const createBusStop = (onTooSlow) => {
   };
   // Judges the speed from many frames together, so one slow moment doesn't count.
   let judged = 0;
-  let since = 0;
+  let spent = 0;
   const isTooSlow = (now) => {
     judged += 1;
-    if (judged === 1) since = now;
-    if (judged <= JUDGE_AFTER) return false;
-    const rate = (judged - 1) / ((now - since) / 1000);
+    // At most half a second for one frame, so waking from sleep doesn't look slow.
+    spent += Math.max(0, Math.min(500, now - last));
+    if (judged < JUDGE_AFTER && spent < JUDGE_WITHIN) return false;
+    const rate = judged / (spent / 1000);
     judged = 0;
+    spent = 0;
     if (rate >= SLOWEST) return false;
     if (renderer.getPixelRatio() <= 1) return true;
     renderer.setPixelRatio(1);
@@ -289,6 +293,7 @@ const createBusStop = (onTooSlow) => {
     if (frame || !host || !isVisible || motion.matches || document.hidden) return;
     last = performance.now();
     judged = 0;
+    spent = 0;
     frame = requestAnimationFrame(tick);
   };
 
