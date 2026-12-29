@@ -1,5 +1,5 @@
 import { JOB_API } from '../utils/constants.js';
-import api from './api.js';
+import api, { isGone } from './api.js';
 
 const jobTags = (jobs = []) => jobs.map(({ _id }) => ({ type: 'Job', id: _id }));
 
@@ -25,11 +25,11 @@ const jobApi = api.injectEndpoints({
     }),
     updateJob: build.mutation({
       query: ({ id, ...data }) => ({ url: `${JOB_API}/admin/update/${id}`, method: 'put', data }),
-      invalidatesTags: (result, error, { id }) => (result ? ['MyJobs', 'Company', 'Applicants', { type: 'Job', id }] : []),
+      invalidatesTags: (result, error, { id }) => (result || isGone(error) ? ['MyJobs', 'Company', 'Applicants', { type: 'Job', id }] : []),
     }),
     deleteJob: build.mutation({
       query: (id) => ({ url: `${JOB_API}/admin/delete/${id}`, method: 'delete' }),
-      invalidatesTags: (result) => (result ? ['MyJobs', 'Company'] : []),
+      invalidatesTags: (result, error) => (result || isGone(error) ? ['MyJobs', 'Company', 'Job'] : []),
     }),
   }),
 });

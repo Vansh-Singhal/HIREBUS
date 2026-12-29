@@ -9,8 +9,12 @@ const api = createApi({
   // Going back shows the page at once, and refreshes it if it is older than this.
   keepUnusedDataFor: 300,
   refetchOnMountOrArgChange: 20,
+  refetchOnReconnect: true,
   endpoints: () => ({}),
 });
+
+// Someone else deleted the record, so lists that still show it are fetched again.
+export const isGone = (error) => error?.status === 404;
 
 // For forms that may hold files. Empty text is sent, so a field can be cleared.
 export const toFormData = (values) => {

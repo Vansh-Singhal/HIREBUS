@@ -1,7 +1,16 @@
 import { USER_API } from '../utils/constants.js';
-import api, { toFormData } from './api.js';
+import api, { isGone, toFormData } from './api.js';
 
 const user = (response) => response.user;
+
+// The item was deleted or moved in another tab, so the profile is asked for again.
+const catchUp = async (arg, { dispatch, queryFulfilled }) => {
+  try {
+    await queryFulfilled;
+  } catch ({ error }) {
+    if (isGone(error) || error?.status === 409) dispatch(userApi.endpoints.me.initiate(undefined, { subscribe: false, forceRefetch: true }));
+  }
+};
 
 const userApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -45,14 +54,17 @@ const userApi = api.injectEndpoints({
     updatePortfolioItem: build.mutation({
       query: ({ itemId, ...data }) => ({ url: `${USER_API}/portfolio/${itemId}`, method: 'put', data }),
       transformResponse: user,
+      onQueryStarted: catchUp,
     }),
     reorderPortfolio: build.mutation({
       query: ({ order }) => ({ url: `${USER_API}/portfolio/order`, method: 'put', data: { order } }),
       transformResponse: user,
+      onQueryStarted: catchUp,
     }),
     deletePortfolioItem: build.mutation({
       query: ({ itemId }) => ({ url: `${USER_API}/portfolio/${itemId}`, method: 'delete' }),
       transformResponse: user,
+      onQueryStarted: catchUp,
     }),
 
     getSavedJobs: build.query({
@@ -63,6 +75,7 @@ const userApi = api.injectEndpoints({
     }),
     setSaved: build.mutation({
       query: ({ jobId, saved }) => ({ url: `${USER_API}/saved/${jobId}`, method: saved ? 'post' : 'delete' }),
+      invalidatesTags: (result, error, { jobId }) => (isGone(error) ? ['Saved', { type: 'Job', id: jobId }] : []),
       // Marks the job in every list on screen straight away, and undoes it on failure.
       onQueryStarted: async ({ jobId, saved }, { dispatch, getState, queryFulfilled }) => {
         const mark = (draft) => {

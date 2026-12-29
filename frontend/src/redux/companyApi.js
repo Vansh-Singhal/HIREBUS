@@ -1,7 +1,7 @@
 import { COMPANY_API } from '../utils/constants.js';
-import api, { toFormData } from './api.js';
+import api, { isGone, toFormData } from './api.js';
 
-const changed = (result, error, { id }) => (result ? ['Company', { type: 'Company', id }, 'Job', 'MyJobs'] : []);
+const changed = (result, error, { id }) => (result || isGone(error) ? ['Company', { type: 'Company', id }, 'Job', 'MyJobs'] : []);
 
 const companyApi = api.injectEndpoints({
   endpoints: (build) => ({
@@ -44,7 +44,8 @@ const companyApi = api.injectEndpoints({
     }),
     reorderGallery: build.mutation({
       query: ({ id, order }) => ({ url: `${COMPANY_API}/${id}/gallery/order`, method: 'put', data: { order } }),
-      invalidatesTags: changed,
+      // 409 means the gallery changed in another tab.
+      invalidatesTags: (result, error, arg) => (error?.status === 409 ? ['Company'] : changed(result, error, arg)),
     }),
     deleteGalleryItem: build.mutation({
       query: ({ id, itemId }) => ({ url: `${COMPANY_API}/${id}/gallery/${itemId}`, method: 'delete' }),

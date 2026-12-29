@@ -1,11 +1,15 @@
 import axios from 'axios';
 import { signedOut } from './actions.js';
+import toast from '../utils/toast.js';
 import { serverReady, serverSlow } from './serverSlice.js';
 
 const SLOW_AFTER = 2500;
 const RETRY_EVERY = 3000;
 // A sleeping free server can need a minute to start.
 const GIVE_UP_AFTER = 80000;
+// Without any sign of life for this long, a request has failed. Storing a file takes longer.
+const ANSWER_WITHIN = 30000;
+const STORE_WITHIN = 100000;
 
 const wait = (ms, signal) => new Promise((resolve) => {
   const timer = setTimeout(resolve, ms);
@@ -25,20 +29,42 @@ const toError = ({ response }) => {
   return { status: response.status, message: body.message, fields: body.errors };
 };
 
-const send = async ({ url, method = 'get', data, params, onProgress }, signal) => {
+const tooSlow = (method) => ({
+  status: 0,
+  message: method === 'get'
+    ? 'The server is taking too long to answer. Please try again.'
+    : 'The server took too long to answer. Check whether your change was saved before you try again.',
+});
+
+const hasFile = (data) => data instanceof FormData && [...data.values()].some((value) => value instanceof File);
+
+const send = async ({ url, method = 'get', data, params, onProgress }, signal, limit) => {
+  const silence = new AbortController();
+  let timer;
+  // Starts again with every part of an upload that leaves, however slow the connection is.
+  const expectAnswer = () => {
+    clearTimeout(timer);
+    timer = setTimeout(() => silence.abort(), limit);
+  };
+  expectAnswer();
   try {
     const response = await axios.request({
       url,
       method,
       data,
       params,
-      signal,
-      onUploadProgress: onProgress && (({ loaded, total }) => onProgress(total ? loaded / total : 0)),
+      signal: AbortSignal.any([signal, silence.signal]),
+      onUploadProgress: ({ loaded, total }) => {
+        expectAnswer();
+        onProgress?.(total ? loaded / total : 0);
+      },
     });
     if (typeof response.data !== 'object') throw { response };
     return { data: response.data };
   } catch (error) {
-    return { error: toError(error) };
+    return { error: silence.signal.aborted ? tooSlow(method) : toError(error) };
+  } finally {
+    clearTimeout(timer);
   }
 };
 
@@ -50,20 +76,27 @@ const request = async (args, { signal, dispatch, getState }) => {
     if (getState().server !== 'ready') dispatch(serverSlow());
   }, SLOW_AFTER);
 
-  let result = await send(args, signal);
+  const limit = () => {
+    if (getState().server !== 'ready') return GIVE_UP_AFTER;
+    return hasFile(args.data) ? STORE_WITHIN : ANSWER_WITHIN;
+  };
+  let result = await send(args, signal, limit());
   while (
     result.error?.status === 0 && isRead && getState().server !== 'ready'
     && Date.now() - started < GIVE_UP_AFTER && !signal.aborted
   ) {
     await wait(RETRY_EVERY, signal);
-    result = await send(args, signal);
+    result = await send(args, signal, limit());
   }
   clearTimeout(slowTimer);
 
   // Any answer from the API, even an error, means that it is awake.
   if (result.error?.status !== 0 && getState().server !== 'ready') dispatch(serverReady());
   if (result.error?.status === 401 && getState().auth.user) {
-    if (isRead) dispatch(signedOut());
+    if (isRead) {
+      dispatch(signedOut());
+      toast.error('Your session has ended. Please sign in again.');
+    }
     // Stay on the page after a failed save, so nothing they typed is lost.
     else result.error.message = 'Your session has ended. Sign in again in a new tab, then come back and try once more.';
   }
