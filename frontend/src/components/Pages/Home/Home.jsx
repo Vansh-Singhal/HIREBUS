@@ -52,7 +52,7 @@ const Home = () => {
             <h2 className="text-title">Look inside before you apply</h2>
             <Button to="/browse">All companies</Button>
           </div>
-          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+          <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 sm:max-lg:[&>:nth-child(3)]:hidden">
             {companies.companies.map((company) => <CompanyCard key={company._id} company={company} />)}
           </ul>
         </section>
