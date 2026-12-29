@@ -122,7 +122,7 @@ test("changing a photo many times at once leaves one file", async () => {
 test("companies created together stop at the limit, and leave no spare logos", async () => {
     const recruiter = await signUp("recruiter");
     for (let i = 0; i < 8; i += 1) await createCompany(recruiter, { companyName: `Early ${i}` });
-    const attempts = await Promise.all(Array.from({ length: 12 }, (_, i) => recruiter.post("/api/company/register")
+    const attempts = await Promise.all(Array.from({ length: 25 }, (_, i) => recruiter.post("/api/company/register")
         .field({ companyName: `Late ${i}`, website: "a.co", description: "x", location: "x" }).attach("logo", files.png, "a.png")));
     const created = attempts.filter(({ status }) => status === 201).length;
     const { companies } = (await recruiter.get("/api/company/get")).body;
