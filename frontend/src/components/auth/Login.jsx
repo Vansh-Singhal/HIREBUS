@@ -1,8 +1,8 @@
-import { Navigate } from 'react-router-dom';
 import useForm from '../../hooks/useForm.js';
 import useReturnTo from '../../hooks/useReturnTo.js';
 import useUser from '../../hooks/useUser.js';
 import { useLoginMutation } from '../../redux/userApi.js';
+import Redirect from '../shared/Redirect.jsx';
 import Button from '../ui/Button.jsx';
 import { PasswordField, TextField } from '../ui/Field.jsx';
 import Link from '../ui/Link.jsx';
@@ -16,7 +16,7 @@ const Login = () => {
   const { errors, busy, formProps } = useForm((values) => login(values).unwrap());
 
   // Also covers someone who is already signed in.
-  if (user) return <Navigate to={pathFor(user)} replace />;
+  if (user) return <Redirect to={pathFor(user)} />;
 
   return (
     <AuthPage title="Sign in" lead="Pick up where you left off.">

@@ -5,6 +5,7 @@ import useUser from '../../hooks/useUser.js';
 import { useLogoutMutation } from '../../redux/userApi.js';
 import { signedOut } from '../../redux/actions.js';
 import { useDispatch } from 'react-redux';
+import { watchForLeaving } from '../../utils/navigation.js';
 import toast from '../../utils/toast.js';
 import Avatar from '../ui/Avatar.jsx';
 import Button from '../ui/Button.jsx';
@@ -28,10 +29,11 @@ const useSignOut = () => {
   const navigate = useNavigate();
 
   const signOut = async () => {
+    const hasLeft = watchForLeaving();
     try {
       await logout().unwrap();
       // Leave the private page first, or its guard would send them to the sign-in page.
-      await navigate('/', { flushSync: true });
+      if (!hasLeft()) await navigate('/', { flushSync: true });
       dispatch(signedOut());
       toast.success('You’re signed out');
     } catch (error) {

@@ -6,6 +6,7 @@ import NotFound from './components/Pages/NotFound.jsx';
 import RouteError from './components/Pages/RouteError.jsx';
 import Layout from './components/shared/Layout.jsx';
 import { LoadingRows } from './components/ui/States.jsx';
+import { setRouter } from './utils/navigation.js';
 
 // Loads a page's code when it is first opened.
 const page = (load, name = 'default') => async () => ({ Component: (await load())[name] });
@@ -58,6 +59,8 @@ const router = createBrowserRouter([
     ] }],
   },
 ]);
+
+setRouter(router);
 
 const App = () => <RouterProvider router={router} />;
 

@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react';
-import { Navigate, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import useForm from '../../hooks/useForm.js';
 import useReturnTo from '../../hooks/useReturnTo.js';
 import useUser from '../../hooks/useUser.js';
 import { useRegisterMutation } from '../../redux/userApi.js';
 import { compressImage, IMAGE_ACCEPT } from '../../utils/files.js';
 import toast from '../../utils/toast.js';
+import Redirect from '../shared/Redirect.jsx';
 import Button from '../ui/Button.jsx';
 import { FieldError, PasswordField, TextField } from '../ui/Field.jsx';
 import FileButton from '../ui/FileButton.jsx';
@@ -58,7 +59,7 @@ const Signup = () => {
     toast.success(message);
   });
 
-  if (user) return <Navigate to={pathFor(user)} replace />;
+  if (user) return <Redirect to={pathFor(user)} />;
 
   return (
     <AuthPage title="Create an account" lead="One account for searching or for hiring. It’s free.">

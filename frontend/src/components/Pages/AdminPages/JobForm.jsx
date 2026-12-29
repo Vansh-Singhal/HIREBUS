@@ -4,6 +4,7 @@ import useForm from '../../../hooks/useForm.js';
 import { useGetMyCompaniesQuery } from '../../../redux/companyApi.js';
 import { useCreateJobMutation, useGetJobQuery, useUpdateJobMutation } from '../../../redux/jobApi.js';
 import { JOB_TYPES } from '../../../utils/constants.js';
+import { watchForLeaving } from '../../../utils/navigation.js';
 import toast from '../../../utils/toast.js';
 import Button from '../../ui/Button.jsx';
 import { SelectField, TextArea, TextField } from '../../ui/Field.jsx';
@@ -18,10 +19,11 @@ const Form = ({ job, companies, companyId }) => {
   const [create] = useCreateJobMutation();
   const [update] = useUpdateJobMutation();
   const { errors, busy, formProps } = useForm(async ({ requirements, ...values }) => {
+    const hasLeft = watchForLeaving();
     const details = { ...values, requirements: lines(requirements) };
     await (job ? update({ id: job._id, ...details }) : create(details)).unwrap();
     toast.success(job ? 'Job saved' : 'Job posted');
-    navigate('/admin/jobs', { viewTransition: true });
+    if (!hasLeft()) navigate('/admin/jobs', { viewTransition: true });
   });
 
   return (

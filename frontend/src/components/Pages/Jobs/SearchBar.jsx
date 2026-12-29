@@ -1,12 +1,25 @@
 import { useEffect, useRef, useState } from 'react';
+import { useLocation } from 'react-router-dom';
 import { LuMapPin, LuSearch, LuX } from 'react-icons/lu';
+import { isLeaving } from '../../../utils/navigation.js';
 
 const WAIT = 350;
 
-const SearchInput = ({ label, icon: Icon, placeholder, value, onSearch, className }) => {
+// Puts text that is still waiting into the address, so it is there after going back. This
+// changes nothing on the page, or the link being clicked could move away.
+const keepInAddress = (name, text) => {
+  const url = new URL(window.location.href);
+  if (text) url.searchParams.set(name, text);
+  else url.searchParams.delete(name);
+  url.searchParams.delete('page');
+  window.history.replaceState(window.history.state, '', url);
+};
+
+const SearchInput = ({ name, label, icon: Icon, placeholder, value, onSearch, className }) => {
   const [text, setText] = useState(value);
   const [known, setKnown] = useState(value);
   const input = useRef(null);
+  const { pathname } = useLocation();
 
   // The address changed some other way, such as the back button or "Clear".
   if (value !== known) {
@@ -16,9 +29,20 @@ const SearchInput = ({ label, icon: Icon, placeholder, value, onSearch, classNam
 
   useEffect(() => {
     if (text.trim() === value) return undefined;
-    const timer = setTimeout(() => onSearch(text.trim()), WAIT);
-    return () => clearTimeout(timer);
-  }, [text, value, onSearch]);
+    let timer;
+    const search = () => {
+      // Searching now would call off the page that somebody chose.
+      if (isLeaving(pathname)) timer = setTimeout(search, WAIT);
+      else onSearch(text.trim());
+    };
+    timer = setTimeout(search, WAIT);
+    const keep = ({ target }) => target.closest('a[href]') && !isLeaving(pathname) && keepInAddress(name, text.trim());
+    document.addEventListener('click', keep, true);
+    return () => {
+      clearTimeout(timer);
+      document.removeEventListener('click', keep, true);
+    };
+  }, [name, text, value, onSearch, pathname]);
 
   return (
     <label className={`relative flex items-center ${className}`}>
@@ -56,8 +80,8 @@ const SearchInput = ({ label, icon: Icon, placeholder, value, onSearch, classNam
 // Searches while you type. Clearing a box clears the search.
 const SearchBar = ({ keyword, location, onKeyword, onLocation }) => (
   <form role="search" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-[3fr_2fr]">
-    <SearchInput label="Role, skill or company" placeholder="Role, skill or company" icon={LuSearch} value={keyword} onSearch={onKeyword} />
-    <SearchInput label="Location" placeholder="City" icon={LuMapPin} value={location} onSearch={onLocation} />
+    <SearchInput name="keyword" label="Role, skill or company" placeholder="Role, skill or company" icon={LuSearch} value={keyword} onSearch={onKeyword} />
+    <SearchInput name="location" label="Location" placeholder="City" icon={LuMapPin} value={location} onSearch={onLocation} />
   </form>
 );
 

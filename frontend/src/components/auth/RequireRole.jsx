@@ -1,8 +1,9 @@
-import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { Outlet, useLocation } from 'react-router-dom';
 import { useDispatch } from 'react-redux';
 import userApi from '../../redux/userApi.js';
 import usePageTitle from '../../hooks/usePageTitle.js';
 import useUser from '../../hooks/useUser.js';
+import Redirect from '../shared/Redirect.jsx';
 import { EmptyState, ErrorState, LoadingRows } from '../ui/States.jsx';
 import Button from '../ui/Button.jsx';
 
@@ -28,7 +29,7 @@ const RequireRole = ({ role }) => {
     return <div className="wrap pt-12"><ErrorState error={error} onRetry={retry} title="We couldn’t check your account" /></div>;
   }
   if (!ready) return <div className="wrap pt-12"><LoadingRows /></div>;
-  if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
+  if (!user) return <Redirect to="/login" from={location.pathname + location.search} />;
   if (role && user.role !== role) return <WrongRole role={role} own={user.role} />;
   return <Outlet />;
 };

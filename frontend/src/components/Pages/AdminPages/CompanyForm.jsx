@@ -3,6 +3,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 import useForm from '../../../hooks/useForm.js';
 import { useCreateCompanyMutation, useGetMyCompaniesQuery, useUpdateCompanyMutation } from '../../../redux/companyApi.js';
 import { compressImage, IMAGE_ACCEPT } from '../../../utils/files.js';
+import { watchForLeaving } from '../../../utils/navigation.js';
 import toast from '../../../utils/toast.js';
 import Avatar from '../../ui/Avatar.jsx';
 import Button from '../../ui/Button.jsx';
@@ -57,7 +58,12 @@ const DetailsForm = ({ company }) => {
       toast.success('Company saved');
       return;
     }
+    const hasLeft = watchForLeaving();
     const created = await create({ ...values, logo }).unwrap();
+    if (hasLeft()) {
+      toast.success('Company added');
+      return;
+    }
     toast.success('Company added. Now add some photos.');
     navigate(`/admin/company/${created._id}/edit`, { replace: true, viewTransition: true });
   });
