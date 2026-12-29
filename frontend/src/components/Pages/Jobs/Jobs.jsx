@@ -2,7 +2,7 @@ import { useCallback } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import usePageTitle from '../../../hooks/usePageTitle.js';
 import { useGetJobsQuery } from '../../../redux/jobApi.js';
-import { JOB_TYPES } from '../../../utils/constants.js';
+import { JOB_TYPES, OTHER_TYPE } from '../../../utils/constants.js';
 import { plural } from '../../../utils/format.js';
 import JobRows from '../../shared/JobRow.jsx';
 import Button from '../../ui/Button.jsx';
@@ -16,7 +16,7 @@ import SearchBar from './SearchBar.jsx';
 const readFilters = (params) => ({
   keyword: params.get('keyword') ?? '',
   location: params.get('location') ?? '',
-  jobType: (params.get('jobType') ?? '').split(',').filter((type) => type in JOB_TYPES),
+  jobType: (params.get('jobType') ?? '').split(',').filter((type) => type in JOB_TYPES || type === OTHER_TYPE),
   postedWithin: params.get('postedWithin') ?? '',
   sort: params.get('sort') ?? '',
   page: Number(params.get('page')) || 1,
@@ -32,10 +32,11 @@ const Jobs = () => {
   const filters = readFilters(params);
   const { data, error, isFetching, refetch } = useGetJobsQuery(toParams(filters));
 
-  // Any change starts again from the first page.
+  // Any change starts again from the first page. It shows at once (flushSync), or a second
+  // quick click would start from the older filters.
   const change = useCallback((changes) => setParams(
     (current) => toParams({ ...readFilters(current), page: 1, ...changes }),
-    { replace: true, preventScrollReset: true },
+    { replace: true, preventScrollReset: true, flushSync: true },
   ), [setParams]);
   const setKeyword = useCallback((keyword) => change({ keyword }), [change]);
   const setLocation = useCallback((location) => change({ location }), [change]);

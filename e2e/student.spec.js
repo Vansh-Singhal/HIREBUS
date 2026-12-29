@@ -40,7 +40,7 @@ test("a student signs up, searches, saves a job, applies and follows the applica
 });
 
 test("going back returns to the same search and place", async ({ page }) => {
-    await page.goto("/jobs?type=Full-time");
+    await page.goto("/jobs?jobType=Full-time");
     const last = page.getByRole("main").getByRole("link", { name: /Engineer|Developer|Lead/ }).last();
     await last.scrollIntoViewIfNeeded();
     const before = await page.evaluate(() => window.scrollY);
@@ -48,6 +48,45 @@ test("going back returns to the same search and place", async ({ page }) => {
     await expect(page).toHaveURL(/\/job\//);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
     await page.goBack();
-    await expect(page).toHaveURL(/type=Full-time/);
+    await expect(page).toHaveURL(/jobType=Full-time/);
     await expect.poll(() => page.evaluate(() => window.scrollY)).toBeCloseTo(before, -1);
+});
+
+test("filters narrow the list, and typing in bursts keeps every letter", async ({ page }) => {
+    test.slow();
+    await page.goto("/jobs");
+    const total = page.getByRole("status").filter({ hasText: /^\d+ jobs?$/ });
+    await expect(total).toBeVisible();
+    const all = await total.textContent();
+
+    const filters = page.getByRole("button", { name: /^Filters/ });
+    if (await filters.isVisible()) await filters.click();
+    // Two clicks in a row, with no time for the address to change in between.
+    const [internship, contract] = ["Internship", "Contract"].map((name) => page.getByRole("checkbox", { name: new RegExp(`^${name}`) }));
+    await internship.check();
+    await contract.check();
+    await expect(internship).toBeChecked();
+    await expect(page).toHaveURL(/jobType=Internship%2CContract/);
+    await expect(total).not.toHaveText(all);
+    await page.getByRole("button", { name: "Clear filters" }).click();
+    await expect(total).toHaveText(all);
+
+    // About as long as the box waits before it searches, on a slow phone.
+    const devtools = await page.context().newCDPSession(page);
+    await devtools.send("Emulation.setCPUThrottlingRate", { rate: 6 });
+    const search = page.getByRole("textbox", { name: "Role, skill or company" });
+    for (const delay of [345, 350, 370]) {
+        await search.pressSequentially("designer", { delay });
+        await expect(search).toHaveValue("designer");
+        await expect(page).toHaveURL(/keyword=designer$/);
+        await page.getByRole("button", { name: "Clear role, skill or company" }).click();
+        await expect(search).toHaveValue("");
+        await expect(page).toHaveURL(/\/jobs$/);
+    }
+    await devtools.send("Emulation.setCPUThrottlingRate", { rate: 1 });
+
+    await search.fill("designer");
+    await expect(page.getByRole("link", { name: "Data Engineer" })).toHaveCount(0);
+    await page.goto("/jobs?keyword=engineer");
+    await expect(search).toHaveValue("engineer");
 });
