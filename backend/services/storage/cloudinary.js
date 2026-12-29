@@ -44,7 +44,7 @@ export const saveFile = async (upload, { folder, isPrivate = false, name }) => {
 
     // The length is only known once Cloudinary has read the video. Allow for rounding.
     if (upload.kind === "video" && result.duration > VIDEO_SECONDS + 0.5) {
-        await deleteFile(file);
+        await deleteFile(file).catch((err) => console.warn("Could not delete a video that was too long:", err.message));
         throw new AppError(400, `Videos can be up to ${VIDEO_SECONDS} seconds long`);
     }
     return file;
@@ -52,13 +52,18 @@ export const saveFile = async (upload, { folder, isPrivate = false, name }) => {
 
 const UPLOADED = /^https?:\/\/res\.cloudinary\.com\/([^/]+)\/(image|video)\/upload\/(?:.*\/)?v\d+\/(.+)\.\w+$/;
 
+// A development database may be a copy of the live one. Its records then point at the
+// live site's files, so only files in the development folder are ever deleted.
+const mayDelete = (key) => !env.isDev || key.startsWith(`${rootFolder}/`);
+
 export const deleteFile = async (file) => {
     if (typeof file === "string") {
         const [, cloud, type, key] = file.match(UPLOADED) ?? [];
-        if (cloud !== cloudName) return;
+        if (cloud !== cloudName || !mayDelete(decodeURIComponent(key))) return;
         await cloudinary.uploader.destroy(decodeURIComponent(key), { resource_type: type, invalidate: true });
         return;
     }
+    if (!mayDelete(file.key)) return;
     await cloudinary.uploader.destroy(file.key, {
         resource_type: resourceType(file.kind),
         type: file.url ? "upload" : "authenticated",

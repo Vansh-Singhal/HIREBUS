@@ -8,10 +8,15 @@ if (missing.length) {
     throw new Error(`Missing environment variables: ${missing.join(", ")}. See .env.example.`);
 }
 
+// Databases for development and tests are named for it.
+export const isDevDatabase = (name) => /.+_(dev|test)$/.test(name ?? "");
+const isDev = isDevDatabase(process.env.DB_NAME);
+
 const env = {
     mongoUri: process.env.MONGODB_URI,
     // Overrides the database named in MONGODB_URI.
     dbName: process.env.DB_NAME || undefined,
+    isDev,
     jwtKey: process.env.JWT_KEY,
     port: Number(process.env.PORT) || 3000,
     isProduction: process.env.NODE_ENV === "production",
@@ -23,7 +28,7 @@ const env = {
         cloudName: process.env.CLOUD_NAME,
         apiKey: process.env.CLOUDINARY_API_KEY,
         apiSecret: process.env.CLOUDINARY_API_SECRET,
-        folder: process.env.CLOUDINARY_FOLDER || "nextstop"
+        folder: process.env.CLOUDINARY_FOLDER || (isDev ? "nextstop-dev" : "nextstop")
     }
 };
 
