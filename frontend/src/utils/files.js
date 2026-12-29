@@ -8,7 +8,8 @@ export const IMAGE_ACCEPT = 'image/jpeg,image/png,image/webp';
 export const VIDEO_ACCEPT = 'video/mp4,video/webm';
 export const PDF_ACCEPT = 'application/pdf';
 
-const inMB = (bytes) => `${Math.round(bytes / MB)} MB`;
+// Rounded up, so a file just over the limit never looks equal to it.
+const inMB = (bytes) => `${Math.ceil((bytes / MB) * 10) / 10} MB`;
 
 const toBlob = (canvas, type) => new Promise((resolve) => canvas.toBlob(resolve, type, 0.82));
 

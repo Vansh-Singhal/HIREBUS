@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { LuDownload, LuExternalLink } from 'react-icons/lu';
 import { useGetResumeQuery, useLazyGetResumeQuery } from '../../redux/userApi.js';
 import toast from '../../utils/toast.js';
@@ -12,6 +12,19 @@ const ResumePreview = ({ userId, name }) => {
   const { data, error, isFetching, refetch } = useGetResumeQuery({ userId });
   const [getFresh] = useLazyGetResumeQuery();
   const [imageFailed, setImageFailed] = useState(false);
+
+  // A frame can't tell that its file is missing, so this asks.
+  const [missingUrl, setMissingUrl] = useState(null);
+  const url = data?.url;
+  useEffect(() => {
+    if (!url) return undefined;
+    const leaving = new AbortController();
+    fetch(url, { method: 'HEAD', signal: leaving.signal })
+      .then(({ status }) => status === 404 && setMissingUrl(url))
+      // Not being able to ask says nothing about the file.
+      .catch(() => {});
+    return () => leaving.abort();
+  }, [url]);
 
   // Links stop working after a few minutes, so each click asks for a new one. `purpose`
   // keeps it apart from the preview, which would otherwise reload.
@@ -29,6 +42,9 @@ const ResumePreview = ({ userId, name }) => {
   };
 
   if (error) return <ErrorState error={error} onRetry={refetch} title="The resume didn’t open" />;
+  if (url && missingUrl === url) {
+    return <ErrorState error={{ status: 404, message: 'The file is missing. A new upload replaces it.' }} title="This resume is no longer available" />;
+  }
   if (!data) return isFetching ? <Skeleton className="h-96" /> : null;
 
   const showPdf = canShowPdf || !data.previewUrl || imageFailed;

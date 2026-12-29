@@ -1,7 +1,23 @@
-import { useEffect, useRef } from 'react';
-import { LuChevronLeft, LuChevronRight, LuExternalLink, LuX } from 'react-icons/lu';
+import { useEffect, useRef, useState } from 'react';
+import { LuChevronLeft, LuChevronRight, LuExternalLink, LuVideoOff, LuX } from 'react-icons/lu';
 import { IconButton } from '../ui/Button.jsx';
 import Photo from './Photo.jsx';
+
+const Video = ({ item }) => {
+  const [failed, setFailed] = useState(false);
+  if (failed) {
+    return (
+      <p role="alert" className="flex flex-col items-center gap-3 text-panel-muted">
+        <LuVideoOff aria-hidden="true" className="size-8" /> This video can’t be played
+      </p>
+    );
+  }
+  return (
+    <video src={item.url} poster={item.poster ?? undefined} controls playsInline onError={() => setFailed(true)} className="max-h-full max-w-full rounded-control">
+      <track kind="captions" />
+    </video>
+  );
+};
 
 // Full-screen viewer. Arrow keys move, Escape closes, and focus goes back to the thumbnail.
 // `index` is null while it is closed.
@@ -44,9 +60,7 @@ const Lightbox = ({ items, index, onMove, label }) => {
 
           <div className="relative flex min-h-0 grow items-center justify-center px-2 sm:px-20">
             {item.kind === 'video' ? (
-              <video key={item._id} src={item.url} poster={item.poster ?? undefined} controls playsInline className="max-h-full max-w-full rounded-control">
-                <track kind="captions" />
-              </video>
+              <Video key={item._id} item={item} />
             ) : (
               <Photo key={item._id} item={item} alt={text || 'Photo'} eager className="h-auto max-h-full w-auto max-w-full rounded-control object-contain" />
             )}
