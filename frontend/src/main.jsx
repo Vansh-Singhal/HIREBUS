@@ -6,9 +6,7 @@ import './index.css';
 import store from './redux/store.js';
 import userApi from './redux/userApi.js';
 import startPointerEffects from './utils/pointer.js';
-import { applyTheme, savedTheme } from './utils/theme.js';
 
-applyTheme(savedTheme());
 startPointerEffects();
 
 try {

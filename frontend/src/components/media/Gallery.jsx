@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { mediaKind } from '../../utils/format.js';
 import Lightbox from './Lightbox.jsx';
 import MediaTile from './MediaTile.jsx';
 
@@ -34,12 +35,12 @@ const Gallery = ({ items, name }) => {
               type="button"
               data-cursor={item.kind === 'video' ? 'Play' : 'View'}
               onClick={() => setOpen(index)}
-              aria-label={`Open ${item.kind === 'video' ? 'video' : 'photo'} ${index + 1} of ${items.length}${item.caption ? `: ${item.caption}` : ''}`}
+              aria-label={`${mediaKind(item)}, open ${index + 1} of ${items.length}${item.caption ? `: ${item.caption}` : ''}`}
               className={`media-tile relative block size-full overflow-hidden rounded-control ${items.length === 1 ? 'aspect-video' : 'aspect-4/3'} ${isLast(index) ? stretch?.shape ?? '' : ''}`}
             >
               <MediaTile
                 item={item}
-                sizes={index === 0 ? '(min-width: 640px) 600px, 100vw' : '(min-width: 640px) 300px, 50vw'}
+                sizes={index === 0 ? `(min-width: 640px) 600px, ${items.length % 2 ? '100vw' : '50vw'}` : '(min-width: 640px) 300px, 50vw'}
                 className="absolute inset-0 size-full"
               />
             </button>

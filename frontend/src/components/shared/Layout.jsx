@@ -25,7 +25,8 @@ const Layout = ({ children = <Outlet /> }) => {
       </a>
       <Header />
       <WakeNotice />
-      <main id="main" ref={main} tabIndex={-1} className="grow outline-none">
+      {/* Fills the screen, so the footer never moves into view and out again while a page loads. */}
+      <main id="main" ref={main} tabIndex={-1} className="min-h-[calc(100dvh-4rem)] grow outline-none">
         <Suspense fallback={<div className="wrap pt-12"><LoadingRows /></div>}>
           {children}
         </Suspense>

@@ -1,6 +1,7 @@
 import { createBrowserRouter, RouterProvider } from 'react-router-dom';
 import RequireRole from './components/auth/RequireRole.jsx';
 import Home from './components/Pages/Home/Home.jsx';
+import Jobs from './components/Pages/Jobs/Jobs.jsx';
 import NotFound from './components/Pages/NotFound.jsx';
 import RouteError from './components/Pages/RouteError.jsx';
 import Layout from './components/shared/Layout.jsx';
@@ -9,6 +10,7 @@ import { LoadingRows } from './components/ui/States.jsx';
 // Loads a page's code when it is first opened.
 const page = (load, name = 'default') => async () => ({ Component: (await load())[name] });
 
+// The two pages that most visits start on come with the app.
 const router = createBrowserRouter([
   {
     element: <Layout />,
@@ -19,7 +21,7 @@ const router = createBrowserRouter([
       { path: '/', element: <Home /> },
       { path: '/login', lazy: page(() => import('./components/auth/Login.jsx')) },
       { path: '/signup', lazy: page(() => import('./components/auth/Signup.jsx')) },
-      { path: '/jobs', lazy: page(() => import('./components/Pages/Jobs/Jobs.jsx')) },
+      { path: '/jobs', element: <Jobs /> },
       { path: '/job/:id', lazy: page(() => import('./components/Pages/JobPage/JobPage.jsx')) },
       { path: '/browse', lazy: page(() => import('./components/Pages/Company/Companies.jsx')) },
       { path: '/company/:id', lazy: page(() => import('./components/Pages/Company/CompanyPage.jsx')) },

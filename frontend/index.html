@@ -8,9 +8,21 @@
     <meta name="color-scheme" content="light dark" />
     <meta name="theme-color" content="#15191c" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <script src="/theme.js"></script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- React replaces the header below. Until then, it shows that the page is on its way. -->
+    <div id="root">
+      <div class="bg-panel text-panel-ink">
+        <div class="wrap flex h-16 items-center gap-2 text-[1.375rem] leading-none font-extrabold tracking-tight">
+          <svg viewBox="0 0 32 32" aria-hidden="true" class="size-8" fill="none">
+            <path d="M7 27V9.5L25 23V11" stroke="currentColor" stroke-width="4.5" stroke-linejoin="round" stroke-linecap="round" />
+            <circle cx="25" cy="7" r="4.25" stroke="var(--signal)" stroke-width="3.5" />
+          </svg>
+          NextStop
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

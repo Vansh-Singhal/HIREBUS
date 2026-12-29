@@ -38,3 +38,9 @@ export const shortUrl = (url) => url.replace(/^https?:\/\/(www\.)?/, '').replace
 export const jobPreview = ({ title, company, jobType, location, salary, experience, position, createdAt }) => (
   { title, company, jobType, location, salary, experience, position, createdAt }
 );
+
+// "Photo", or "Video, 8 s" when the length is known.
+export const mediaKind = ({ kind, duration }) => {
+  if (kind !== 'video') return 'Photo';
+  return duration ? `Video, ${Math.round(duration)} s` : 'Video';
+};

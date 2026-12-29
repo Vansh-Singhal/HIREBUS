@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { LuExternalLink } from 'react-icons/lu';
-import { shortUrl } from '../../utils/format.js';
+import { mediaKind, shortUrl } from '../../utils/format.js';
 import Lightbox from './Lightbox.jsx';
 import MediaTile from './MediaTile.jsx';
 
@@ -17,7 +17,7 @@ const Portfolio = ({ items, name }) => {
               type="button"
               data-cursor={item.kind === 'video' ? 'Play' : 'View'}
               onClick={() => setOpen(index)}
-              aria-label={`Open ${item.title}`}
+              aria-label={`${mediaKind(item)}, open ${item.title}`}
               className="media-tile block w-full overflow-hidden rounded-control"
             >
               <MediaTile item={item} sizes="(min-width: 640px) 360px, 100vw" className="aspect-4/3 w-full" />
