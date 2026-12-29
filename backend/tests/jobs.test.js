@@ -163,6 +163,27 @@ test("records from the old version load with fields and relations missing", asyn
     }
 });
 
+test("a page past the end shows the last one", async () => {
+    await postSome();
+    const { page, pages, jobs } = await search({ page: 99, limit: 2 });
+    assert.deepEqual([page, pages, jobs.length], [2, 2, 1]);
+    const companies = (await request(app).get("/api/company/all?page=99")).body;
+    assert.deepEqual([companies.page, companies.companies.length], [1, 2]);
+});
+
+test("old companies whose names differ only by capitals can both be edited", async () => {
+    const recruiter = await signUp("recruiter");
+    const company = await createCompany(recruiter, { companyName: "Lake" });
+    // As the old version could store them. The new index can't be built over these.
+    await collection("companies").dropIndex("name_any_case").catch(() => {});
+    await collection("companies").insertOne({ name: "LAKE" });
+    const update = (name) => recruiter.put(`/api/company/update/${company._id}`).send({ name, location: "Goa" });
+    assert.equal((await update("Lake")).status, 200);
+    assert.equal((await update("lake")).status, 409);
+    await collection("companies").deleteMany({});
+    await mongoose.model("Company").createIndexes();
+});
+
 test("a zero byte in a search finds nothing strange", async () => {
     assert.equal((await request(app).get("/api/job/get?keyword=%00")).status, 200);
 });

@@ -70,7 +70,7 @@ export const jobView = (job) => ({
     location: job.location,
     jobType: job.jobType,
     experience: job.experience,
-    position: job.position,
+    position: job.position ?? 1,
     company: companyView(job.company),
     createdAt: job.createdAt
 });

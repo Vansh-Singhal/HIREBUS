@@ -9,7 +9,8 @@ const email = z.string({ error: "Email is required" })
 
 const contact = z.string({ error: "Phone number is required" })
     .trim()
-    .regex(/^\+?[\d\s().-]{7,20}$/, "Enter a valid phone number");
+    .regex(/^\+?[\d\s().-]{7,20}$/, "Enter a valid phone number")
+    .refine((value) => value.replace(/\D/g, "").length >= 7, "Enter a valid phone number");
 
 // bcrypt only reads the first 72 bytes.
 const newPassword = z.string({ error: "Password is required" })

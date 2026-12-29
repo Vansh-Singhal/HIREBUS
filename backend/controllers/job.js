@@ -4,6 +4,7 @@ import { JOB_TYPES, jobdb } from "../models/job.js";
 import { deleteJobs, jobQuery, withActivity } from "../services/jobs.js";
 import { galleryView, jobView } from "../services/views.js";
 import { AppError } from "../utils/errors.js";
+import { pageOf } from "../utils/paging.js";
 import { JOB_SORTS, OTHER_TYPE } from "../validators/job.js";
 
 const owned = (req) => ({ _id: req.params.id, created_by: req.id });
@@ -33,16 +34,16 @@ export const updateJob = async (req, res) => {
 };
 
 export const getAllJobs = async (req, res) => {
-    const { jobType, sort, page, limit } = req.filters;
+    const { jobType, sort, limit } = req.filters;
     const base = await jobQuery(req.filters);
     const query = jobType.length
         ? { ...base, $or: [{ jobType: { $in: jobType } }, ...(jobType.includes(OTHER_TYPE) ? [{ jobType: { $nin: JOB_TYPES } }] : [])] }
         : base;
 
-    const [jobs, total, typeCounts] = await Promise.all([
+    const { total, pages, page, skip } = pageOf(await jobdb.countDocuments(query), req.filters);
+    const [jobs, typeCounts] = await Promise.all([
         // The collation sorts titles without regard to capitals.
-        jobdb.find(query).collation({ locale: "en" }).sort(JOB_SORTS[sort]).skip((page - 1) * limit).limit(limit).populate("company").lean(),
-        jobdb.countDocuments(query),
+        jobdb.find(query).collation({ locale: "en" }).sort(JOB_SORTS[sort]).skip(skip).limit(limit).populate("company").lean(),
         jobdb.aggregate([{ $match: jobdb.find(base).cast(jobdb) }, { $group: { _id: "$jobType", count: { $sum: 1 } } }])
     ]);
     const counts = new Map(JOB_TYPES.map((type) => [type, 0]));
@@ -56,7 +57,7 @@ export const getAllJobs = async (req, res) => {
         jobs: await withActivity(jobs, req),
         total,
         page,
-        pages: Math.max(1, Math.ceil(total / limit)),
+        pages,
         // How many jobs each type would show with the other filters left as they are.
         jobTypes: [...counts].map(([type, count]) => ({ type, count })),
         success: true

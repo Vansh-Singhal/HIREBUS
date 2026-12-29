@@ -6,7 +6,7 @@ const connectdb = async () => {
         dbName: env.dbName,
         serverSelectionTimeoutMS: 15000,
         // Gives up on a database that has stopped answering.
-        socketTimeoutMS: 30000,
+        socketTimeoutMS: 20000,
         // ensureIndexes builds them, so one that can't be built never stops the app.
         autoIndex: false
     });

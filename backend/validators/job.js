@@ -10,10 +10,10 @@ const jobFields = z.object({
     location: requiredText("Location", 120),
     jobType: z.enum(JOB_TYPES, { error: "Choose a job type" }),
     experience: requiredText("Experience", 80),
-    position: z.coerce.number({ error: "Openings must be a number" })
+    position: z.preprocess((value) => (typeof value === "boolean" ? undefined : value), z.coerce.number({ error: "Openings must be a number" })
         .int("Openings must be a whole number")
         .min(1, "There must be at least 1 opening")
-        .max(999, "Openings can be up to 999")
+        .max(999, "Openings can be up to 999"))
 });
 
 const id = (message) => z.string({ error: message }).regex(/^[a-f\d]{24}$/i, message);

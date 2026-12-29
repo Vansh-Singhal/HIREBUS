@@ -6,6 +6,7 @@ import { addItem, hasRoom, removeItem, reorderItems } from "../services/mediaLis
 import { removeFile, saveFile } from "../services/storage/index.js";
 import { companyView, galleryView } from "../services/views.js";
 import { AppError } from "../utils/errors.js";
+import { pageOf } from "../utils/paging.js";
 
 const ownerView = (company) => ({ ...companyView(company), gallery: galleryView(company) });
 
@@ -81,15 +82,13 @@ export const getCompany = async (req, res) => {
 
 // The public list of companies, each with the first photo from its gallery.
 export const getAllCompanies = async (req, res) => {
-    const { keyword, withPhotos, page, limit } = req.filters;
+    const { keyword, withPhotos, limit } = req.filters;
     const query = {
         ...(keyword && { name: contains(keyword) }),
         ...(withPhotos && { "gallery.file.kind": "image" })
     };
-    const [companies, total] = await Promise.all([
-        companydb.find(query).collation({ locale: "en" }).sort({ name: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(),
-        companydb.countDocuments(query)
-    ]);
+    const { total, pages, page, skip } = pageOf(await companydb.countDocuments(query), req.filters);
+    const companies = await companydb.find(query).collation({ locale: "en" }).sort({ name: 1, _id: 1 }).skip(skip).limit(limit).lean();
     const jobCount = await countJobs(companies);
 
     res.json({
@@ -101,7 +100,7 @@ export const getAllCompanies = async (req, res) => {
         })),
         total,
         page,
-        pages: Math.max(1, Math.ceil(total / limit)),
+        pages,
         success: true
     });
 };
@@ -123,7 +122,8 @@ export const getCompanyById = async (req, res) => {
 export const updateCompany = async (req, res) => {
     const { name, description, website, location } = req.body;
     const logo = req.files?.logo?.[0];
-    if (name) await checkNameIsFree(name, "name", req.params.id);
+    // Older data can hold two names that differ only by capitals. Both stay editable.
+    if (name && !await companydb.exists({ ...owned(req), name })) await checkNameIsFree(name, "name", req.params.id);
 
     const file = logo && await saveFile(logo, { folder: "company-logos" });
     try {

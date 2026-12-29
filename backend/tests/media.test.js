@@ -103,6 +103,15 @@ test("replacing or removing a photo or resume deletes the old file", async () =>
     assert.deepEqual([profile.photo, profile.resume, (await storedFiles()).length], [null, null, 0]);
 });
 
+test("a resume keeps its name in any language", async () => {
+    const student = await signUp("student");
+    for (const name of ["cv résumé.pdf", "मेरा बायोडाटा.pdf"]) {
+        const { body } = await student.put("/api/user/profile/update").attach("resume", files.pdf, name);
+        assert.equal(body.user.profile.resume.name, name);
+    }
+    await student.delete("/api/user/profile/resume");
+});
+
 test("changing a photo many times at once leaves one file", async () => {
     const student = await signUp("student");
     await Promise.all(Array.from({ length: 5 }, () => student.put("/api/user/profile/update").attach("profilepic", files.png, "a.png")));

@@ -26,6 +26,8 @@ export const acceptUploads = (fields) => {
     const largest = Math.max(...Object.values(fields).flat().map((kind) => FILE_BYTES[kind]));
     const parse = multer({
         storage,
+        // Browsers send file names as UTF-8 without saying so.
+        defParamCharset: "utf8",
         limits: { fileSize: largest, files: Object.keys(fields).length, fields: 20, fieldSize: 64 * 1024 }
     }).fields(Object.keys(fields).map((name) => ({ name, maxCount: 1 })));
 
