@@ -3,6 +3,7 @@ import { LuChevronRight, LuUsers } from 'react-icons/lu';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import usePageTitle from '../../../hooks/usePageTitle.js';
 import useUser from '../../../hooks/useUser.js';
+import { isGone } from '../../../redux/api.js';
 import { useGetJobQuery } from '../../../redux/jobApi.js';
 import { lineFor } from '../../../utils/constants.js';
 import { formatDate, timeAgo } from '../../../utils/format.js';
@@ -13,7 +14,7 @@ import Button from '../../ui/Button.jsx';
 import LineBadge from '../../ui/LineBadge.jsx';
 import Link from '../../ui/Link.jsx';
 import RouteProgress from '../../ui/RouteProgress.jsx';
-import { ErrorState, Skeleton } from '../../ui/States.jsx';
+import { ErrorState, LoadError, Skeleton } from '../../ui/States.jsx';
 import ApplyDialog from './ApplyDialog.jsx';
 
 const Fact = ({ label, children }) => (
@@ -71,15 +72,17 @@ const Actions = ({ job }) => {
 const JobPage = () => {
   const { id } = useParams();
   const { state } = useLocation();
-  const { currentData, error, refetch } = useGetJobQuery(id);
+  const { currentData: loadedJob, error, refetch } = useGetJobQuery(id);
+  const currentData = isGone(error) ? undefined : loadedJob;
   // Until the job arrives, show what the list already knew.
   const job = currentData ?? state?.preview;
-  usePageTitle(job?.title);
+  usePageTitle(error && !currentData ? 'Job not found' : job?.title);
 
   if (error && !currentData) {
     return (
       <div className="wrap pt-12">
         <ErrorState
+          headingLevel="h1"
           error={error}
           onRetry={refetch}
           title={error.status === 404 ? 'This job is no longer listed' : undefined}
@@ -121,6 +124,7 @@ const JobPage = () => {
         </div>
       </header>
 
+      {error && <div className="wrap pt-6"><LoadError data={job} error={error} onRetry={refetch} /></div>}
       <div className="wrap grid gap-10 pt-8 lg:grid-cols-[1fr_20rem] lg:gap-14 lg:pt-12">
         <aside className="lg:order-2">
           <div className="rounded-panel border-2 border-hairline bg-surface p-5 lg:sticky lg:top-24">
@@ -145,10 +149,10 @@ const JobPage = () => {
                 <>
                   <h2 className="mt-10 text-heading">What you’ll need</h2>
                   <ul className="mt-3 grid max-w-[68ch] gap-2">
-                    {job.requirements.map((requirement) => (
-                      <li key={requirement} className="flex gap-3">
+                    {job.requirements.map((requirement, index) => (
+                      <li key={index} className="flex gap-3">
                         <span aria-hidden="true" style={{ borderColor: color }} className="mt-2 size-3 shrink-0 rounded-full border-[3px]" />
-                        <span className="min-w-0 break-words">{requirement}</span>
+                        <span className="min-w-0 wrap-anywhere">{requirement}</span>
                       </li>
                     ))}
                   </ul>

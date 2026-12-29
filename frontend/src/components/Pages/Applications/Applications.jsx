@@ -4,7 +4,7 @@ import LineBadge from '../../ui/LineBadge.jsx';
 import Link from '../../ui/Link.jsx';
 import PageHead from '../../ui/PageHead.jsx';
 import RouteProgress from '../../ui/RouteProgress.jsx';
-import { EmptyState, ErrorState, LoadingRows } from '../../ui/States.jsx';
+import { EmptyState, LoadError, LoadingRows } from '../../ui/States.jsx';
 import Avatar from '../../ui/Avatar.jsx';
 
 const ApplicationRow = ({ application }) => {
@@ -33,7 +33,7 @@ const Applications = () => {
   return (
     <div className="wrap">
       <PageHead title="Applications" />
-      {error && !data && <ErrorState error={error} onRetry={refetch} />}
+      <LoadError data={data} error={error} onRetry={refetch} />
       {!data && !error && <LoadingRows count={3} className="h-36" label="Loading applications" />}
       {data?.length === 0 && (
         <EmptyState title="You haven’t applied yet" action={<Button variant="primary" to="/jobs">Find a job</Button>}>

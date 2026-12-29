@@ -8,7 +8,7 @@ import JobRows from '../../shared/JobRow.jsx';
 import Button from '../../ui/Button.jsx';
 import { SelectField } from '../../ui/Field.jsx';
 import Pagination from '../../ui/Pagination.jsx';
-import { EmptyState, ErrorState, LoadingRows } from '../../ui/States.jsx';
+import { EmptyState, LoadError, LoadingRows } from '../../ui/States.jsx';
 import Filters from './Filters.jsx';
 import SearchBar from './SearchBar.jsx';
 
@@ -30,7 +30,9 @@ const Jobs = () => {
   usePageTitle('Jobs');
   const [params, setParams] = useSearchParams();
   const filters = readFilters(params);
-  const { data, error, isFetching, refetch } = useGetJobsQuery(toParams(filters));
+  const { data: last, currentData, error, isFetching, refetch } = useGetJobsQuery(toParams(filters));
+  // Older results stay while new ones load, but not if that fails.
+  const data = currentData ?? (isFetching ? last : undefined);
 
   // Any change starts again from the first page. It shows at once (flushSync), or a second
   // quick click would start from the older filters.
@@ -54,7 +56,7 @@ const Jobs = () => {
       </header>
 
       <div className="grid gap-6 lg:grid-cols-[15rem_1fr] lg:gap-10">
-        <Filters filters={filters} typeCounts={data?.jobTypes} activeCount={activeCount} onChange={change} onClear={clear} />
+        <Filters filters={filters} typeCounts={last?.jobTypes} activeCount={activeCount} onChange={change} onClear={clear} />
 
         <section aria-label="Results" className="min-w-0">
           <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
@@ -74,10 +76,9 @@ const Jobs = () => {
             </SelectField>
           </div>
 
-          {error && !data && <ErrorState error={error} onRetry={refetch} />}
+          {!isFetching && <LoadError data={data} error={error} onRetry={refetch} />}
           {!data && !error && <LoadingRows count={6} className="h-32" label="Loading jobs" />}
           {data && (
-            // Older results stay in place while new ones load.
             <div aria-busy={isFetching} className={`transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
               {data.jobs.length > 0
                 ? <JobRows jobs={data.jobs} />

@@ -19,7 +19,8 @@ const Dialog = ({ open, onClose, title, wide = false, locked = false, children }
       aria-label={title}
       onClose={onClose}
       onCancel={(event) => locked && event.preventDefault()}
-      onClick={(event) => event.target === ref.current && !locked && ref.current.close()}
+      // The second half of a double click on the button that opened this doesn't count.
+      onClick={(event) => event.target === ref.current && event.detail < 2 && !locked && ref.current.close()}
       className={`sheet max-h-[calc(100dvh-2rem)] w-[calc(100%-2rem)] rounded-panel bg-surface text-ink shadow-overlay ${wide ? 'max-w-3xl' : 'max-w-lg'}`}
     >
       {open && (

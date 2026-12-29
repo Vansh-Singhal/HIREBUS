@@ -86,9 +86,11 @@ export const CreateCompany = () => (
   </div>
 );
 
-export const EditCompany = () => {
-  const { id } = useParams();
-  const { data, error, refetch } = useGetMyCompaniesQuery();
+const EditCompanyPage = ({ id }) => {
+  const [openedAt] = useState(Date.now);
+  const { data: latest, fulfilledTimeStamp, error, refetch } = useGetMyCompaniesQuery(undefined, { refetchOnMountOrArgChange: true });
+  // Saving sends every field, so a form filled from an older copy would undo newer changes.
+  const data = fulfilledTimeStamp >= openedAt ? latest : undefined;
   const company = data?.find(({ _id }) => _id === id);
 
   return (
@@ -111,10 +113,15 @@ export const EditCompany = () => {
           </section>
           <section className="border-t-2 border-hairline pt-8">
             <h2 className="mb-5 text-heading">Details</h2>
-            <DetailsForm key={id} company={company} />
+            <DetailsForm company={company} />
           </section>
         </>
       )}
     </div>
   );
+};
+
+export const EditCompany = () => {
+  const { id } = useParams();
+  return <EditCompanyPage key={id} id={id} />;
 };

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import useForm from '../../../hooks/useForm.js';
 import { useGetMyCompaniesQuery } from '../../../redux/companyApi.js';
@@ -51,11 +52,13 @@ const Form = ({ job, companies, companyId }) => {
   );
 };
 
-const JobForm = () => {
-  const { id } = useParams();
+const JobFormPage = ({ id }) => {
   const [params] = useSearchParams();
+  const [openedAt] = useState(Date.now);
   const companies = useGetMyCompaniesQuery();
-  const { currentData: job, error: jobError, refetch } = useGetJobQuery(id, { skip: !id });
+  const { currentData, fulfilledTimeStamp, error: jobError, refetch } = useGetJobQuery(id, { skip: !id, refetchOnMountOrArgChange: true });
+  // Saving sends every field, so a form filled from an older copy would undo newer changes.
+  const job = fulfilledTimeStamp >= openedAt ? currentData : undefined;
 
   const notYours = job && !job.isOwner ? { status: 404, message: 'You can only edit jobs that you posted.' } : null;
   const error = (!companies.data && companies.error) || (!job && jobError) || notYours;
@@ -72,10 +75,15 @@ const JobForm = () => {
         </EmptyState>
       )}
       {!error && !loading && companies.data.length > 0 && (
-        <Form key={id} job={job} companies={companies.data} companyId={params.get('company')} />
+        <Form job={job} companies={companies.data} companyId={params.get('company')} />
       )}
     </div>
   );
+};
+
+const JobForm = () => {
+  const { id } = useParams();
+  return <JobFormPage key={id ?? 'new'} id={id} />;
 };
 
 export default JobForm;

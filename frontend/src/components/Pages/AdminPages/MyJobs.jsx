@@ -9,7 +9,7 @@ import ConfirmDialog from '../../ui/ConfirmDialog.jsx';
 import LineBadge from '../../ui/LineBadge.jsx';
 import Link from '../../ui/Link.jsx';
 import PageHead from '../../ui/PageHead.jsx';
-import { EmptyState, ErrorState, LoadingRows } from '../../ui/States.jsx';
+import { EmptyState, LoadError, LoadingRows } from '../../ui/States.jsx';
 
 const Count = ({ value, label, strong }) => (
   <div className="flex-1 sm:w-24 sm:flex-none">
@@ -62,7 +62,7 @@ const MyJobs = () => {
   return (
     <div className="wrap">
       <PageHead title="Your jobs" action={<Button variant="primary" icon={LuPlus} to="/admin/job/create">Post a job</Button>} />
-      {error && !data && <ErrorState error={error} onRetry={refetch} />}
+      <LoadError data={data} error={error} onRetry={refetch} />
       {!data && !error && <LoadingRows count={4} className="h-28" label="Loading your jobs" />}
       {data?.length === 0 && (
         <EmptyState title="You haven’t posted a job yet" action={<Button variant="primary" to="/admin/job/create">Post a job</Button>}>

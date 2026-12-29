@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { LuCheck, LuChevronLeft, LuChevronRight, LuUndo2, LuX } from 'react-icons/lu';
 import { useParams, useSearchParams } from 'react-router-dom';
+import { isGone } from '../../../redux/api.js';
 import { useGetApplicantsQuery, useMarkViewedMutation, useSetStatusMutation } from '../../../redux/applicationApi.js';
 import { plural, timeAgo } from '../../../utils/format.js';
 import toast from '../../../utils/toast.js';
@@ -11,7 +12,7 @@ import Button from '../../ui/Button.jsx';
 import Link from '../../ui/Link.jsx';
 import PageHead from '../../ui/PageHead.jsx';
 import RouteProgress from '../../ui/RouteProgress.jsx';
-import { EmptyState, ErrorState, LoadingRows } from '../../ui/States.jsx';
+import { EmptyState, LoadError, LoadingRows } from '../../ui/States.jsx';
 
 const FILTERS = [
   { value: '', label: 'All' },
@@ -118,7 +119,8 @@ const Review = ({ application, jobId, backTo }) => {
 const Applicants = () => {
   const { job: jobId } = useParams();
   const [params] = useSearchParams();
-  const { currentData: data, error, refetch } = useGetApplicantsQuery(jobId);
+  const { currentData, error, refetch } = useGetApplicantsQuery(jobId);
+  const data = isGone(error) ? undefined : currentData;
   const filter = params.get('status') ?? '';
   const selectedId = params.get('applicant');
 
@@ -137,7 +139,7 @@ const Applicants = () => {
       <PageHead title={data ? data.job.title : 'Applicants'} back={{ to: '/admin/jobs', label: 'Your jobs' }}>
         {data && `${plural(all.length, 'applicant')} for ${plural(data.job.position, 'opening')} at ${data.job.company?.name ?? 'your company'}`}
       </PageHead>
-      {error && !data && <ErrorState error={error} onRetry={refetch} action={<Button to="/admin/jobs">Your jobs</Button>} />}
+      <LoadError data={data} error={error} onRetry={refetch} action={<Button to="/admin/jobs">Your jobs</Button>} />
       {!data && !error && <LoadingRows count={4} className="h-16" label="Loading applicants" />}
       {data && all.length === 0 && (
         <EmptyState title="Nobody has applied yet" action={<Button to={`/job/${jobId}`}>See the job page</Button>}>

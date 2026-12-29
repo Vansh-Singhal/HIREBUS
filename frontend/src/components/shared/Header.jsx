@@ -31,7 +31,7 @@ const useSignOut = () => {
     try {
       await logout().unwrap();
       // Leave the private page first, or its guard would send them to the sign-in page.
-      await navigate('/');
+      await navigate('/', { flushSync: true });
       dispatch(signedOut());
       toast.success('You’re signed out');
     } catch (error) {

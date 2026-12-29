@@ -51,7 +51,7 @@ const GalleryEditor = ({ company }) => {
         onDelete={(item) => remove({ id, itemId: item._id }).unwrap()}
       />
       <Dialog open={Boolean(editing)} onClose={() => setEditing(null)} title="Edit caption">
-        {editing && <CaptionForm companyId={id} item={editing} onDone={() => setEditing(null)} />}
+        {editing && <CaptionForm companyId={id} item={editing} onDone={() => setEditing((now) => (now === editing ? null : now))} />}
       </Dialog>
     </>
   );

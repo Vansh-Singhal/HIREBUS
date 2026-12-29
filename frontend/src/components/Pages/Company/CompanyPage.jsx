@@ -1,24 +1,27 @@
 import { LuExternalLink, LuMapPin, LuPencil } from 'react-icons/lu';
 import { useParams } from 'react-router-dom';
 import usePageTitle from '../../../hooks/usePageTitle.js';
+import { isGone } from '../../../redux/api.js';
 import { useGetCompanyQuery } from '../../../redux/companyApi.js';
 import { plural, shortUrl } from '../../../utils/format.js';
 import Gallery from '../../media/Gallery.jsx';
 import JobRows from '../../shared/JobRow.jsx';
 import Avatar from '../../ui/Avatar.jsx';
 import Button from '../../ui/Button.jsx';
-import { EmptyState, ErrorState, Skeleton } from '../../ui/States.jsx';
+import { EmptyState, ErrorState, LoadError, Skeleton } from '../../ui/States.jsx';
 
 const CompanyPage = () => {
   const { id } = useParams();
-  const { currentData: data, error, refetch } = useGetCompanyQuery(id);
+  const { currentData, error, refetch } = useGetCompanyQuery(id);
+  const data = isGone(error) ? undefined : currentData;
   const company = data?.company;
-  usePageTitle(company?.name);
+  usePageTitle(company?.name ?? (error && 'Company not found'));
 
   if (error && !data) {
     return (
       <div className="wrap pt-12">
         <ErrorState
+          headingLevel="h1"
           error={error}
           onRetry={refetch}
           title={error.status === 404 ? 'This company page is gone' : undefined}
@@ -58,6 +61,7 @@ const CompanyPage = () => {
         {company.isOwner && <Button icon={LuPencil} to={`/admin/company/${company._id}/edit`}>Edit company</Button>}
       </header>
 
+      <LoadError data={data} error={error} onRetry={refetch} />
       <Gallery items={company.gallery} name={company.name} />
 
       {company.description && (

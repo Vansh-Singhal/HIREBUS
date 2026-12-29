@@ -7,12 +7,14 @@ import toast from '../../utils/toast.js';
 // Saves a job for a student. Anyone signed out goes to the sign-in page and back.
 const SaveButton = ({ job, withLabel = false, className = '' }) => {
   const { user, isRecruiter } = useUser();
-  const [setSaved] = useSetSavedMutation();
+  const [setSaved, { isLoading }] = useSetSavedMutation();
   const navigate = useNavigate();
   const location = useLocation();
   if (isRecruiter) return null;
 
   const toggle = async () => {
+    // A double click saves once, and doesn't undo itself.
+    if (isLoading) return;
     if (!user) {
       navigate('/login', { viewTransition: true, state: { from: location.pathname + location.search } });
       return;

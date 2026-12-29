@@ -88,7 +88,8 @@ test("the next person on the same computer sees nothing from the last one", asyn
         await held;
         await route.continue();
     });
-    if (!page.url().includes("/login")) await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
+    await expect(page).toHaveURL(/\/$/);
+    await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
     await page.getByLabel("Email").fill(email);
     await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();

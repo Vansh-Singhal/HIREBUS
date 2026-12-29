@@ -94,7 +94,7 @@ const PortfolioEditor = () => {
         onDelete={(item) => remove({ itemId: item._id }).unwrap()}
       />
       <Dialog open={Boolean(form)} onClose={() => setForm(null)} title={form?.item ? 'Edit portfolio item' : 'Add to your portfolio'}>
-        {form && <ItemForm {...form} onDone={() => setForm(null)} />}
+        {form && <ItemForm {...form} onDone={() => setForm((now) => (now === form ? null : now))} />}
       </Dialog>
     </>
   );

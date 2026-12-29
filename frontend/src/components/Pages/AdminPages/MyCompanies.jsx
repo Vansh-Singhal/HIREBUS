@@ -9,7 +9,7 @@ import Button, { IconButton } from '../../ui/Button.jsx';
 import ConfirmDialog from '../../ui/ConfirmDialog.jsx';
 import Link from '../../ui/Link.jsx';
 import PageHead from '../../ui/PageHead.jsx';
-import { EmptyState, ErrorState, LoadingRows } from '../../ui/States.jsx';
+import { EmptyState, LoadError, LoadingRows } from '../../ui/States.jsx';
 
 const MyCompanies = () => {
   const { data, error, refetch } = useGetMyCompaniesQuery();
@@ -25,7 +25,7 @@ const MyCompanies = () => {
       >
         {isFull && `You have ${COMPANIES_PER_RECRUITER} companies, which is the limit.`}
       </PageHead>
-      {error && !data && <ErrorState error={error} onRetry={refetch} />}
+      <LoadError data={data} error={error} onRetry={refetch} />
       {!data && !error && <LoadingRows count={3} className="h-28" label="Loading your companies" />}
       {data?.length === 0 && (
         <EmptyState title="No companies yet" action={<Button variant="primary" to="/admin/company/create">Add a company</Button>}>
