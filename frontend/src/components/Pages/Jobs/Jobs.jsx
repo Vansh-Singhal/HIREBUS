@@ -1,65 +1,95 @@
-import { useState } from "react";
-import Navbar from "../../shared/Navbar";
-import Footer from "../../shared/Footer";
-import JobCard from "../../shared/JobCard";
-import SearchBar from "./SearchBar";
-import { useSelector } from "react-redux";
-import useGetAllJobs from "../../../hooks/useGetAllJobs";
+import { useCallback } from 'react';
+import { useSearchParams } from 'react-router-dom';
+import usePageTitle from '../../../hooks/usePageTitle.js';
+import { useGetJobsQuery } from '../../../redux/jobApi.js';
+import { JOB_TYPES } from '../../../utils/constants.js';
+import { plural } from '../../../utils/format.js';
+import JobRows from '../../shared/JobRow.jsx';
+import Button from '../../ui/Button.jsx';
+import { SelectField } from '../../ui/Field.jsx';
+import Pagination from '../../ui/Pagination.jsx';
+import { EmptyState, ErrorState, LoadingRows } from '../../ui/States.jsx';
+import Filters from './Filters.jsx';
+import SearchBar from './SearchBar.jsx';
+
+// The address holds the whole search, so it can be shared and the back button works.
+const readFilters = (params) => ({
+  keyword: params.get('keyword') ?? '',
+  location: params.get('location') ?? '',
+  jobType: (params.get('jobType') ?? '').split(',').filter((type) => type in JOB_TYPES),
+  postedWithin: params.get('postedWithin') ?? '',
+  sort: params.get('sort') ?? '',
+  page: Number(params.get('page')) || 1,
+});
+
+const toParams = ({ jobType, page, ...rest }) => Object.fromEntries(
+  Object.entries({ ...rest, jobType: jobType.join(','), page: page > 1 ? page : '' }).filter(([, value]) => value),
+);
 
 const Jobs = () => {
-  useGetAllJobs();
-  const { alljobs } = useSelector((state) => state.jobs);
+  usePageTitle('Jobs');
+  const [params, setParams] = useSearchParams();
+  const filters = readFilters(params);
+  const { data, error, isFetching, refetch } = useGetJobsQuery(toParams(filters));
 
-  // Local state to store search term and filters
-  const [searchTerm, setSearchTerm] = useState("");
-  const [filters, setFilters] = useState({
-    location: "",
-    jobType: "",
-  });
+  // Any change starts again from the first page.
+  const change = useCallback((changes) => setParams(
+    (current) => toParams({ ...readFilters(current), page: 1, ...changes }),
+    { replace: true, preventScrollReset: true },
+  ), [setParams]);
+  const setKeyword = useCallback((keyword) => change({ keyword }), [change]);
+  const setLocation = useCallback((location) => change({ location }), [change]);
 
-  // Function to handle search and filter changes
-  const handleFilterChange = (newFilters) => {
-    setSearchTerm(newFilters.searchTerm || searchTerm);
-    setFilters(newFilters);
-  };
-
-  // Function to filter jobs based on the search and filters
-  const filteredJobs = alljobs.filter((job) => {
-    const isSearchMatch =
-      job.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (job.company &&
-        job.company.name.toLowerCase().includes(searchTerm.toLowerCase()));
-
-
-    const isLocationMatch = filters.location
-      ? job.location.toLowerCase().includes(filters.location.toLowerCase())
-      : true;
-
-    const isJobTypeMatch = filters.jobType
-      ? job.jobType.toLowerCase().includes(filters.jobType.toLowerCase())
-      : true;
-    return isLocationMatch  && isJobTypeMatch && isSearchMatch;
-  });
+  const clear = () => change({ jobType: [], postedWithin: '' });
+  const clearAll = () => setParams({}, { replace: true });
+  const activeCount = filters.jobType.length + (filters.postedWithin ? 1 : 0);
+  const linkTo = (page) => `/jobs?${new URLSearchParams(toParams({ ...filters, page }))}`;
 
   return (
-    <div className="min-h-screen bg-gray-100">
-      <Navbar />
-      <main className="container mx-auto px-4 py-8">
-        <SearchBar onFilterChange={handleFilterChange} />
-        <h1 className="text-3xl font-bold text-[#433a3f] mb-8">
-          Available Jobs
-        </h1>
-        <div className="space-y-6">
-          {filteredJobs.length <= 0 ? (
-            <span className="text-md text-gray-400">Jobs not found...</span>
-          ) : (
-            filteredJobs.map((item) => {
-              return <JobCard key={item._id} job={item} />;
-            })
+    <div className="wrap">
+      <header className="pt-8 pb-6 sm:pt-12">
+        <h1 className="mb-6 text-title">Jobs</h1>
+        <SearchBar keyword={filters.keyword} location={filters.location} onKeyword={setKeyword} onLocation={setLocation} />
+      </header>
+
+      <div className="grid gap-6 lg:grid-cols-[15rem_1fr] lg:gap-10">
+        <Filters filters={filters} typeCounts={data?.jobTypes} activeCount={activeCount} onChange={change} onClear={clear} />
+
+        <section aria-label="Results" className="min-w-0">
+          <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+            <p role="status" className="font-bold">
+              {data ? plural(data.total, 'job') : error ? '' : 'Loading jobs'}
+            </p>
+            <SelectField
+              label="Sort by"
+              hideLabel
+              value={filters.sort || 'newest'}
+              onChange={({ target }) => change({ sort: target.value === 'newest' ? '' : target.value })}
+            >
+              <option value="newest">Newest first</option>
+              <option value="oldest">Oldest first</option>
+              <option value="openings">Most openings</option>
+              <option value="title">Title, A to Z</option>
+            </SelectField>
+          </div>
+
+          {error && !data && <ErrorState error={error} onRetry={refetch} />}
+          {!data && !error && <LoadingRows count={6} className="h-32" label="Loading jobs" />}
+          {data && (
+            // Older results stay in place while new ones load.
+            <div aria-busy={isFetching} className={`transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
+              {data.jobs.length > 0
+                ? <JobRows jobs={data.jobs} />
+                : (
+                  <EmptyState title="No jobs match this search" action={<Button onClick={clearAll}>Clear search and filters</Button>}>
+                    Try a shorter word, another city, or fewer filters.
+                  </EmptyState>
+                )}
+              <Pagination page={data.page} pages={data.pages} linkTo={linkTo} />
+            </div>
           )}
-        </div>
-      </main>
-      <Footer />
+        </section>
+      </div>
     </div>
   );
 };

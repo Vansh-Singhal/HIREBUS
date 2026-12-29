@@ -1,105 +1,60 @@
-import Login from "./components/auth/Login.jsx";
-import Signup from "./components/auth/Signup.jsx";
-import Home from "./components/Pages/Home/Home.jsx";
-import Jobs from "./components/Pages/Jobs/Jobs.jsx";
-import { createBrowserRouter, RouterProvider } from "react-router-dom";
-import About from "./components/Pages/About/About.jsx";
-import ProfileEdit from "./components/Pages/ProfileEdit/ProfileEdit.jsx";
-import ProfileView from "./components/Pages/Profile/ProfileView.jsx";
-import JobDescription from "./components/Pages/JobPage/JobDescription.jsx";
-import AdminJobs from "./components/Pages/AdminPages/Jobs/AdminJobs.jsx";
-import Company from "./components/Pages/AdminPages/Company/Company.jsx";
-import CreateCompany from "./components/Pages/AdminPages/CreateCompany/CreateCompany.jsx";
-import CreateJob from "./components/Pages/AdminPages/CreateJob/CreateJob.jsx";
-import JobApplications from "./components/Pages/AdminPages/JobApplications/JobApplications.jsx";
-import Browse from "./components/Pages/Browse/Browse.jsx";
-import AdminRoutes from "./components/Pages/AdminPages/AdminRoutes.jsx";
+import { createBrowserRouter, RouterProvider } from 'react-router-dom';
+import RequireRole from './components/auth/RequireRole.jsx';
+import Home from './components/Pages/Home/Home.jsx';
+import NotFound from './components/Pages/NotFound.jsx';
+import RouteError from './components/Pages/RouteError.jsx';
+import Layout from './components/shared/Layout.jsx';
+import { LoadingRows } from './components/ui/States.jsx';
 
-const AppRouter = createBrowserRouter([
+// Loads a page's code when it is first opened.
+const page = (load, name = 'default') => async () => ({ Component: (await load())[name] });
+
+const router = createBrowserRouter([
   {
-    path: "/",
-    element: <Home />,
-  },
-  {
-    path: "/login",
-    element: <Login />,
-  },
-  {
-    path: "/signup",
-    element: <Signup />,
-  },
-  {
-    path: "/jobs",
-    element: <Jobs />,
-  },
-  {
-    path: "/job/:id",
-    element: <JobDescription />,
-  },
-  {
-    path: "browse",
-    element: <Browse />,
-  },
-  {
-    path: "/about",
-    element: <About />,
-  },
-  {
-    path: "/profile",
-    element: <ProfileView />,
-  },
-  {
-    path: "/profile/edit",
-    element: <ProfileEdit />,
-  },
-  {
-    path: "/admin/jobs",
-    element: (
-      <AdminRoutes>
-        <AdminJobs />
-      </AdminRoutes>
-    ),
-  },
-  {
-    path: "/admin/company",
-    element: (
-      <AdminRoutes>
-        <Company />
-      </AdminRoutes>
-    ),
-  },
-  {
-    path: "/admin/company/create",
-    element: (
-      <AdminRoutes>
-        <CreateCompany />
-      </AdminRoutes>
-    ),
-  },
-  {
-    path: "/admin/job/create",
-    element: (
-      <AdminRoutes>
-        <CreateJob />
-      </AdminRoutes>
-    ),
-  },
-  {
-    path: "/admin/job/applications/:job",
-    element: (
-      <AdminRoutes>
-        <JobApplications />
-      </AdminRoutes>
-    ),
+    element: <Layout />,
+    // While the first page's code downloads.
+    hydrateFallbackElement: <Layout><div className="wrap pt-12"><LoadingRows /></div></Layout>,
+    errorElement: <RouteError />,
+    children: [
+      { path: '/', element: <Home /> },
+      { path: '/login', lazy: page(() => import('./components/auth/Login.jsx')) },
+      { path: '/signup', lazy: page(() => import('./components/auth/Signup.jsx')) },
+      { path: '/jobs', lazy: page(() => import('./components/Pages/Jobs/Jobs.jsx')) },
+      { path: '/job/:id', lazy: page(() => import('./components/Pages/JobPage/JobPage.jsx')) },
+      { path: '/browse', lazy: page(() => import('./components/Pages/Company/Companies.jsx')) },
+      { path: '/company/:id', lazy: page(() => import('./components/Pages/Company/CompanyPage.jsx')) },
+      { path: '/about', lazy: page(() => import('./components/Pages/About/About.jsx')) },
+      {
+        element: <RequireRole />,
+        children: [
+          { path: '/profile', lazy: page(() => import('./components/Pages/Profile/Profile.jsx')) },
+          { path: '/profile/edit', lazy: page(() => import('./components/Pages/Profile/ProfileEdit.jsx')) },
+        ],
+      },
+      {
+        element: <RequireRole role="student" />,
+        children: [
+          { path: '/saved', lazy: page(() => import('./components/Pages/Applications/Saved.jsx')) },
+          { path: '/applications', lazy: page(() => import('./components/Pages/Applications/Applications.jsx')) },
+        ],
+      },
+      {
+        element: <RequireRole role="recruiter" />,
+        children: [
+          { path: '/admin/jobs', lazy: page(() => import('./components/Pages/AdminPages/MyJobs.jsx')) },
+          { path: '/admin/job/create', lazy: page(() => import('./components/Pages/AdminPages/JobForm.jsx')) },
+          { path: '/admin/job/:id/edit', lazy: page(() => import('./components/Pages/AdminPages/JobForm.jsx')) },
+          { path: '/admin/job/applications/:job', lazy: page(() => import('./components/Pages/AdminPages/Applicants.jsx')) },
+          { path: '/admin/company', lazy: page(() => import('./components/Pages/AdminPages/MyCompanies.jsx')) },
+          { path: '/admin/company/create', lazy: page(() => import('./components/Pages/AdminPages/CompanyForm.jsx'), 'CreateCompany') },
+          { path: '/admin/company/:id/edit', lazy: page(() => import('./components/Pages/AdminPages/CompanyForm.jsx'), 'EditCompany') },
+        ],
+      },
+      { path: '*', element: <NotFound /> },
+    ],
   },
 ]);
 
-function App() {
-  return (
-    <div className="App">
-      <RouterProvider router={AppRouter} />
-    </div>
-  );
-}
+const App = () => <RouterProvider router={router} />;
 
 export default App;

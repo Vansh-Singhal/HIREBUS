@@ -1,29 +1,28 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import axios from 'axios';
 import { Provider } from 'react-redux';
-import { ToastContainer } from 'react-toastify';
 import App from './App.jsx';
 import './index.css';
-import { setUser } from './redux/authSlice.jsx';
-import store from './redux/store.jsx';
-import { USER_API_ENDPOINT } from './utils/constant.jsx';
+import store from './redux/store.js';
+import userApi from './redux/userApi.js';
+import { applyTheme, savedTheme } from './utils/theme.js';
 
-// Older versions kept the whole store here, including applicants' details.
-localStorage.removeItem('persist:root');
+applyTheme(savedTheme());
 
 try {
-  const { data } = await axios.get(`${USER_API_ENDPOINT}/me`);
-  store.dispatch(setUser(data.user));
+  // Older versions kept the whole store here, including applicants' details.
+  localStorage.removeItem('persist:root');
 } catch {
-  // The server can't be reached. The app opens signed out.
+  // Storage is blocked, so there is nothing to remove.
 }
+
+// The page appears straight away. The answer to "who is signed in?" fills in after it.
+store.dispatch(userApi.endpoints.me.initiate(undefined, { subscribe: false }));
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <Provider store={store}>
       <App />
     </Provider>
-    <ToastContainer hideProgressBar={true} theme="colored" />
-  </StrictMode>
+  </StrictMode>,
 );

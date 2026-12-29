@@ -1,86 +1,64 @@
-import { useState } from 'react';
-import { FaSearch, FaFilter } from 'react-icons/fa';
+import { useEffect, useRef, useState } from 'react';
+import { LuMapPin, LuSearch, LuX } from 'react-icons/lu';
 
-const SearchBar = ({ onFilterChange }) => {
+const WAIT = 350;
 
-  const [searchTerm, setSearchTerm] = useState('');
-  const [showFilters, setShowFilters] = useState(false);
-  const [filters, setFilters] = useState({
-    location: '',
-    jobType: '',
-  });
+const SearchInput = ({ label, icon: Icon, placeholder, value, onSearch, className }) => {
+  const [text, setText] = useState(value);
+  const [known, setKnown] = useState(value);
+  const input = useRef(null);
 
-  const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
-    onFilterChange({ ...filters, searchTerm: e.target.value });
-  };
+  // The address changed some other way, such as the back button or "Clear".
+  if (value !== known) {
+    setKnown(value);
+    if (value !== text.trim()) setText(value);
+  }
 
-  const handleFilterChange = (e) => {
-    const { name, value } = e.target;
-    setFilters(prevFilters => {
-      const newFilters = { ...prevFilters, [name]: value };
-      onFilterChange({ ...newFilters, searchTerm });
-      return newFilters;
-    });
-  };
-
-  const toggleFilters = () => setShowFilters(!showFilters);
+  useEffect(() => {
+    if (text.trim() === value) return undefined;
+    const timer = setTimeout(() => onSearch(text.trim()), WAIT);
+    return () => clearTimeout(timer);
+  }, [text, value, onSearch]);
 
   return (
-    <div className="max-w-4xl mx-auto mb-8">
-      <div className="relative">
-        <input
-          type="text"
-          placeholder="Search for jobs, companies, or keywords..."
-          value={searchTerm}
-          onChange={handleSearchChange}
-          className="w-full py-3 px-4 pr-12 rounded-full text-lg focus:outline-none focus:ring-2 focus:ring-[#72a98f] bg-white text-[#433a3f] shadow-md"
-        />
-        <FaSearch className="absolute right-20 top-1/2 transform -translate-y-1/2 text-gray-400" size={20} />
+    <label className={`relative flex items-center ${className}`}>
+      <span className="sr-only">{label}</span>
+      <Icon aria-hidden="true" className="pointer-events-none absolute left-3.5 size-5 text-muted" />
+      <input
+        ref={input}
+        type="text"
+        enterKeyHint="search"
+        autoComplete="off"
+        maxLength={100}
+        value={text}
+        placeholder={placeholder}
+        onChange={({ target }) => setText(target.value)}
+        className="h-13 w-full rounded-control border-2 border-edge bg-surface pr-12 pl-11 placeholder:text-muted hover:border-ink"
+      />
+      {text && (
         <button
-          onClick={toggleFilters}
-          className="absolute right-4 top-1/2 transform -translate-y-1/2 text-[#3d5a6c] hover:text-[#72a98f] transition-colors"
-          aria-label="Toggle filters"
+          type="button"
+          aria-label={`Clear ${label.toLowerCase()}`}
+          onClick={() => {
+            setText('');
+            onSearch('');
+            input.current.focus();
+          }}
+          className="absolute right-1 grid size-11 place-items-center rounded-control text-muted hover:text-ink"
         >
-          <FaFilter size={20} />
+          <LuX aria-hidden="true" className="size-5" />
         </button>
-      </div>
-      {showFilters && (
-        <div className="mt-4 p-4 bg-white rounded-lg shadow-md">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label htmlFor="location" className="block text-sm font-medium text-gray-700 mb-1">
-                Location
-              </label>
-              <input
-                type="text"
-                id="location"
-                name="location"
-                value={filters.location}
-                onChange={handleFilterChange}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-[#72a98f] focus:border-[#72a98f]"
-                placeholder="e.g., New York"
-              />
-            </div>
-            <div>
-              <label htmlFor="jobType" className="block text-sm font-medium text-gray-700 mb-1">
-                JOB TYPE
-              </label>
-              <input
-                type="text"
-                id="jobType"
-                name="jobType"
-                value={filters.jobType}
-                onChange={handleFilterChange}
-                className="w-full p-2 border border-gray-300 rounded-md focus:ring-[#72a98f] focus:border-[#72a98f]"
-                placeholder="e.g., Full-time"
-              />
-            </div>
-          </div>
-        </div>
       )}
-    </div>
+    </label>
   );
 };
+
+// Searches while you type. Clearing a box clears the search.
+const SearchBar = ({ keyword, location, onKeyword, onLocation }) => (
+  <form role="search" onSubmit={(event) => event.preventDefault()} className="grid gap-3 sm:grid-cols-[3fr_2fr]">
+    <SearchInput label="Role, skill or company" placeholder="Role, skill or company" icon={LuSearch} value={keyword} onSearch={onKeyword} />
+    <SearchInput label="Location" placeholder="City" icon={LuMapPin} value={location} onSearch={onLocation} />
+  </form>
+);
 
 export default SearchBar;

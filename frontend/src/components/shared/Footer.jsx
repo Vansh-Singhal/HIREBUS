@@ -1,104 +1,34 @@
-import { Link } from "react-router-dom"
-import { FaFacebookF, FaTwitter, FaLinkedinIn, FaInstagram } from "react-icons/fa"
+import useUser from '../../hooks/useUser.js';
+import Link from '../ui/Link.jsx';
+import Logo from '../ui/Logo.jsx';
 
 const Footer = () => {
+  const { user } = useUser();
+  const links = [
+    { to: '/jobs', label: 'Jobs' },
+    { to: '/browse', label: 'Companies' },
+    { to: '/about', label: 'About' },
+    ...(user ? [{ to: '/profile', label: 'Profile' }] : [{ to: '/login', label: 'Sign in' }]),
+  ];
+
   return (
-    <footer className="bg-[#433a3f] text-white py-12">
-      <div className="container mx-auto px-4 max-w-7xl">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-8">
-          <div>
-            <h3 className="text-2xl font-bold mb-4">
-              HIRE<span className="text-red-400">BUS</span>
-            </h3>
-            <p className="text-sm text-gray-300">
-              Connecting talents with opportunities. Your journey to success starts here.
-            </p>
-          </div>
-          <div>
-            <h4 className="text-lg font-semibold mb-4">Quick Links</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/" className="text-gray-300 hover:text-white transition-colors">
-                  Home
-                </Link>
-              </li>
-              <li>
-                <Link to="/jobs" className="text-gray-300 hover:text-white transition-colors">
-                  Jobs
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="text-gray-300 hover:text-white transition-colors">
-                  About Us
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-lg font-semibold mb-4">For Employers</h4>
-            <ul className="space-y-2">
-              <li>
-                <Link to="/post-job" className="text-gray-300 hover:text-white transition-colors">
-                  Post a Job
-                </Link>
-              </li>
-              <li>
-                <Link to="/pricing" className="text-gray-300 hover:text-white transition-colors">
-                  Pricing
-                </Link>
-              </li>
-              <li>
-                <Link to="/resources" className="text-gray-300 hover:text-white transition-colors">
-                  Resources
-                </Link>
-              </li>
-            </ul>
-          </div>
-          <div>
-            <h4 className="text-lg font-semibold mb-4">Connect With Us</h4>
-            <div className="flex space-x-4">
-              <a
-                href="https://facebook.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-300 hover:text-white transition-colors"
-              >
-                <FaFacebookF size={20} />
-              </a>
-              <a
-                href="https://twitter.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-300 hover:text-white transition-colors"
-              >
-                <FaTwitter size={20} />
-              </a>
-              <a
-                href="https://linkedin.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-300 hover:text-white transition-colors"
-              >
-                <FaLinkedinIn size={20} />
-              </a>
-              <a
-                href="https://instagram.com"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-gray-300 hover:text-white transition-colors"
-              >
-                <FaInstagram size={20} />
-              </a>
-            </div>
-          </div>
+    <footer className="on-panel mt-20 bg-panel text-panel-ink">
+      <div className="wrap flex flex-wrap items-center justify-between gap-x-10 gap-y-6 py-10">
+        <div>
+          <Logo />
+          <p className="mt-2 text-small text-panel-muted">
+            A personal project by Vansh Singhal.{' '}
+            <a href="https://github.com/Vansh-Singhal/HIREBUS" target="_blank" rel="noreferrer" className="text-link text-panel-ink">Source code</a>
+          </p>
         </div>
-        <div className="mt-8 pt-8 border-t border-gray-700 text-center">
-          <p className="text-sm text-gray-300">&copy; {new Date().getFullYear()} Hirebus. All rights reserved.</p>
-        </div>
+        <nav aria-label="Footer">
+          <ul className="flex flex-wrap gap-x-6 gap-y-2 font-bold">
+            {links.map(({ to, label }) => <li key={to}><Link to={to} className="inline-block py-1.5 hover:underline">{label}</Link></li>)}
+          </ul>
+        </nav>
       </div>
     </footer>
-  )
-}
+  );
+};
 
-export default Footer
-
+export default Footer;
