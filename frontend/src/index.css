@@ -160,6 +160,8 @@
     text-wrap: balance;
   }
   p { text-wrap: pretty; }
+  /* People type long links and words. They break rather than widen the page. */
+  h1, h2, h3, p, dd { overflow-wrap: anywhere; }
   button, summary, [role="button"], label:has(input), select { cursor: pointer; }
   button:disabled { cursor: not-allowed; }
   :focus-visible {

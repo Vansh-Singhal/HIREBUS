@@ -33,7 +33,7 @@ const CandidateDetails = ({ person, resume, emptyText, headingLevel: Heading = '
         <Heading className="text-heading">Skills</Heading>
         {skills.length ? (
           <ul className="mt-3 flex flex-wrap gap-2">
-            {skills.map((skill) => <li key={skill} className="rounded-[0.25rem] border-2 border-edge bg-surface px-2.5 py-1 text-small font-semibold">{skill}</li>)}
+            {skills.map((skill, index) => <li key={index} className="wrap-anywhere rounded-[0.25rem] border-2 border-edge bg-surface px-2.5 py-1 text-small font-semibold">{skill}</li>)}
           </ul>
         ) : none}
       </section>
