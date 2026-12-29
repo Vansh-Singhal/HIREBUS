@@ -31,15 +31,16 @@ const pretend = (page, ms) => page.addInitScript((step) => {
 }, ms);
 
 test.describe("with a graphics card", () => {
-    // Drawing without a real one is slow, and the browser says so.
+    // Drawing without a real one is slow, and the browser says so. So wait longer than usual.
     test.slow();
+    const soon = { timeout: 30_000 };
     test.use({ viewport: { width: 900, height: 600 }, allowedErrors: ["GPU stall"] });
 
     test("a card that is too slow gets the picture after a moment", async ({ page }) => {
         await pretend(page, 120);
         await page.goto("/");
-        await expect(stage(page, "hero").locator("canvas")).toBeVisible();
-        await expect(stage(page, "hero")).toHaveClass(/is-still/);
+        await expect(stage(page, "hero").locator("canvas")).toBeVisible(soon);
+        await expect(stage(page, "hero")).toHaveClass(/is-still/, soon);
         await expect(page.locator("canvas")).toHaveCount(0);
         await expect(stage(page, "hero")).toHaveCSS("background-image", /hero-midnight/);
     });
@@ -48,7 +49,7 @@ test.describe("with a graphics card", () => {
         await pretend(page, 16);
         await page.goto("/");
         const canvas = stage(page, "hero").locator("canvas");
-        await expect(canvas).toBeVisible();
+        await expect(canvas).toBeVisible(soon);
         const { width, height } = await canvas.boundingBox();
         const find = () => page.evaluate(([right, bottom]) => {
             const board = document.querySelector("canvas");
@@ -60,19 +61,19 @@ test.describe("with a graphics card", () => {
             }
             return null;
         }, [width, height]);
-        await expect.poll(find).not.toBeNull();
+        await expect.poll(find, soon).not.toBeNull();
         const { x, y } = await find();
         await page.mouse.click(x, y);
-        await expect(page).toHaveURL(/\/job\/\w+$/);
+        await expect(page).toHaveURL(/\/job\/\w+$/, soon);
         await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     });
 
     test("signing up moves to the board or the bus, and boards it", async ({ page }) => {
         await pretend(page, 16);
         await page.goto("/signup");
-        await expect(stage(page, "door").locator("canvas")).toBeVisible();
+        await expect(stage(page, "door").locator("canvas")).toBeVisible(soon);
         await page.getByLabel("I’m hiring").check();
-        await expect(stage(page, "board").locator("canvas")).toBeVisible();
+        await expect(stage(page, "board").locator("canvas")).toBeVisible(soon);
         await signUp(page, { name: "Bo Boarding" });
         await expect(page.getByRole("banner").getByRole("button", { name: /Bo Boarding/ })).toBeVisible();
     });

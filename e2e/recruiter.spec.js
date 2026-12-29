@@ -29,8 +29,11 @@ test("a recruiter sets up a company, posts a job and accepts an applicant, who s
     await page.getByRole("button", { name: "Edit Photo 2" }).click();
     await page.getByRole("textbox", { name: "Caption" }).fill("The forge");
     await page.getByRole("button", { name: "Save", exact: true }).click();
+    // The new order shows before it is saved, so wait for the save before reloading.
+    const saved = page.waitForResponse("**/gallery/order");
     await page.getByRole("button", { name: "Move The forge earlier" }).click();
     await expect(photos.first()).toContainText("The forge");
+    await saved;
     await page.reload();
     await expect(photos.first()).toContainText("The forge");
 
