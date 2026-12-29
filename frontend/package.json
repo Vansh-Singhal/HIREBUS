@@ -9,14 +9,16 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "@fontsource-variable/overpass": "^6.0.1",
+    "@fontsource-variable/funnel-display": "^6.0.0",
+    "@fontsource-variable/funnel-sans": "^6.0.0",
     "@reduxjs/toolkit": "^2.17.0",
     "axios": "^1.23.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-icons": "^5.7.0",
     "react-redux": "^9.3.3",
-    "react-router-dom": "^7.18.8"
+    "react-router-dom": "^7.18.8",
+    "three": "^0.188.0"
   },
   "devDependencies": {
     "@tailwindcss/vite": "^4.3.5",
