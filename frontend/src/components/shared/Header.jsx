@@ -150,7 +150,9 @@ const MobileMenu = ({ links, user, ready }) => {
 };
 
 const Header = () => {
-  const { user, ready } = useUser();
+  const { user, ready: known, error } = useUser();
+  // Signing in is still possible when the first check failed.
+  const ready = known || Boolean(error);
   const { key } = useLocation();
   // Remembers the page it was opened on, so moving to another page closes it.
   const [openedAt, setOpenedAt] = useState(null);

@@ -1,13 +1,20 @@
 import { Navigate, Outlet, useLocation } from 'react-router-dom';
+import { useDispatch } from 'react-redux';
+import userApi from '../../redux/userApi.js';
 import useUser from '../../hooks/useUser.js';
-import { EmptyState, LoadingRows } from '../ui/States.jsx';
+import { EmptyState, ErrorState, LoadingRows } from '../ui/States.jsx';
 import Button from '../ui/Button.jsx';
 
 // Wraps private pages. Leave `role` out for pages open to anyone who is signed in.
 const RequireRole = ({ role }) => {
-  const { user, ready } = useUser();
+  const { user, ready, error } = useUser();
+  const dispatch = useDispatch();
   const location = useLocation();
 
+  if (error && !ready) {
+    const retry = () => dispatch(userApi.endpoints.me.initiate(undefined, { subscribe: false, forceRefetch: true }));
+    return <div className="wrap pt-12"><ErrorState error={error} onRetry={retry} title="We couldn’t check your account" /></div>;
+  }
   if (!ready) return <div className="wrap pt-12"><LoadingRows /></div>;
   if (!user) return <Navigate to="/login" replace state={{ from: location.pathname + location.search }} />;
   if (role && user.role !== role) {

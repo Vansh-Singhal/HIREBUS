@@ -62,7 +62,11 @@ const request = async (args, { signal, dispatch, getState }) => {
 
   // Any answer from the API, even an error, means that it is awake.
   if (result.error?.status !== 0 && getState().server !== 'ready') dispatch(serverReady());
-  if (result.error?.status === 401 && getState().auth.user) dispatch(signedOut());
+  if (result.error?.status === 401 && getState().auth.user) {
+    if (isRead) dispatch(signedOut());
+    // Stay on the page after a failed save, so nothing they typed is lost.
+    else result.error.message = 'Your session has ended. Sign in again in a new tab, then come back and try once more.';
+  }
   return result;
 };
 
