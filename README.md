@@ -52,7 +52,7 @@ Open http://localhost:5173 and sign in as `student@nextstop.example` or `recruit
 | `npm run test:e2e` | Builds the site and tests it in a real browser. Run `npx playwright install chromium` once first. |
 | `npm run migrate` | Shows how data from the old version would change. Add `-- --apply` to change it. |
 
-The tests never use your database or your Cloudinary account.
+The tests never use your database or your Cloudinary account. The first `npm test` downloads MongoDB, which is several hundred megabytes.
 
 ### Settings
 
@@ -63,7 +63,7 @@ The tests never use your database or your Cloudinary account.
 | `PORT` | No | Default `3000` |
 | `CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | For uploads | From your Cloudinary dashboard |
 | `DB_NAME` | No | Uses this database in place of the one in `MONGODB_URI` |
-| `CLOUDINARY_FOLDER` | No | The folder for uploads. Default `nextstop` |
+| `CLOUDINARY_FOLDER` | No | The folder for uploads. Default `nextstop`, or `nextstop-dev` when `DB_NAME` ends in `_dev` or `_test` |
 | `STORAGE_DRIVER` | No | `local` stores uploads on this computer. Default `cloudinary` |
 | `TRUST_PROXY` | No | How many proxies sit in front of the server. Default `1` on Render, otherwise `0` |
 
@@ -107,7 +107,8 @@ These keep the site inside free plans. The server enforces them, and the forms e
 | Companies | 10 per recruiter |
 | Uploads | 60 an hour per account |
 | Wrong passwords | 10 in 15 minutes per account and address |
-| Sign-ins and sign-ups | 100 in 15 minutes per address |
+| Failed sign-ins | 100 in 15 minutes per address |
+| Sign-ups | 100 in 15 minutes per address |
 
 Each image is delivered in a small fixed set of sizes, so Cloudinary makes few extra copies.
 
@@ -115,7 +116,7 @@ Each image is delivered in a small fixed set of sizes, so Cloudinary makes few e
 
 ### Before the first deployment over HireBus data
 
-New fields are optional, so old data loads as it is. The migration adds protection against duplicate accounts and duplicate applications. When someone applied twice to one job, it keeps the decided application, or else the first one, and **deletes the others**.
+New fields are optional, so old data loads as it is. The migration adds protection against duplicate accounts and duplicate applications. When someone applied twice to one job, it keeps the decided application, or else the first one, and **deletes the others**. The dry run lists every one it would delete. If someone was both accepted and rejected for the same job, it changes nothing and lists them for you.
 
 1. Make a backup with [mongodump](https://www.mongodb.com/docs/database-tools/mongodump/): `mongodump --uri "<live MONGODB_URI>"`
 2. Find the live database's name in Atlas under *Browse Collections*. If `MONGODB_URI` has no name after the last `/`, it is `test`.
@@ -162,10 +163,15 @@ The website moves to a free static site that never sleeps. It shows a short mess
    | Path | Name | Value |
    | --- | --- | --- |
    | `/assets/*` | `Cache-Control` | `public, max-age=31536000, immutable` |
+   | `/*` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com https://api.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; frame-src 'self' https://res.cloudinary.com https://api.cloudinary.com; connect-src 'self' https://res.cloudinary.com https://api.cloudinary.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` |
    | `/*` | `X-Frame-Options` | `SAMEORIGIN` |
    | `/*` | `X-Content-Type-Options` | `nosniff` |
 
 7. Open the static site, sign in, and upload a photo and a video to check that uploads pass through.
+
+### After deploying: check resumes
+
+New Cloudinary accounts can block PDF files. Upload a resume, then open and download it. If that fails, sign in to Cloudinary, go to *Settings > Security*, and turn on *Allow delivery of PDF and ZIP files*.
 
 ### After deploying: check visitor addresses
 
