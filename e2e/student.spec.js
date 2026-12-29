@@ -91,6 +91,28 @@ test("filters narrow the list, and typing in bursts keeps every letter", async (
     await expect(search).toHaveValue("engineer");
 });
 
+test("going back after a reload finds the same place in the list", async ({ page }) => {
+    // Oldest first, because other tests add new jobs meanwhile.
+    await page.goto("/jobs?sort=oldest");
+    await expect(page.getByText(/^\d+ jobs$/)).toBeVisible();
+    // The end of the list, where a shorter page while loading would lose the place.
+    await page.getByRole("main").getByRole("heading", { level: 2 }).last().scrollIntoViewIfNeeded();
+    const place = await page.evaluate(() => window.scrollY);
+    expect(place).toBeGreaterThan(0);
+    await page.getByRole("main").getByRole("heading", { level: 2 }).last().getByRole("link").click();
+    await expect(page).toHaveURL(/\/job\//);
+    await page.reload();
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    // Slow enough that the place is restored while the list is still loading.
+    await page.route("**/api/job/get?*", async (route) => {
+        await new Promise((resolve) => { setTimeout(resolve, 500); });
+        await route.continue();
+    });
+    await page.goBack();
+    await expect(page.getByText(/^\d+ jobs$/)).toBeVisible();
+    expect(Math.abs(await page.evaluate(() => window.scrollY) - place)).toBeLessThan(5);
+});
+
 test("a page opened by its address starts at the top", async ({ page }) => {
     await page.goto("/jobs");
     await expect(page.getByText(/^\d+ jobs$/)).toBeVisible();

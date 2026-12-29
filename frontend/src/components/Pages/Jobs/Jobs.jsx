@@ -77,7 +77,8 @@ const Jobs = () => {
           </div>
 
           {!isFetching && <LoadError data={data} error={error} onRetry={refetch} />}
-          {!data && !error && <LoadingRows count={6} className="h-32" label="Loading jobs" />}
+          {/* As tall as a full page of jobs, so going back finds its place again. */}
+          {!data && !error && <LoadingRows count={12} className="h-44 sm:h-36" label="Loading jobs" />}
           {data && (
             <div aria-busy={isFetching} className={`transition-opacity ${isFetching ? 'opacity-60' : ''}`}>
               {data.jobs.length > 0

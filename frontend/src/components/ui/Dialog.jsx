@@ -13,6 +13,15 @@ const Dialog = ({ open, onClose, title, wide = false, locked = false, children }
     if (!open && dialog.open) dialog.close();
   }, [open]);
 
+  // The browser lets a page refuse the first Escape (onCancel) but not the second,
+  // unless the key press itself is refused.
+  useEffect(() => {
+    if (!open || !locked) return undefined;
+    const refuse = (event) => event.key === 'Escape' && event.preventDefault();
+    document.addEventListener('keydown', refuse);
+    return () => document.removeEventListener('keydown', refuse);
+  }, [open, locked]);
+
   return (
     <dialog
       ref={ref}
