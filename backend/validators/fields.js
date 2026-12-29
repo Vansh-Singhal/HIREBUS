@@ -47,7 +47,9 @@ export const textList = (label, { min = 0, max, itemMax }) => z.preprocess(
 
 export const idList = z.array(z.string().regex(/^[a-f\d]{24}$/i), { error: "The new order must be a list of ids" }).max(20);
 
-export const filterText = z.string({ error: "Filters must be text" }).trim().max(100, "That search is too long");
+export const filterText = z.string({ error: "Filters must be text" }).trim().max(100, "That search is too long")
+    // The database refuses a zero byte.
+    .transform((value) => value.replace(/\p{Cc}/gu, " ").trim());
 
 // Links to a search get edited and shared, so an unusable page falls back to the default.
 export const pageNumber = z.coerce.number().int().min(1).max(1000).catch(1);

@@ -5,7 +5,7 @@ import {
 } from "../controllers/user.js";
 import isLoggedIn, { optionalLogin, requireRole } from "../middlewares/isLoggedIn.js";
 import { acceptUploads } from "../middlewares/multer.js";
-import { authLimiter, loginLimiter, uploadLimiter } from "../middlewares/rateLimit.js";
+import { loginLimiter, signInLimiter, signUpLimiter, uploadLimiter } from "../middlewares/rateLimit.js";
 import { checkId, validateBody } from "../middlewares/validate.js";
 import { loginSchema, orderSchema, portfolioItemSchema, profileSchema, registerSchema } from "../validators/user.js";
 
@@ -15,8 +15,8 @@ const student = [isLoggedIn, requireRole("student")];
 userRouter.param("id", checkId);
 userRouter.param("itemId", checkId);
 
-userRouter.post("/register", authLimiter, acceptUploads({ file: ["image"] }), validateBody(registerSchema), registerUser);
-userRouter.post("/login", authLimiter, loginLimiter, validateBody(loginSchema), loginUser);
+userRouter.post("/register", signUpLimiter, acceptUploads({ file: ["image"] }), validateBody(registerSchema), registerUser);
+userRouter.post("/login", signInLimiter, validateBody(loginSchema), loginLimiter, loginUser);
 userRouter.post("/logout", logoutUser);
 
 userRouter.get("/me", optionalLogin, getMe);

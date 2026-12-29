@@ -30,6 +30,8 @@ export const acceptUploads = (fields) => {
     }).fields(Object.keys(fields).map((name) => ({ name, maxCount: 1 })));
 
     const parseFiles = (req, res, next) => parse(req, res, (err) => {
+        // The parser's own errors, such as a form cut off midway, have no code.
+        if (err && !err.code) return next(new AppError(400, "The upload was incomplete. Please try again."));
         if (err?.code !== "LIMIT_FILE_SIZE") return next(err);
         const message = `That file is too large. The limit is ${inMB(largest)}.`;
         next(new AppError(413, message, { [err.field]: message }));

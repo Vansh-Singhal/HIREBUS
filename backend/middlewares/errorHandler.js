@@ -30,6 +30,8 @@ const toAppError = (err) => {
     if (err.type === "entity.too.large") return new AppError(413, "The request is too large");
     // Express uses this for a missing file. Its message holds the path on disk.
     if (err.status === 404) return new AppError(404, "Not found");
+    // Express and its parsers mark other bad requests this way, such as a broken address.
+    if (err.status >= 400 && err.status < 500) return new AppError(err.status, "The request could not be read");
     return null;
 };
 

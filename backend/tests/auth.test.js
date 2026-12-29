@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import bcrypt from "bcrypt";
-import { SignJWT } from "jose";
+import { decodeJwt, SignJWT } from "jose";
 import mongoose from "mongoose";
 import { app, files, PASSWORD, request, signUp } from "./helpers/app.js";
 
@@ -119,6 +119,34 @@ test("repeated wrong passwords are slowed down for that account only", async () 
     assert.equal(blocked.status, 429);
     assert.equal(blocked.body.success, false);
     assert.equal((await signIn("other@example.com")).status, 200);
+});
+
+test("other spellings of an email share its sign-in limit", async () => {
+    await signUp("student", { email: "wide@example.com" });
+    for (let i = 0; i < 10; i += 1) await signIn(i % 2 ? "wide@example.com" : "ｗide@example.com", "wrong");
+    assert.equal((await signIn("WIDE@example.com")).status, 429);
+    assert.equal((await signIn("wi\u200bde@example.com")).status, 400);
+});
+
+test("many failed sign-ins from one address are slowed down, and good ones don't count", async () => {
+    await signUp("student", { email: "good@example.com" });
+    const attempt = (email) => request(app).post("/api/user/login").set("X-Forwarded-For", "203.0.113.50").send({ email, password: PASSWORD });
+    app.set("trust proxy", 1);
+    try {
+        for (let i = 0; i < 3; i += 1) assert.equal((await attempt("good@example.com")).status, 200);
+        for (let i = 0; i < 100; i += 1) assert.equal((await attempt("")).status, 400);
+        assert.equal((await attempt("good@example.com")).status, 429);
+        assert.equal((await signIn("good@example.com")).status, 200, "other addresses are not affected");
+    } finally {
+        app.set("trust proxy", 0);
+    }
+});
+
+test("a session ends after a day", async () => {
+    const response = await request(app).post("/api/user/register").send(account);
+    const [, token] = response.headers["set-cookie"][0].match(/token=([^;]+)/);
+    const { iat, exp } = decodeJwt(token);
+    assert.equal(exp - iat, 24 * 60 * 60);
 });
 
 test("profile changes save, can be cleared, and keep commas in skills", async () => {

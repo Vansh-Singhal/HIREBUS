@@ -15,11 +15,14 @@ export const loginLimiter = limiter({
     windowMs: 15 * MINUTE,
     limit: 10,
     skipSuccessfulRequests: true,
-    keyGenerator: (req) => `${ipKeyGenerator(req.ip)}:${String(req.body?.email).trim().toLowerCase()}`
+    // NFKC, because the account lookup treats full-width letters as normal ones.
+    keyGenerator: (req) => `${ipKeyGenerator(req.ip)}:${String(req.body?.email).normalize("NFKC").trim().toLowerCase()}`
 });
 
-// Slows down trying many accounts from one address.
-export const authLimiter = limiter({ windowMs: 15 * MINUTE, limit: 100 });
+// Slows down trying many accounts from one address. Only failures count, because a
+// whole campus can share one address.
+export const signInLimiter = limiter({ windowMs: 15 * MINUTE, limit: 100, skipSuccessfulRequests: true });
+export const signUpLimiter = limiter({ windowMs: 15 * MINUTE, limit: 100 });
 
 // Use after isLoggedIn.
 export const uploadLimiter = limiter({ windowMs: 60 * MINUTE, limit: 60, keyGenerator: (req) => String(req.id) });
