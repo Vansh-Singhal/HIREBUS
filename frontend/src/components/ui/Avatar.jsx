@@ -37,11 +37,11 @@ const Avatar = ({ name = '', sizes, size = 'md', shape = 'person', className = '
   return (
     <span
       aria-hidden="true"
+      // Drawn by CSS, because the name is always next to it as text or a label.
+      data-initials={initials(name)}
       style={{ boxShadow: `0 0 0 2px var(--surface) inset`, borderColor: color }}
-      className={`${box} ${radius} ${bg} grid shrink-0 place-items-center border-2 leading-none font-extrabold text-on-line select-none ${className}`}
-    >
-      {initials(name)}
-    </span>
+      className={`${box} ${radius} ${bg} grid before:content-[attr(data-initials)] shrink-0 place-items-center border-2 leading-none font-extrabold text-on-line select-none ${className}`}
+    />
   );
 };
 

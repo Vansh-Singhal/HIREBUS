@@ -98,7 +98,7 @@ const MediaManager = ({ items = EMPTY, limits, limitText, addLabel, nameOf, onPi
                 }}
                 className={`overflow-hidden rounded-control border-2 border-hairline bg-surface ${dragged === index ? 'opacity-50' : 'pointer-fine:cursor-grab'}`}
               >
-                <MediaTile item={item} alt={name} sizes="(min-width: 640px) 260px, 50vw" className="pointer-events-none aspect-4/3 w-full" />
+                <MediaTile item={item} sizes="(min-width: 640px) 260px, 50vw" className="pointer-events-none aspect-4/3 w-full" />
                 <p className="truncate px-3 pt-2 text-small font-semibold">{name}</p>
                 <div className="flex flex-wrap justify-between p-1">
                   <span className="flex">

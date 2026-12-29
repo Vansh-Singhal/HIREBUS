@@ -11,7 +11,7 @@ const Toast = ({ id, tone, message }) => {
 
   const Icon = tone === 'error' ? LuCircleAlert : LuCircleCheck;
   return (
-    <li className="toast pointer-events-auto flex items-start gap-3 rounded-control border-2 border-panel-line bg-panel py-2 pr-2 pl-4 text-panel-ink shadow-overlay">
+    <div className="toast pointer-events-auto flex items-start gap-3 rounded-control border-2 border-panel-line bg-panel py-2 pr-2 pl-4 text-panel-ink shadow-overlay">
       <Icon aria-hidden="true" className="mt-2.5 size-5 shrink-0 text-signal" />
       <p className="grow py-2 text-small font-semibold">
         {tone === 'error' && <span className="sr-only">Error: </span>}
@@ -25,19 +25,19 @@ const Toast = ({ id, tone, message }) => {
       >
         <LuX aria-hidden="true" className="size-4" />
       </button>
-    </li>
+    </div>
   );
 };
 
 const Toasts = () => {
   const toasts = useSyncExternalStore(subscribe, getToasts);
   return (
-    <ul
+    <div
       role="status"
       className="on-panel pointer-events-none fixed inset-x-4 bottom-4 z-50 flex flex-col gap-2 sm:left-auto sm:w-96"
     >
       {toasts.map((toast) => <Toast key={toast.id} {...toast} />)}
-    </ul>
+    </div>
   );
 };
 
