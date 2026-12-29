@@ -49,6 +49,9 @@ const listen = (signal) => {
   }, { signal, passive: true });
   document.addEventListener('pointerdown', () => label.classList.remove('is-shown'), { signal });
   document.documentElement.addEventListener('pointerleave', hide, { signal });
+  // The page can change under a mouse that stays still.
+  window.addEventListener('popstate', hide, { signal });
+  document.addEventListener('keydown', hide, { signal });
   signal.addEventListener('abort', () => {
     cancelAnimationFrame(frame);
     release();

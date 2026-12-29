@@ -73,9 +73,9 @@ test("the next person on the same computer sees nothing from the last one", asyn
     await other.close();
 
     await signIn(page, "student@nextstop.example");
-    await page.goto("/saved");
-    const { jobs: [saved] } = await get(page, "/api/user/saved");
-    await expect(page.getByRole("link", { name: saved.title })).toBeVisible();
+    await page.goto("/applications");
+    const last = (await get(page, "/api/application/get")).applications.find(({ job }) => job).job;
+    await expect(page.getByRole("link", { name: last.title })).toBeVisible();
     await page.getByRole("button", { name: /^Account/ }).click();
     await page.getByRole("button", { name: "Sign out" }).click();
     await expect(page.getByText("You’re signed out")).toBeVisible();
@@ -84,7 +84,7 @@ test("the next person on the same computer sees nothing from the last one", asyn
     // would come from the last one.
     let answer;
     const held = new Promise((resolve) => { answer = resolve; });
-    await page.route("**/api/user/saved", async (route) => {
+    await page.route("**/api/application/get", async (route) => {
         await held;
         await route.continue();
     });
@@ -94,10 +94,10 @@ test("the next person on the same computer sees nothing from the last one", asyn
     await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
     await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
     await expect(page).not.toHaveURL(/login/);
-    await page.getByRole("banner").getByRole("link", { name: "Saved" }).click();
-    await expect(page).toHaveURL(/saved/);
+    await page.getByRole("banner").getByRole("link", { name: "Applications" }).click();
+    await expect(page).toHaveURL(/applications/);
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: saved.title })).toHaveCount(0);
+    await expect(page.getByRole("link", { name: last.title })).toHaveCount(0);
     answer();
     await expect(page.getByText("Kabir")).toHaveCount(0);
 });
