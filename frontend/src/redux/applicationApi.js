@@ -18,7 +18,8 @@ const applicationApi = api.injectEndpoints({
   endpoints: (build) => ({
     apply: build.mutation({
       query: (jobId) => ({ url: `${APPLICATION_API}/apply/${jobId}`, method: 'post' }),
-      invalidatesTags: (result, error, jobId) => (result ? [{ type: 'Job', id: jobId }, 'Application'] : []),
+      // 409 means they already applied in another tab, so the page has to catch up.
+      invalidatesTags: (result, error, jobId) => (result || error?.status === 409 ? [{ type: 'Job', id: jobId }, 'Application'] : []),
     }),
     getMyApplications: build.query({
       query: () => ({ url: `${APPLICATION_API}/get` }),

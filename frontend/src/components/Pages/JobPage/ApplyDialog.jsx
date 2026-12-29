@@ -17,7 +17,7 @@ const Item = ({ ready, children }) => {
 };
 
 // Shows exactly what the recruiter will see before anything is sent.
-const ApplyDialog = ({ open, onClose, job }) => {
+const ApplyDialog = ({ open, onClose, onApplied, job }) => {
   const { user } = useUser();
   const [apply, { isLoading }] = useApplyMutation();
   if (!user) return null;
@@ -27,11 +27,15 @@ const ApplyDialog = ({ open, onClose, job }) => {
     try {
       await apply(job._id).unwrap();
       toast.success('Application sent');
+      onApplied();
       onClose();
     } catch (error) {
       toast.error(error.message);
       // Someone who already applied in another tab sees their application after closing.
-      if (error.status === 409) onClose();
+      if (error.status === 409) {
+        onApplied();
+        onClose();
+      }
     }
   };
 

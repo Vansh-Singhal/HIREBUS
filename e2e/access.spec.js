@@ -1,4 +1,4 @@
-import { expect, signIn, test } from "./helpers.js";
+import { expect, PASSWORD, signIn, signUp, test } from "./helpers.js";
 
 // The browser itself logs refused requests.
 test.use({ allowedErrors: ["Failed to load resource"] });
@@ -65,4 +65,73 @@ test("signing out clears private data", async ({ page }) => {
     await expect(page.getByText("Kabir Anand")).toHaveCount(0);
     await page.goBack();
     await expect(page).toHaveURL(/login/);
+});
+
+test("the next person on the same computer sees nothing from the last one", async ({ page, browser, baseURL }) => {
+    const other = await browser.newContext({ baseURL });
+    const email = await signUp(await other.newPage(), { name: "Nisha Next" });
+    await other.close();
+
+    await signIn(page, "student@nextstop.example");
+    await page.goto("/saved");
+    const { jobs: [saved] } = await get(page, "/api/user/saved");
+    await expect(page.getByRole("link", { name: saved.title })).toBeVisible();
+    await page.getByRole("button", { name: /^Account/ }).click();
+    await page.getByRole("button", { name: "Sign out" }).click();
+    await expect(page.getByText("You’re signed out")).toBeVisible();
+
+    // No reload in between, and no answer for the new person yet, so anything on screen
+    // would come from the last one.
+    let answer;
+    const held = new Promise((resolve) => { answer = resolve; });
+    await page.route("**/api/user/saved", async (route) => {
+        await held;
+        await route.continue();
+    });
+    if (!page.url().includes("/login")) await page.getByRole("banner").getByRole("link", { name: "Sign in" }).click();
+    await page.getByLabel("Email").fill(email);
+    await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
+    await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
+    await expect(page).not.toHaveURL(/login/);
+    await page.getByRole("banner").getByRole("link", { name: "Saved" }).click();
+    await expect(page).toHaveURL(/saved/);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: saved.title })).toHaveCount(0);
+    answer();
+    await expect(page.getByText("Kabir")).toHaveCount(0);
+});
+
+test("a failed account check offers another try instead of signing people out", async ({ page }) => {
+    await signIn(page, "student@nextstop.example");
+    let broken = true;
+    await page.route("**/api/user/me", (route) => (broken
+        ? route.fulfill({ status: 500, json: { success: false, message: "Something went wrong" } })
+        : route.continue()));
+    await page.goto("/applications");
+    await expect(page.getByText("We couldn’t check your account")).toBeVisible();
+    await expect(page).toHaveURL(/applications/);
+    broken = false;
+    await page.getByRole("button", { name: "Try again" }).click();
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText("Applications");
+});
+
+test("a session that ends while editing keeps what was typed", async ({ page, context }) => {
+    await signUp(page, { name: "Tara Typing" });
+    await page.goto("/profile/edit");
+    await page.getByLabel("Skills").fill("Long careful text");
+    await context.clearCookies();
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect(page.getByText(/Your session has ended/)).toBeVisible();
+    await expect(page.getByLabel("Skills")).toHaveValue("Long careful text");
+});
+
+test("applying again from an old tab shows the application", async ({ page, context }) => {
+    await signUp(page, { name: "Tushar Tabs" });
+    await page.goto("/jobs");
+    const { jobs: [job] } = await get(page, "/api/job/get");
+    await page.goto(`/job/${job._id}`);
+    await page.getByRole("button", { name: "Apply" }).click();
+    await context.request.post(`/api/application/apply/${job._id}`);
+    await page.getByRole("button", { name: /^Send application|^Apply/ }).last().click();
+    await expect(page.getByRole("heading", { name: "Your application" })).toBeFocused();
 });

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useCallback, useRef, useState } from 'react';
 import { LuChevronRight, LuUsers } from 'react-icons/lu';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 import usePageTitle from '../../../hooks/usePageTitle.js';
@@ -26,6 +26,11 @@ const Fact = ({ label, children }) => (
 const Actions = ({ job }) => {
   const { user, isRecruiter } = useUser();
   const [applying, setApplying] = useState(false);
+  // The Apply button goes away after applying, so the keyboard moves on to what replaced it.
+  const hasApplied = useRef(false);
+  const focusAfterApplying = useCallback((heading) => {
+    if (hasApplied.current) heading?.focus();
+  }, []);
   const navigate = useNavigate();
   const { pathname } = useLocation();
 
@@ -41,7 +46,7 @@ const Actions = ({ job }) => {
   if (job.myApplication) {
     return (
       <div>
-        <h2 className="mb-4 text-lead">Your application</h2>
+        <h2 ref={focusAfterApplying} tabIndex={-1} className="mb-4 text-lead outline-none">Your application</h2>
         <RouteProgress application={job.myApplication} />
         <Link to="/applications" className="text-link mt-4 inline-block text-small font-bold">All your applications</Link>
       </div>
@@ -58,7 +63,7 @@ const Actions = ({ job }) => {
         {user ? 'Apply' : 'Sign in to apply'}
       </Button>
       <SaveButton job={job} withLabel />
-      <ApplyDialog open={applying} onClose={() => setApplying(false)} job={job} />
+      <ApplyDialog open={applying} onClose={() => setApplying(false)} onApplied={() => { hasApplied.current = true; }} job={job} />
     </div>
   );
 };
