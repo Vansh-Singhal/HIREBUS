@@ -26,17 +26,24 @@ const planEmails = async () => {
 };
 
 // Keeps one application per person and job: a decided one if there is one, or else the first.
+// When one was accepted and another was not, a person has to choose, so nothing changes.
 const planApplications = async () => {
     const applications = await applicationdb.find().sort({ createdAt: 1 }).lean();
     const byPair = Map.groupBy(applications, (application) => `${application.job}:${application.applicant}`);
     const keep = [];
     const remove = [];
+    const conflicts = [];
     for (const group of byPair.values()) {
+        const decisions = new Set(group.map(({ status }) => status).filter((status) => DECIDED.includes(status)));
+        if (decisions.size > 1) {
+            conflicts.push(group.map(({ _id, status }) => `${_id} (${status})`));
+            continue;
+        }
         const kept = group.find((application) => DECIDED.includes(application.status)) ?? group[0];
         if (!kept.enforceUnique) keep.push(kept._id);
         remove.push(...group.filter((application) => application !== kept).map((application) => application._id));
     }
-    return { keep, remove };
+    return { keep, remove, conflicts };
 };
 
 export const migrate = async ({ apply }) => {
@@ -55,7 +62,8 @@ export const migrate = async ({ apply }) => {
         emailsToMark: emails.updates.length,
         sharedEmails: emails.shared,
         applicationsToMark: applications.keep.length,
-        duplicateApplications: applications.remove.length
+        duplicateApplications: applications.remove.map(String),
+        conflictingApplications: applications.conflicts
     };
 };
 
@@ -67,7 +75,12 @@ const main = async () => {
     console.log(apply ? "Changes made:" : "Dry run. Nothing was changed. This is what --apply would do:");
     console.log(`- mark ${result.emailsToMark} account emails as unique`);
     console.log(`- mark ${result.applicationsToMark} applications as unique`);
-    console.log(`- delete ${result.duplicateApplications} duplicate applications`);
+    console.log(`- delete ${result.duplicateApplications.length} duplicate applications`);
+    for (const id of result.duplicateApplications) console.log(`    ${id}`);
+    if (result.conflictingApplications.length) {
+        console.log(`- ${result.conflictingApplications.length} people were both accepted and rejected for one job. Not changed, please delete the wrong one:`);
+        for (const group of result.conflictingApplications) console.log(`    ${group.join(", ")}`);
+    }
     if (result.sharedEmails.length) {
         console.log(`- ${result.sharedEmails.length} emails belong to more than one account. Not changed, please check them:`);
         for (const { ids } of result.sharedEmails) console.log(`    account ids ${ids.join(", ")}`);
