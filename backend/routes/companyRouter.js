@@ -1,13 +1,13 @@
 import express from "express";
 import {
-    addGalleryItem, deleteCompany, deleteGalleryItem, getCompany, getCompanyById, registerCompany, reorderGallery,
-    requireOwnCompany, updateCompany, updateGalleryItem
+    addGalleryItem, deleteCompany, deleteGalleryItem, getAllCompanies, getCompany, getCompanyById, registerCompany,
+    reorderGallery, requireOwnCompany, updateCompany, updateGalleryItem
 } from "../controllers/company.js";
 import isLoggedIn, { optionalLogin, requireRole } from "../middlewares/isLoggedIn.js";
 import { acceptUploads } from "../middlewares/multer.js";
 import { uploadLimiter } from "../middlewares/rateLimit.js";
-import { checkId, validateBody } from "../middlewares/validate.js";
-import { captionSchema, createCompanySchema, updateCompanySchema } from "../validators/company.js";
+import { checkId, validateBody, validateQuery } from "../middlewares/validate.js";
+import { captionSchema, companyFiltersSchema, createCompanySchema, updateCompanySchema } from "../validators/company.js";
 import { orderSchema } from "../validators/user.js";
 
 const companyRouter = express.Router();
@@ -18,6 +18,7 @@ companyRouter.param("id", checkId);
 companyRouter.param("itemId", checkId);
 
 companyRouter.post("/register", recruiter, acceptLogo, validateBody(createCompanySchema), registerCompany);
+companyRouter.get("/all", validateQuery(companyFiltersSchema), getAllCompanies);
 companyRouter.get("/get", recruiter, getCompany);
 companyRouter.get("/get/:id", optionalLogin, getCompanyById);
 companyRouter.put("/update/:id", recruiter, requireOwnCompany, acceptLogo, validateBody(updateCompanySchema), updateCompany);

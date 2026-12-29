@@ -5,7 +5,7 @@ import { userdb } from "../models/user.js";
 import { applicationView, jobView } from "./views.js";
 
 const escapeRegex = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const contains = (text) => ({ $regex: escapeRegex(text), $options: "i" });
+export const contains = (text) => ({ $regex: escapeRegex(text), $options: "i" });
 
 // Every word must appear somewhere in the job or its company's name.
 const keywordQuery = (keyword) => Promise.all(

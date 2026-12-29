@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { JOB_TYPES } from "../models/job.js";
-import { requiredText, textList } from "./fields.js";
+import { filterText, pageNumber, pageSize, requiredText, textList } from "./fields.js";
 
 const jobFields = z.object({
     title: requiredText("Job title", 120),
@@ -28,9 +28,6 @@ export const JOB_SORTS = {
     title: { title: 1, _id: 1 }
 };
 
-const filterText = z.string({ error: "Filters must be text" }).trim().max(100, "That search is too long");
-
-// Links to a search get edited and shared, so an unusable page or sort falls back to the default.
 export const jobFiltersSchema = z.object({
     keyword: filterText.default(""),
     location: filterText.default(""),
@@ -38,6 +35,6 @@ export const jobFiltersSchema = z.object({
     company: id("Unknown company").optional(),
     postedWithin: z.coerce.number().int().min(1).max(365).optional().catch(undefined),
     sort: z.enum(Object.keys(JOB_SORTS)).catch("newest"),
-    page: z.coerce.number().int().min(1).max(1000).catch(1),
-    limit: z.coerce.number().int().min(1).max(50).catch(12)
+    page: pageNumber,
+    limit: pageSize(12)
 });

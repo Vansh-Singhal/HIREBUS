@@ -1,7 +1,7 @@
 import { COMPANIES_PER_RECRUITER, GALLERY } from "../config/limits.js";
 import { companydb } from "../models/company.js";
 import { jobdb } from "../models/job.js";
-import { deleteJobs, withActivity } from "../services/jobs.js";
+import { contains, deleteJobs, withActivity } from "../services/jobs.js";
 import { addItem, hasRoom, removeItem, reorderItems } from "../services/mediaList.js";
 import { removeFile, saveFile } from "../services/storage/index.js";
 import { companyView, galleryView } from "../services/views.js";
@@ -47,20 +47,50 @@ export const registerCompany = async (req, res) => {
     }
 };
 
-export const getCompany = async (req, res) => {
-    const companies = await companydb.find({ userId: req.id }).sort({ createdAt: -1 }).lean();
+// Returns a function that gives the number of jobs in one of these companies.
+const countJobs = async (companies) => {
     const counts = await jobdb.aggregate([
         { $match: { company: { $in: companies.map((company) => company._id) } } },
         { $group: { _id: "$company", count: { $sum: 1 } } }
     ]);
-    const jobsIn = new Map(counts.map(({ _id, count }) => [String(_id), count]));
+    const byCompany = new Map(counts.map(({ _id, count }) => [String(_id), count]));
+    return (company) => byCompany.get(String(company._id)) ?? 0;
+};
+
+export const getCompany = async (req, res) => {
+    const companies = await companydb.find({ userId: req.id }).sort({ createdAt: -1 }).lean();
+    const jobCount = await countJobs(companies);
+
+    res.json({
+        message: "Companies found",
+        companies: companies.map((company) => ({ ...ownerView(company), jobCount: jobCount(company) })),
+        success: true
+    });
+};
+
+// The public list of companies, each with the first photo from its gallery.
+export const getAllCompanies = async (req, res) => {
+    const { keyword, withPhotos, page, limit } = req.filters;
+    const query = {
+        ...(keyword && { name: contains(keyword) }),
+        ...(withPhotos && { "gallery.file.kind": "image" })
+    };
+    const [companies, total] = await Promise.all([
+        companydb.find(query).collation({ locale: "en" }).sort({ name: 1, _id: 1 }).skip((page - 1) * limit).limit(limit).lean(),
+        companydb.countDocuments(query)
+    ]);
+    const jobCount = await countJobs(companies);
 
     res.json({
         message: "Companies found",
         companies: companies.map((company) => ({
-            ...ownerView(company),
-            jobCount: jobsIn.get(String(company._id)) ?? 0
+            ...companyView(company),
+            cover: galleryView(company).find((item) => item.kind === "image") ?? null,
+            jobCount: jobCount(company)
         })),
+        total,
+        page,
+        pages: Math.max(1, Math.ceil(total / limit)),
         success: true
     });
 };

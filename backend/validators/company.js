@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { optionalText, requiredText, webAddress } from "./fields.js";
+import { filterText, optionalText, pageNumber, pageSize, requiredText, webAddress } from "./fields.js";
 
 const website = webAddress("Website").refine(Boolean, "Website is required");
 
@@ -19,4 +19,11 @@ export const updateCompanySchema = z.object({
 
 export const captionSchema = z.object({
     caption: optionalText("Caption", 140).default("")
+});
+
+export const companyFiltersSchema = z.object({
+    keyword: filterText.default(""),
+    withPhotos: z.stringbool().catch(false),
+    page: pageNumber,
+    limit: pageSize(24)
 });

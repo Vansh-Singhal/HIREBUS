@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import mongoose from "mongoose";
-import { app, createCompany, createJob, jobDetails, request, signUp } from "./helpers/app.js";
+import { app, createCompany, createJob, files, jobDetails, request, signUp } from "./helpers/app.js";
 
 const collection = (name) => mongoose.connection.collection(name);
 const search = async (query) => (await request(app).get("/api/job/get").query(query)).body;
@@ -167,4 +167,24 @@ test("every bad request gets a JSON answer", async () => {
         assert.equal(response.body.success, false);
         assert.ok(response.body.message);
     }
+});
+
+test("anyone can browse companies, with a cover photo and a job count", async () => {
+    const recruiter = await signUp("recruiter");
+    const mapped = await createCompany(recruiter, { companyName: "Blue Maps" });
+    await createCompany(recruiter, { companyName: "amber Books" });
+    await createJob(recruiter, mapped);
+    await recruiter.post(`/api/company/${mapped._id}/gallery`).attach("file", files.mp4, "tour.mp4").expect(201);
+    await recruiter.post(`/api/company/${mapped._id}/gallery`).attach("file", files.png, "desk.png").expect(201);
+
+    const all = await request(app).get("/api/company/all").expect(200);
+    assert.deepEqual(all.body.companies.map(({ name, jobCount }) => [name, jobCount]), [["amber Books", 0], ["Blue Maps", 1]]);
+    assert.equal(all.body.companies[0].cover, null);
+    assert.equal(all.body.companies[1].cover.kind, "image");
+    assert.equal(all.body.companies[1].userId, undefined);
+
+    const withPhotos = await request(app).get("/api/company/all?withPhotos=true").expect(200);
+    assert.deepEqual(withPhotos.body.companies.map(({ name }) => name), ["Blue Maps"]);
+    const searched = await request(app).get("/api/company/all?keyword=book&page=zero").expect(200);
+    assert.equal(searched.body.total, 1);
 });
