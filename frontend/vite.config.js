@@ -9,6 +9,8 @@ export default defineConfig(({ mode }) => {
 
   return {
     plugins: [react(), tailwindcss()],
+    // Fonts must stay files: the server's security policy blocks ones inlined in the CSS.
+    build: { assetsInlineLimit: (file) => (file.endsWith('.woff2') ? false : undefined) },
     server: {
       proxy: { '/api': `http://localhost:${PORT}` },
     },
