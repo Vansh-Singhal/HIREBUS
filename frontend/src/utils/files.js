@@ -25,10 +25,17 @@ export const compressImage = async (file) => {
   const canvas = document.createElement('canvas');
   canvas.width = Math.max(1, Math.round(bitmap.width * scale));
   canvas.height = Math.max(1, Math.round(bitmap.height * scale));
-  canvas.getContext('2d').drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  const context = canvas.getContext('2d');
+  context.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
   bitmap.close();
 
   for (const type of IMAGE_TYPES) {
+    if (type === 'image/jpeg') {
+      // JPEG has no transparency, and would turn it black.
+      context.globalCompositeOperation = 'destination-over';
+      context.fillStyle = '#fff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+    }
     const blob = await toBlob(canvas, type);
     // A browser that can't write WebP answers with a PNG.
     if (blob?.type !== type) continue;

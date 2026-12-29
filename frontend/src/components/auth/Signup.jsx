@@ -75,7 +75,7 @@ const Signup = () => {
                   value={value}
                   required
                   defaultChecked={value === (params.get('role') === 'recruiter' ? 'recruiter' : 'student')}
-                  className="mt-1 size-5 shrink-0 accent-[#15191c]"
+                  className="mt-1 size-5 shrink-0 accent-on-signal"
                 />
                 <span>
                   <span className="block leading-snug font-bold">{title}</span>

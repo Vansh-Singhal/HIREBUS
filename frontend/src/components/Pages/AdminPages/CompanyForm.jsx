@@ -53,6 +53,7 @@ const DetailsForm = ({ company }) => {
   const { errors, busy, formProps } = useForm(async (values) => {
     if (company) {
       await update({ id: company._id, ...values, logo }).unwrap();
+      setLogo(null);
       toast.success('Company saved');
       return;
     }
