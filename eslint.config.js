@@ -12,6 +12,11 @@ export default [
     rules: { 'no-unused-vars': ['error', { ignoreRestSiblings: true, argsIgnorePattern: '^next$' }] },
   },
   {
+    // Browser tests also run small functions inside the page.
+    files: ['e2e/**/*.js'],
+    languageOptions: { globals: globals.browser },
+  },
+  {
     files: ['frontend/src/**/*.{js,jsx}'],
     languageOptions: {
       globals: globals.browser,

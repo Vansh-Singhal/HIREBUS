@@ -1,5 +1,5 @@
 {
-  "name": "hirebus",
+  "name": "nextstop",
   "version": "1.0.0",
   "type": "module",
   "scripts": {
@@ -11,11 +11,12 @@
     "lint": "eslint .",
     "pretest": "node backend/tests/helpers/download.js",
     "test": "node --import ./backend/tests/helpers/setup.js --test --test-concurrency=4 \"backend/tests/*.test.js\"",
+    "test:e2e": "npm run build --prefix frontend && playwright test",
     "seed": "node backend/scripts/seed.js",
     "migrate": "node backend/scripts/migrate.js"
   },
   "license": "ISC",
-  "description": "",
+  "description": "A job site for students and recruiters",
   "dependencies": {
     "bcrypt": "^6.0.0",
     "cloudinary": "^2.12.1",
@@ -35,7 +36,9 @@
     "node": ">=22.12"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^10.0.1",
+    "@playwright/test": "^1.66.1",
     "concurrently": "^10.1.0",
     "eslint": "^10.17.0",
     "eslint-plugin-react-hooks": "^7.1.1",
