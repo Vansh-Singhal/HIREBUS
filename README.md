@@ -1,70 +1,180 @@
-# HireBus – Your Ultimate Job Hunting Platform   
+# NextStop
 
-**HireBus** is a powerful job-hunting platform built with the **MERN stack** that bridges the gap between **Students** and **Recruiters**. Whether you're looking for your dream job or the perfect candidate, **HireBus** makes the process seamless and efficient.  
+A job site for students and recruiters. Students search jobs, look inside companies, and follow each application from sent to decided. Recruiters show their workplace, post jobs, and review resumes and portfolios in one place.
 
-🔗 **Live Demo:** https://hirebus-4mvb.onrender.com/  
+Built with MongoDB, Express, React and Node.js. It was called HireBus before, so the repository and the live address still use that name.
 
----
+**Live site:** https://hirebus-4mvb.onrender.com/ (on a free server, so the first visit can take a minute)
 
-## 📌 Features  
-✅ **User Authentication** – Secure signup & login  
-✅ **Job Listings** – Recruiters can post jobs easily  
-✅ **Application Management** – Job seekers can apply & track applications  
-✅ **Recruiter Dashboard** – Manage job postings effortlessly  
-✅ **Responsive UI** – Optimized for all devices  
-✅ **MERN Stack** – Built with MongoDB, Express, React, and Node.js  
+![The landing page, with a search box and a route map](docs/landing.jpg)
 
----
+| Job page | Reviewing an applicant |
+| --- | --- |
+| ![A job page with the company gallery](docs/job.jpg) | ![An applicant with their progress, resume and portfolio](docs/review.jpg) |
 
-## 🛠 Tech Stack  
-- **Frontend:** React.js, Tailwind CSS  
-- **Backend:** Node.js, Express.js  
-- **Database:** MongoDB  
-- **Authentication:** JWT (JSON Web Tokens)  
-- **Deployment:** Render  
+## What it does
 
----
+**Students** search and filter jobs, save them, apply, and see when a recruiter first opened their application and what was decided. A profile holds a photo, a PDF resume, and a portfolio of images and one video.
 
-## Getting Started
+**Recruiters** create company pages with a gallery, post and edit jobs, and review each applicant's resume, portfolio and contact details on one screen.
 
-You need Node 22.12 or newer and a MongoDB database. The free Atlas plan is enough.
+**Everyone** can browse jobs and companies without an account, in a light or a dark theme.
+
+## Run it on your computer
+
+You need [Node.js](https://nodejs.org) 22.12 or newer and a MongoDB database. The free [Atlas](https://www.mongodb.com/atlas) plan is enough.
 
 ```sh
-git clone https://github.com/Vansh-Singhal/HIREBUS.git
-cd HIREBUS
+git clone --branch production https://github.com/Vansh-Singhal/HIREBUS.git nextstop
+cd nextstop
 npm install
 npm install --prefix frontend
 ```
 
-Copy `.env.example` to `.env` and fill it in. Without a Cloudinary account, set `STORAGE_DRIVER=local`.
+Copy `.env.example` to `.env` and fill in `MONGODB_URI` and `JWT_KEY`. For uploads, either fill in the three Cloudinary values or add `STORAGE_DRIVER=local`, which keeps files in a folder on your computer.
+
+```sh
+npm run seed
+npm run dev
+```
+
+Open http://localhost:5173 and sign in as `student@nextstop.example` or `recruiter@nextstop.example`. The password for both is `nextstop-demo`.
+
+### Commands
 
 | Command | What it does |
 | --- | --- |
-| `npm run seed` | Fills the development database with demo data. Only runs when `DB_NAME` ends in `_dev` or `_test`. |
-| `npm run dev` | Runs the API and the website, at http://localhost:5173 |
-| `npm run build`, then `npm run start` | Builds the website and serves everything from one server |
-| `npm run lint` and `npm test` | Checks the code. Tests use an in-memory database. |
-| `npm run migrate` | Shows how data from an older version would change. Add `-- --apply` to change it. |
+| `npm run dev` | Runs the API and the website, and restarts on changes |
+| `npm run build`, then `npm run start` | Builds the website, then serves everything from one server |
+| `npm run seed` | Replaces the database content with demo data. It refuses to run unless `DB_NAME` ends in `_dev` or `_test`. |
+| `npm run lint` | Checks the code style |
+| `npm test` | Tests the API on an in-memory database |
+| `npm run test:e2e` | Builds the site and tests it in a real browser. Run `npx playwright install chromium` once first. |
+| `npm run migrate` | Shows how data from the old version would change. Add `-- --apply` to change it. |
 
----
+The tests never use your database or your Cloudinary account.
 
-## 🤝 Contributing  
-Want to improve **HireBus**? We welcome contributions!   
+### Settings
 
-1. **Fork the repository**  
-2. **Create a new branch** (`git checkout -b feature-branch`)  
-3. **Make your changes** and commit (`git commit -m "Added new feature"`)  
-4. **Push to your branch** (`git push origin feature-branch`)  
-5. **Open a Pull Request** – and we'll review it ASAP!  
+| Name | Needed | What it is |
+| --- | --- | --- |
+| `MONGODB_URI` | Yes | The database address |
+| `JWT_KEY` | Yes | A long random text that signs sign-in cookies. Changing it signs everyone out. |
+| `PORT` | No | Default `3000` |
+| `CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | For uploads | From your Cloudinary dashboard |
+| `DB_NAME` | No | Uses this database in place of the one in `MONGODB_URI` |
+| `CLOUDINARY_FOLDER` | No | The folder for uploads. Default `nextstop` |
+| `STORAGE_DRIVER` | No | `local` stores uploads on this computer. Default `cloudinary` |
+| `TRUST_PROXY` | No | How many proxies sit in front of the server. Default `1` on Render, otherwise `0` |
 
----
+## How it is built
 
-## 📧 Contact  
-For any questions, feedback, or feature requests, reach out to me:  
+```
+backend/
+  config/       settings, limits, database connection
+  routes/       which address does what, and who may use it
+  controllers/  one function per request
+  validators/   what a request may contain
+  services/     job search, media lists, and storage (Cloudinary or local)
+  models/       MongoDB documents
+  scripts/      demo data and the migration
+  tests/        API tests
+frontend/src/
+  components/ui/      buttons, fields, dialogs and other building blocks
+  components/media/   galleries, uploads, resume preview
+  components/shared/  header, footer, job rows
+  components/Pages/   one folder per page
+  redux/              server data (RTK Query) and the signed-in user
+  index.css           colours, type, spacing and motion as design tokens
+e2e/                  browser tests
+```
 
-📩 **Email:** vansh.singhal@hotmail.com  
-💼 **LinkedIn:** (https://www.linkedin.com/in/vansh-singhal-182939289/)
+- **Access** is checked on the server for every request. Phone numbers, emails, resumes and portfolios go only to their owner and to recruiters whose jobs that person applied to.
+- **Resumes** are private files. The server creates a link that works for a few minutes, after checking who is asking. Resumes uploaded to the old version keep their old public links until they are replaced.
+- **Files** are checked by their content on the server. Replaced and deleted files are also removed from storage. The database keeps only addresses and details.
 
----
+### Limits
 
-⭐ **If you find this project useful, support me by giving it a star!** 🌟  
+These keep the site inside free plans. The server enforces them, and the forms explain them.
+
+| What | Limit |
+| --- | --- |
+| Photos | 5 MB each, made smaller in the browser before upload |
+| Resume | One PDF, up to 5 MB |
+| Videos | 30 seconds and 20 MB |
+| Company gallery | 8 photos and 1 video |
+| Portfolio | 6 items, at most 1 video |
+| Companies | 10 per recruiter |
+| Uploads | 60 an hour per account |
+| Wrong passwords | 10 in 15 minutes per account and address |
+| Sign-ins and sign-ups | 100 in 15 minutes per address |
+
+Each image is delivered in a small fixed set of sizes, so Cloudinary makes few extra copies.
+
+## Deploy on Render for free
+
+### Before the first deployment over HireBus data
+
+New fields are optional, so old data loads as it is. The migration adds protection against duplicate accounts and duplicate applications. When someone applied twice to one job, it keeps the decided application, or else the first one, and **deletes the others**.
+
+1. Make a backup with [mongodump](https://www.mongodb.com/docs/database-tools/mongodump/): `mongodump --uri "<live MONGODB_URI>"`
+2. Find the live database's name in Atlas under *Browse Collections*. If `MONGODB_URI` has no name after the last `/`, it is `test`.
+3. In PowerShell, run the dry run. Setting `DB_NAME` here matters, because the one in your `.env` would be used otherwise.
+
+   ```powershell
+   $env:MONGODB_URI = "<live MONGODB_URI>"
+   $env:DB_NAME = "<live database name>"
+   npm run migrate
+   ```
+
+4. Check that the first line names the live database, and read what would change.
+5. Run `npm run migrate -- --apply`, then close that window so nothing else uses the live database.
+
+### Option A: one server
+
+The server also serves the website. This is how the current live site works.
+
+1. In Render, open the existing web service and go to *Settings*.
+2. Set **Branch** to `production` (or merge it into `main` first and keep `main`).
+3. Set **Build Command** to `npm run build` and **Start Command** to `npm run start`.
+4. Under *Environment*, keep the six existing values. Remove `DB_NAME` if it is there. Nothing new is required.
+5. Set **Health Check Path** to `/api/health`, and deploy.
+
+The free server sleeps when nobody visits, so the first page can take up to a minute.
+
+### Option B: a separate website, which opens at once
+
+The website moves to a free static site that never sleeps. It shows a short message while the server wakes up. Visitors only ever see the static site's address, so sign-in cookies keep working.
+
+1. Deploy the server as in option A, and note its address.
+2. In Render, choose *New > Static Site*, pick this repository and the same branch.
+3. Set **Build Command** to `npm install --prefix frontend --include=dev && npm run build --prefix frontend`
+4. Set **Publish Directory** to `frontend/dist`
+5. Under *Redirects/Rewrites*, add these two rules **in this order**:
+
+   | Source | Destination | Action |
+   | --- | --- | --- |
+   | `/api/*` | `https://<your-server>.onrender.com/api/*` | Rewrite |
+   | `/*` | `/index.html` | Rewrite |
+
+6. Under *Headers*, add:
+
+   | Path | Name | Value |
+   | --- | --- | --- |
+   | `/assets/*` | `Cache-Control` | `public, max-age=31536000, immutable` |
+   | `/*` | `X-Frame-Options` | `SAMEORIGIN` |
+   | `/*` | `X-Content-Type-Options` | `nosniff` |
+
+7. Open the static site, sign in, and upload a photo and a video to check that uploads pass through.
+
+### After deploying: check visitor addresses
+
+Sign-in limits count visitors by address, and Render's proxies can hide it. Open `/api/health` on the address people will use and compare `address` with [your own address](https://ifconfig.me). If they differ, set `TRUST_PROXY` on the server to `2`, deploy, and check again. Raise it by one until they match, and no further: a number that is too high lets visitors fake their address.
+
+## Credits
+
+- The typeface is [Overpass](https://overpassfont.org), under the SIL Open Font License. It is served from this site.
+- Icons are from [Lucide](https://lucide.dev), under the ISC License.
+- All demo pictures, the video and the resumes were made for this project. The companies and people in them are invented.
+
+Questions: vansh.singhal@hotmail.com or [LinkedIn](https://www.linkedin.com/in/vansh-singhal-182939289/)
