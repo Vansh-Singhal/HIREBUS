@@ -15,7 +15,7 @@ const CompanyPage = () => {
   const { currentData, error, refetch } = useGetCompanyQuery(id);
   const data = isGone(error) ? undefined : currentData;
   const company = data?.company;
-  usePageTitle(company?.name ?? (error && 'Company not found'));
+  usePageTitle(isGone(error) ? 'Company not found' : company?.name ?? 'Company');
 
   if (error && !data) {
     return (

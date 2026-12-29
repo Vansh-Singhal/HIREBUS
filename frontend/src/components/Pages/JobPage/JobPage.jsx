@@ -76,7 +76,7 @@ const JobPage = () => {
   const currentData = isGone(error) ? undefined : loadedJob;
   // Until the job arrives, show what the list already knew.
   const job = currentData ?? state?.preview;
-  usePageTitle(error && !currentData ? 'Job not found' : job?.title);
+  usePageTitle(isGone(error) ? 'Job not found' : job?.title ?? 'Job');
 
   if (error && !currentData) {
     return (

@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, media, signIn, signUp, test } from "./helpers.js";
 
 // What people see when something breaks. The browser and the error page log these failures.
@@ -188,6 +189,40 @@ test("an edit form starts from the newest values, and a job deleted elsewhere go
     await page.getByRole("dialog").getByRole("button", { name: "Delete job" }).click();
     await expect(page.getByRole("dialog")).toHaveCount(0);
     await expect(page.getByText("You haven’t posted a job yet")).toBeVisible();
+});
+
+test("a double click saves a job once, and a gallery changed in another tab catches up", async ({ page, browser, baseURL }) => {
+    await signUp(page, { name: "Sana Saver" });
+    let sent = 0;
+    await page.route("**/api/user/saved/*", async (route) => {
+        sent += 1;
+        await new Promise((resolve) => { setTimeout(resolve, 300); });
+        await route.continue();
+    });
+    await page.goto("/jobs");
+    const save = page.getByRole("button", { name: /^Save / }).first();
+    await save.dblclick();
+    await expect(save).toHaveAttribute("aria-pressed", "true");
+    await page.waitForLoadState("networkidle");
+    expect(sent).toBe(1);
+    expect((await get(page, "/api/user/saved")).jobs).toHaveLength(1);
+
+    const other = await browser.newContext({ baseURL });
+    const recruiter = await other.newPage();
+    await signUp(recruiter, { name: "Gita Gallery", role: "recruiter" });
+    const { company } = await (await recruiter.request.post("/api/company/register", {
+        data: { companyName: `Gallery ${crypto.randomUUID()}`, website: "g.example", location: "Goa", description: "G." }
+    })).json();
+    const file = { name: "a.webp", mimeType: "image/webp", buffer: await readFile(media("copper-1.webp")) };
+    for (const caption of ["One", "Two", "Three"]) await recruiter.request.post(`/api/company/${company._id}/gallery`, { multipart: { file, caption } });
+    await recruiter.goto(`/admin/company/${company._id}/edit`);
+    await expect(recruiter.getByRole("button", { name: /^Delete/ })).toHaveCount(3);
+    const { companies } = await get(recruiter, "/api/company/get");
+    await recruiter.request.delete(`/api/company/${company._id}/gallery/${companies[0].gallery[0]._id}`);
+    await recruiter.getByRole("button", { name: /^Move .* later/ }).first().click();
+    await expect(recruiter.getByText("This list has changed", { exact: false })).toBeVisible();
+    await expect(recruiter.getByRole("button", { name: /^Delete/ })).toHaveCount(2);
+    await other.close();
 });
 
 test("a failed delete says so inside the dialog", async ({ page }) => {

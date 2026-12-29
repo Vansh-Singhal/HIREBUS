@@ -6,9 +6,9 @@ import Footer from './Footer.jsx';
 import Header from './Header.jsx';
 import WakeNotice from './WakeNotice.jsx';
 
-// Every page opened by its address has the key "default", so those go by path. Otherwise one
+// Every page opened by its address has the key "default", so those go by address. Otherwise one
 // page would open at the place where another was left.
-const scrollKey = ({ key, pathname }) => (key === 'default' ? pathname : key);
+const scrollKey = ({ key, pathname, search }) => (key === 'default' ? pathname + search : key);
 
 const Layout = ({ children = <Outlet /> }) => {
   const { pathname } = useLocation();
