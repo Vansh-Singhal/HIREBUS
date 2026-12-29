@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, media, signIn, signUp, test } from "./helpers.js";
 
 test("a recruiter sets up a company, posts a job and accepts an applicant, who sees it", async ({ page, browser, baseURL }) => {
@@ -130,7 +131,7 @@ test("photos moved quickly are saved one at a time, and a delete can't be dismis
     await expect(photos).toHaveCount(2);
 });
 
-test("very long words in names and titles stay on a phone's screen", async ({ page }) => {
+test("very long words in names and titles stay on a phone's screen", async ({ page, browser, baseURL }) => {
     const long = "Pneumonoultramicroscopicsilicovolcanoconiosis";
     await signUp(page, { name: `${long} ${long}`, role: "recruiter" });
     const { company } = await (await page.request.post("/api/company/register", {
@@ -139,10 +140,30 @@ test("very long words in names and titles stay on a phone's screen", async ({ pa
     const { job } = await (await page.request.post("/api/job/post", {
         data: { title: long, description: long, requirements: long, salary: long.slice(0, 30), location: long, jobType: "Full-time", experience: "1 year", position: 1, company: company._id }
     })).json();
+    const other = await browser.newContext({ baseURL, viewport: { width: 360, height: 740 } });
+    const student = await other.newPage();
+    await signUp(student, { name: `${long} ${long}` });
+    const link = `https://example.com/${long.repeat(2)}`;
+    await student.request.put("/api/user/profile/update", { data: { bio: link, skills: [long.slice(0, 40)] } });
+    const file = { name: "a.webp", mimeType: "image/webp", buffer: await readFile(media("copper-1.webp")) };
+    await student.request.post("/api/user/portfolio", { multipart: { file, title: long, description: link, link } });
+    await student.request.post(`/api/application/apply/${job._id}`);
+
+    const tooWide = (on) => on.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    await student.goto("/profile");
+    await expect(student.getByRole("heading", { level: 3 })).toHaveText(long);
+    expect.soft(await tooWide(student), "the student's profile").toBe(0);
+    await other.close();
+
     await page.setViewportSize({ width: 360, height: 740 });
+    await page.goto(`/admin/job/applications/${job._id}`);
+    await page.getByRole("main").getByRole("link", { name: new RegExp(long) }).click();
+    await expect(page.getByRole("heading", { level: 3, name: long })).toBeVisible();
+    expect.soft(await tooWide(page), "the applicant's page").toBe(0);
+
     for (const path of ["/", "/jobs", "/browse", `/job/${job._id}`, `/company/${company._id}`, "/profile", "/admin/company", `/admin/company/${company._id}/edit`, "/admin/jobs", `/admin/job/applications/${job._id}`]) {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
-        expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBe(0);
+        expect.soft(await tooWide(page), path).toBe(0);
     }
 });

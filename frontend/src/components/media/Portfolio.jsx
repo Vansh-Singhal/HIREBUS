@@ -12,7 +12,7 @@ const Portfolio = ({ items, name }) => {
     <>
       <ul className="grid gap-x-5 gap-y-7 sm:grid-cols-2">
         {items.map((item, index) => (
-          <li key={item._id}>
+          <li key={item._id} className="min-w-0">
             <button
               type="button"
               data-cursor={item.kind === 'video' ? 'Play' : 'View'}
