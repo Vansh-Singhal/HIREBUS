@@ -22,7 +22,7 @@ Built with MongoDB, Express, React and Node.js. It was called HireBus before, so
 
 ## Run it on your computer
 
-You need [Node.js](https://nodejs.org) 22.12 or newer and a MongoDB database. The free [Atlas](https://www.mongodb.com/atlas) plan is enough.
+You need [Node.js](https://nodejs.org) 26 and a MongoDB database. The free [Atlas](https://www.mongodb.com/atlas) plan is enough.
 
 ```sh
 git clone --branch production https://github.com/Vansh-Singhal/HIREBUS.git nextstop
