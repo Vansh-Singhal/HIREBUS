@@ -8,13 +8,22 @@ import { addItem, hasRoom, removeItem, reorderItems } from "../services/mediaLis
 import { privateLinks, removeFile, saveFile } from "../services/storage/index.js";
 import { selfView } from "../services/views.js";
 import { AppError } from "../utils/errors.js";
+import { normalizeEmail } from "../utils/email.js";
 import { generateToken, sessionCookie } from "../utils/generateToken.js";
 
 const PORTFOLIO_PATH = "profile.portfolio";
 const EMAIL_TAKEN = "An account with this email already exists";
 
-// Ignores capitals, so older accounts with a mixed-case email are still found.
-const findByEmail = (email) => userdb.find({ email }).collation({ locale: "en", strength: 2 }).limit(5).lean();
+const findByEmail = async (email) => {
+    const wanted = normalizeEmail(email);
+    const [marked, similar] = await Promise.all([
+        userdb.find({ emailNormalized: wanted }).lean(),
+        // Older accounts, which may have capitals. This also matches other look-alike
+        // letters, so the filter below keeps only the same email.
+        userdb.find({ email: wanted, emailNormalized: null }).collation({ locale: "en", strength: 2 }).limit(20).lean()
+    ]);
+    return [...marked, ...similar.filter((user) => normalizeEmail(user.email) === wanted)];
+};
 
 // Compared when no account matches, so both cases take the same time.
 const unusedHash = bcrypt.hash("no account has this password", 10);

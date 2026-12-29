@@ -27,9 +27,7 @@ export const registerSchema = z.object({
 
 // Older accounts may break the current rules, so signing in only checks the types.
 export const loginSchema = z.object({
-    email: z.string({ error: "Email is required" }).trim().min(1, "Email is required").max(254)
-        // Invisible characters would let one account look like many to the sign-in limit.
-        .regex(/^\P{C}*$/u, "Enter a valid email address"),
+    email: z.string({ error: "Email is required" }).trim().min(1, "Email is required").max(254),
     password: z.string({ error: "Password is required" }).min(1, "Password is required").max(1000)
 });
 

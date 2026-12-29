@@ -1,4 +1,5 @@
 import { ipKeyGenerator, rateLimit } from "express-rate-limit";
+import { normalizeEmail } from "../utils/email.js";
 import { AppError } from "../utils/errors.js";
 
 const limiter = (options) => rateLimit({
@@ -15,8 +16,7 @@ export const loginLimiter = limiter({
     windowMs: 15 * MINUTE,
     limit: 10,
     skipSuccessfulRequests: true,
-    // NFKC, because the account lookup treats full-width letters as normal ones.
-    keyGenerator: (req) => `${ipKeyGenerator(req.ip)}:${String(req.body?.email).normalize("NFKC").trim().toLowerCase()}`
+    keyGenerator: (req) => `${ipKeyGenerator(req.ip)}:${normalizeEmail(req.body.email)}`
 });
 
 // Slows down trying many accounts from one address. Only failures count, because a

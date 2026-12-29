@@ -3,6 +3,7 @@ import { test } from "node:test";
 import bcrypt from "bcrypt";
 import { decodeJwt, SignJWT } from "jose";
 import mongoose from "mongoose";
+import { migrate } from "../scripts/migrate.js";
 import { app, files, PASSWORD, request, signUp } from "./helpers/app.js";
 
 const users = () => mongoose.connection.collection("users");
@@ -121,11 +122,20 @@ test("repeated wrong passwords are slowed down for that account only", async () 
     assert.equal((await signIn("other@example.com")).status, 200);
 });
 
-test("other spellings of an email share its sign-in limit", async () => {
-    await signUp("student", { email: "wide@example.com" });
-    for (let i = 0; i < 10; i += 1) await signIn(i % 2 ? "wide@example.com" : "ｗide@example.com", "wrong");
-    assert.equal((await signIn("WIDE@example.com")).status, 429);
-    assert.equal((await signIn("wi\u200bde@example.com")).status, 400);
+test("no other spelling of an email gets around its sign-in limit", async () => {
+    await signUp("student", { email: "strasse@example.com" });
+    // The database's comparison ignores or folds all of these.
+    for (const email of ["ｓtrasse", "straße", "stra\u034fsse", "stras\ufe0fse", "stra\u200bsse", "stra\u00adsse"]) {
+        assert.equal((await signIn(`${email}@example.com`)).status, 401, "the right password doesn't help");
+    }
+    for (let i = 0; i < 10; i += 1) await signIn(i % 2 ? " STRASSE@example.com " : "strasse@example.com", "wrong");
+    assert.equal((await signIn("Strasse@Example.com")).status, 429);
+});
+
+test("an old email stored with spaces and capitals signs in after the migration", async () => {
+    await users().insertOne({ fullname: "Old", email: " Spaced@Example.com ", contact: 9876543210, role: "student", password: await bcrypt.hash("abc", 4) });
+    await migrate({ apply: true });
+    assert.equal((await signIn("spaced@example.com", "abc")).status, 200);
 });
 
 test("many failed sign-ins from one address are slowed down, and good ones don't count", async () => {

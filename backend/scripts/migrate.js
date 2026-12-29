@@ -10,12 +10,13 @@ import { fileURLToPath } from "url";
 import connectdb, { ensureIndexes } from "../config/mongoose-connection.js";
 import { applicationdb } from "../models/application.js";
 import { userdb } from "../models/user.js";
+import { normalizeEmail } from "../utils/email.js";
 
 const DECIDED = ["accepted", "rejected"];
 
 const planEmails = async () => {
     const users = await userdb.find().select("email emailNormalized").sort({ createdAt: 1 }).lean();
-    const byEmail = Map.groupBy(users, (user) => String(user.email).trim().toLowerCase());
+    const byEmail = Map.groupBy(users, (user) => normalizeEmail(user.email));
     const updates = [];
     const shared = [];
     for (const [email, group] of byEmail) {
