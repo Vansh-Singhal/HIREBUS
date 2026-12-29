@@ -16,7 +16,7 @@ export const JobRow = ({ job, showCompany = true, headingLevel: Heading = 'h2' }
 
   return (
     <li className="job-row group relative flex gap-4 bg-surface py-5 pr-2 pl-12 transition-colors sm:gap-5 sm:py-6 sm:pr-4 sm:pl-16" style={{ '--stop': lineFor(job.jobType).color }}>
-      <span aria-hidden="true" className={`${lineFor(job.jobType).bg} absolute -top-0.5 bottom-0 left-4 w-2 sm:left-6`} />
+      <span aria-hidden="true" className={`${lineFor(job.jobType).bg} absolute -top-0.5 bottom-0 left-4 w-2 sm:left-6`} style={{ viewTransitionName: isOpening ? 'job-line' : undefined }} />
       <span aria-hidden="true" className="job-stop stop absolute top-7 left-2.5 size-5 border-4 sm:top-8 sm:left-[1.125rem]" />
       {showCompany && <Avatar name={job.company?.name} sizes={job.company?.logo} shape="company" className="max-sm:hidden" />}
       <div className="min-w-0 grow">
@@ -24,7 +24,7 @@ export const JobRow = ({ job, showCompany = true, headingLevel: Heading = 'h2' }
           <Link
             to={to}
             state={{ preview: jobPreview(job) }}
-            className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"
+            className="inline-block after:absolute after:inset-0 group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"
             style={{ viewTransitionName: isOpening ? 'job-title' : undefined }}
           >
             {job.title}

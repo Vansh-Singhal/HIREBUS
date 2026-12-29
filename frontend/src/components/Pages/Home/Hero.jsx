@@ -46,7 +46,7 @@ const Hero = ({ jobTypes }) => {
           <form role="search" onSubmit={search} className="mt-7 grid max-w-2xl gap-2.5 sm:grid-cols-[1.4fr_1fr_auto]">
             <SearchBox label="Role, skill or company" name="keyword" icon={LuSearch} />
             <SearchBox label="City" name="location" icon={LuMapPin} />
-            <Button type="submit" variant="solid" size="lg" className="h-14 bg-sign-ink! text-sign!">Search</Button>
+            <Button type="submit" variant="solid" size="lg" data-magnetic className="h-14 bg-sign-ink! text-sign!">Search</Button>
           </form>
           <ul className="mt-6 flex flex-wrap gap-2" aria-label="Job types">
             {Object.entries(JOB_TYPES).map(([type, { bg }]) => (

@@ -102,10 +102,10 @@ const JobPage = () => {
     <article>
       <header className="border-b-2 border-hairline bg-surface">
         <div className="wrap relative py-8 pl-12 sm:py-12 sm:pl-16">
-          <span aria-hidden="true" className={`${bg} absolute inset-y-0 left-3 w-2 sm:left-5`} />
+          <span aria-hidden="true" className={`${bg} absolute inset-y-0 left-3 w-2 sm:left-5`} style={{ viewTransitionName: 'job-line' }} />
           <span aria-hidden="true" style={{ '--stop': color }} className="stop absolute top-10 left-1 size-6 border-[5px] sm:top-14 sm:left-3" />
           <LineBadge type={job.jobType} />
-          <h1 className="mt-3 text-title break-words" style={{ viewTransitionName: 'job-title' }}>{job.title}</h1>
+          <h1 className="mt-3 w-fit text-title break-words" style={{ viewTransitionName: 'job-title' }}>{job.title}</h1>
           {company && (
             <Link to={`/company/${company._id}`} className="group mt-5 inline-flex max-w-full items-center gap-3">
               <Avatar name={company.name} sizes={company.logo} size="sm" shape="company" />

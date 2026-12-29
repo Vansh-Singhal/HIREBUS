@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@import "./motion.css";
 
 /* Overpass, the signage typeface, served from this site. The rupee sign is its own
    1 KB file, so a price doesn't download the whole extended set. Its letters sit high

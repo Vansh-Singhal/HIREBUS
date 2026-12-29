@@ -100,7 +100,7 @@ const AccountMenu = ({ user }) => {
         <Avatar name={user.fullname} sizes={user.profile.photo} size="sm" />
       </button>
       {open && (
-        <div id="account-menu" className="absolute right-0 mt-3 w-64 rounded-panel border-2 border-panel-line bg-panel p-2 text-panel-ink shadow-overlay">
+        <div id="account-menu" className="menu absolute right-0 mt-3 w-64 rounded-panel border-2 border-panel-line bg-panel p-2 text-panel-ink shadow-overlay">
           <div className="border-b-2 border-panel-line px-3 pt-2 pb-3">
             <p className="truncate font-bold">{user.fullname}</p>
             <p className="truncate text-small text-panel-muted">{user.email}</p>
@@ -121,7 +121,7 @@ const MobileMenu = ({ links, user, ready }) => {
   const { signOut } = useSignOut();
   const stops = [{ to: '/', label: 'Home' }, ...links, ...(user ? [{ to: '/profile', label: 'Profile' }] : [])];
   return (
-    <nav id="mobile-menu" aria-label="Main" className="border-t-2 border-panel-line bg-panel lg:hidden">
+    <nav id="mobile-menu" aria-label="Main" className="menu border-t-2 border-panel-line bg-panel lg:hidden">
       <div className="wrap max-h-[calc(100dvh-4rem)] overflow-y-auto py-5">
         <ul>
           {stops.map(({ to, label }, index) => (

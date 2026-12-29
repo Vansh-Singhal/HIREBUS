@@ -40,8 +40,10 @@ const RouteProgress = ({ application, className = '' }) => {
           {index < stops.length - 1 && (
             <span
               aria-hidden="true"
-              className={`absolute top-2.5 right-0 left-0 h-1 ${index < last ? 'bg-ink' : 'bg-hairline'}`}
-            />
+              className="absolute top-2.5 right-0 left-0 h-1 bg-hairline"
+            >
+              <span className={`block h-full origin-left bg-ink transition-transform duration-500 ${index < last ? '' : 'scale-x-0'}`} />
+            </span>
           )}
           <span
             aria-hidden="true"
