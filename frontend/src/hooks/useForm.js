@@ -9,7 +9,7 @@ const browserErrors = (form) => {
   return errors;
 };
 
-// Runs `onSubmit(values)` and shows what goes wrong. Errors thrown by the API carry
+// Runs `onSubmit(values, form)` and shows what goes wrong. Errors thrown by the API carry
 // `fields`; anything else goes in `errors.form`.
 const useForm = (onSubmit) => {
   const ref = useRef(null);
@@ -24,15 +24,16 @@ const useForm = (onSubmit) => {
   const submit = async (event) => {
     event.preventDefault();
     if (busy) return;
-    const found = browserErrors(event.currentTarget);
+    const form = event.currentTarget;
+    const found = browserErrors(form);
     if (Object.keys(found).length) {
       setErrors(found);
       return;
     }
-    const values = Object.fromEntries(new FormData(event.currentTarget));
+    const values = Object.fromEntries(new FormData(form));
     setBusy(true);
     try {
-      await onSubmit(values);
+      await onSubmit(values, form);
       setErrors({});
     } catch (error) {
       const known = Object.keys(error.fields ?? {}).some((name) => ref.current?.elements[name]);

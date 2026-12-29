@@ -191,6 +191,37 @@ test("an edit form starts from the newest values, and a job deleted elsewhere go
     await expect(page.getByText("You haven’t posted a job yet")).toBeVisible();
 });
 
+test("editing a profile keeps what was changed on another device", async ({ page, context }) => {
+    const change = (data) => context.request.put("/api/user/profile/update", { data });
+    await signUp(page, { name: "Dev Devices" });
+    await page.goto("/profile");
+    await change({ bio: "Written on\nthe phone", skills: ["Maps"] });
+    await page.getByRole("link", { name: "Edit profile" }).click();
+    await expect(page.getByLabel("About you")).toHaveValue("Written on\nthe phone");
+    await expect(page.getByLabel("Skills")).toHaveValue("Maps");
+
+    // And again while the form is open.
+    await change({ bio: "Newer\nwords", skills: ["Maps", "Trains"] });
+    await page.getByLabel("Phone number").fill("+91 91234 56789");
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect(page.getByText("Profile saved")).toBeVisible();
+    const { user } = await get(page, "/api/user/me");
+    expect([user.contact, user.profile.bio, user.profile.skills]).toEqual(["+91 91234 56789", "Newer\nwords", ["Maps", "Trains"]]);
+    await expect(page.getByLabel("About you")).toHaveValue("Newer\nwords");
+    await expect(page.getByLabel("Skills")).toHaveValue("Maps, Trains");
+
+    // A second save doesn't bring the older words back either.
+    await page.getByLabel("Full name").fill("Dev Device");
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect.poll(async () => (await get(page, "/api/user/me")).user.fullname).toBe("Dev Device");
+    expect((await get(page, "/api/user/me")).user.profile.bio).toBe("Newer\nwords");
+
+    await page.getByLabel("About you").fill("");
+    await page.getByLabel("Skills").fill("");
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect.poll(async () => (await get(page, "/api/user/me")).user.profile).toMatchObject({ bio: "", skills: [] });
+});
+
 test("a double click saves a job once, and a gallery changed in another tab catches up", async ({ page, browser, baseURL }) => {
     await signUp(page, { name: "Sana Saver" });
     let sent = 0;

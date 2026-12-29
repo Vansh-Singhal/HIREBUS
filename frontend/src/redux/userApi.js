@@ -96,7 +96,7 @@ const userApi = api.injectEndpoints({
 
 export default userApi;
 export const {
-  useLoginMutation, useRegisterMutation, useLogoutMutation, useUpdateProfileMutation, useDeletePhotoMutation,
+  useMeQuery, useLoginMutation, useRegisterMutation, useLogoutMutation, useUpdateProfileMutation, useDeletePhotoMutation,
   useDeleteResumeMutation, useGetResumeQuery, useLazyGetResumeQuery, useAddPortfolioItemMutation,
   useUpdatePortfolioItemMutation, useReorderPortfolioMutation, useDeletePortfolioItemMutation, useGetSavedJobsQuery,
   useSetSavedMutation,
