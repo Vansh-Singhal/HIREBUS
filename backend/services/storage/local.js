@@ -32,8 +32,10 @@ export const videoPoster = () => null;
 
 export const privateLinks = (file) => {
     const expires = Math.floor(Date.now() / 1000) + LINK_SECONDS;
+    const url = `/api/files/${file.key}?expires=${expires}&signature=${sign(file.key, expires)}`;
     return {
-        url: `/api/files/${file.key}?expires=${expires}&signature=${sign(file.key, expires)}`,
+        url,
+        downloadUrl: `${url}&download=1`,
         previewUrl: null,
         expiresAt: new Date(expires * 1000)
     };
@@ -51,6 +53,7 @@ export const serveFile = async (req, res, next) => {
             return res.status(401).json({ message: "This link has expired", success: false });
         }
     }
+    if (req.query.download) res.attachment("resume.pdf");
     res.type(TYPES[path.extname(key)] ?? "application/octet-stream");
     res.sendFile(path.join(ROOT, key), (err) => err && next());
 };

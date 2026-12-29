@@ -118,6 +118,8 @@ test("a resume opens only for its owner and recruiters they applied to", async (
         assert.equal(body.resume.name, "Asha CV.pdf");
         assert.equal((await request(app).get(body.resume.url)).status, 200);
         assert.equal((await request(app).get(body.resume.url.split("?")[0])).status, 401, "the link needs its signature");
+        const download = await request(app).get(body.resume.downloadUrl);
+        assert.match(download.headers["content-disposition"], /^attachment/);
     }
     assert.equal((await rival.get(path)).status, 403);
     assert.equal((await stranger.get(path)).status, 403);

@@ -9,7 +9,7 @@ const driver = env.storageDriver === "local"
 // saveFile(upload, { folder, isPrivate, name }) -> file details, as in models/file.js
 // imageSizes(url) -> { sm, md, lg } urls, for new files and for urls saved by older versions
 // videoPoster(url) -> an image url, or null
-// privateLinks(file) -> { url, previewUrl, expiresAt }
+// privateLinks(file) -> { url, downloadUrl, previewUrl, expiresAt }
 export const { saveFile, imageSizes, videoPoster, privateLinks } = driver;
 
 // Accepts file details or a stored url. The record has already changed by the time

@@ -179,7 +179,7 @@ export const getResume = async (req, res) => {
     if (!resumeFile && !oldUrl) throw new AppError(404, "No resume has been added");
     if (!resumeFile && await isMissing(oldUrl)) throw new AppError(410, "This resume file is no longer available");
 
-    const links = resumeFile ? privateLinks(resumeFile) : { url: oldUrl, previewUrl: null, expiresAt: null };
+    const links = resumeFile ? privateLinks(resumeFile) : { url: oldUrl, downloadUrl: null, previewUrl: null, expiresAt: null };
     res.set("Cache-Control", "no-store");
     res.json({
         message: "Resume found",

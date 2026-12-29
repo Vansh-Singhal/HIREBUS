@@ -72,14 +72,21 @@ export const imageSizes = (url) => Object.fromEntries(
     Object.entries(WIDTHS).map(([size, width]) => [size, transform(url, `c_limit,w_${width},f_auto,q_auto`)])
 );
 
-export const videoPoster = (url) => transform(url, `so_0,c_limit,w_${WIDTHS.md},q_auto`).replace(/\.\w+$/, ".jpg");
+// The frame halfway through. Many videos start on a blank one.
+export const videoPoster = (url) => transform(url, `so_50p,c_limit,w_${WIDTHS.md},q_auto`).replace(/\.\w+$/, ".jpg");
 
 export const privateLinks = (file) => {
     const expires = Math.floor(Date.now() / 1000) + LINK_SECONDS;
-    const link = (format) => cloudinary.utils.private_download_url(file.key, format, {
+    const link = (format, options) => cloudinary.utils.private_download_url(file.key, format, {
         resource_type: "image",
         type: "authenticated",
-        expires_at: expires
+        expires_at: expires,
+        ...options
     });
-    return { url: link("pdf"), previewUrl: link("jpg"), expiresAt: new Date(expires * 1000) };
+    return {
+        url: link("pdf"),
+        downloadUrl: link("pdf", { attachment: true }),
+        previewUrl: link("jpg"),
+        expiresAt: new Date(expires * 1000)
+    };
 };
