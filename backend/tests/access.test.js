@@ -126,6 +126,16 @@ test("a resume opens only for its owner and recruiters they applied to", async (
     assert.equal((await request(app).get(path)).status, 401);
 });
 
+test("an old tab can't change the account that signed in after it", async () => {
+    const [first, second] = [await signUp("student"), await signUp("student")];
+    const change = (owner) => second.put("/api/user/profile/update").set("X-Account", owner).send({ bio: "Mine" });
+    const refused = await change(first.user._id);
+    assert.equal(refused.status, 403);
+    assert.match(refused.body.message, /Another account/);
+    assert.equal((await second.get("/api/user/me")).body.user.profile.bio, "");
+    assert.equal((await change(second.user._id)).status, 200);
+});
+
 test("a resume link stops working after a few minutes", async (t) => {
     const student = await signUp("student");
     await student.put("/api/user/profile/update").attach("resume", files.pdf, "cv.pdf");

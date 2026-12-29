@@ -42,7 +42,7 @@ const tooSlow = (method) => ({
 
 const hasFile = (data) => data instanceof FormData && [...data.values()].some((value) => value instanceof File);
 
-const send = async ({ url, method = 'get', data, params, onProgress }, signal, limit) => {
+const send = async ({ url, method = 'get', data, params, onProgress }, { signal, limit, account }) => {
   const silence = new AbortController();
   let timer;
   // Starts again with every part of an upload that leaves, however slow the connection is.
@@ -57,6 +57,8 @@ const send = async ({ url, method = 'get', data, params, onProgress }, signal, l
       method,
       data,
       params,
+      // The server refuses the request if somebody else has signed in from another tab.
+      headers: account && { 'X-Account': account },
       signal: AbortSignal.any([signal, silence.signal]),
       onUploadProgress: ({ loaded, total }) => {
         expectAnswer();
@@ -86,13 +88,14 @@ const request = async (args, { signal, dispatch, getState }) => {
     if (getState().server !== 'ready') return storing ? GIVE_UP_AFTER + STORE_WITHIN : GIVE_UP_AFTER;
     return storing ? STORE_WITHIN : ANSWER_WITHIN;
   };
-  let result = await send(args, signal, limit());
+  const account = getState().auth.user?._id;
+  let result = await send(args, { signal, limit: limit(), account });
   while (
     result.error?.status === 0 && isRead && getState().server !== 'ready'
     && Date.now() - started < GIVE_UP_AFTER && !signal.aborted
   ) {
     await wait(RETRY_EVERY, signal);
-    result = await send(args, signal, limit());
+    result = await send(args, { signal, limit: limit(), account });
   }
   clearTimeout(slowTimer);
 

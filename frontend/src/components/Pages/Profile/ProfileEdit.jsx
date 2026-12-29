@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import useForm from '../../../hooks/useForm.js';
 import useUser from '../../../hooks/useUser.js';
 import { useMeQuery, useUpdateProfileMutation } from '../../../redux/userApi.js';
@@ -30,9 +30,12 @@ const DetailsForm = ({ user, isStudent }) => {
   // What the form was filled with. Only what differs is sent, so newer changes from
   // another device stay.
   const [filled, setFilled] = useState(() => fieldsOf(user));
+  // Fields from a failed save, which may have been stored all the same.
+  const unsure = useRef(new Set());
   const { errors, busy, formProps } = useForm(async (values, form) => {
-    const changed = Object.entries(values).filter(([name, value]) => plain(value) !== filled[name]);
+    const changed = Object.entries(values).filter(([name, value]) => plain(value) !== filled[name] || unsure.current.has(name));
     if (changed.length) {
+      for (const [name] of changed) unsure.current.add(name);
       const { skills, ...changes } = Object.fromEntries(changed);
       if (skills !== undefined) changes.skills = skills.split(',').map((skill) => skill.trim()).filter(Boolean);
       const saved = fieldsOf(await update(changes).unwrap());
@@ -42,6 +45,7 @@ const DetailsForm = ({ user, isStudent }) => {
         if (control.value === plain(value)) control.value = saved[name];
       }
       setFilled(saved);
+      unsure.current.clear();
     }
     toast.success('Profile saved');
   });

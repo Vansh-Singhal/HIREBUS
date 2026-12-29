@@ -222,6 +222,49 @@ test("editing a profile keeps what was changed on another device", async ({ page
     await expect.poll(async () => (await get(page, "/api/user/me")).user.profile).toMatchObject({ bio: "", skills: [] });
 });
 
+test("a save whose answer was lost can still be put right", async ({ page }) => {
+    await signUp(page, { name: "Lola Lost" });
+    await page.goto("/profile/edit");
+    const about = page.getByLabel("About you");
+    const save = page.getByRole("button", { name: "Save details" });
+    await about.fill("Original");
+    await save.click();
+    await expect(page.getByText("Profile saved")).toBeVisible();
+
+    // Stored, but the answer never arrives.
+    await page.route("**/api/user/profile/update", async (route) => {
+        await route.fetch();
+        await route.abort();
+    });
+    await about.fill("Mistake");
+    await save.click();
+    await expect(page.getByText(/can’t reach the server/)).toBeVisible();
+    await page.unrouteAll();
+    await about.fill("Original");
+    await save.click();
+    await expect.poll(async () => (await get(page, "/api/user/me")).user.profile.bio).toBe("Original");
+});
+
+test("an old tab can't change the account that signed in after it", async ({ page, context }) => {
+    await signUp(page, { name: "Ana First" });
+    await page.goto("/profile/edit");
+    await page.getByLabel("About you").fill("Ana's words");
+
+    const tab = await context.newPage();
+    await tab.request.post("/api/user/logout");
+    await signUp(tab, { name: "Cam Second" });
+    await page.getByRole("button", { name: "Save details" }).click();
+    await expect(page.getByText(/Another account has signed in/)).toBeVisible();
+    await page.getByLabel("Add photo").setInputFiles(media("copper-1.webp"));
+    await expect(page.getByText(/Another account has signed in/)).toHaveCount(2);
+    const { user } = await get(tab, "/api/user/me");
+    expect([user.fullname, user.profile.bio, user.profile.photo]).toEqual(["Cam Second", "", null]);
+    await expect(page.getByLabel("About you")).toHaveValue("Ana's words");
+
+    await page.reload();
+    await expect(page.getByLabel("Full name")).toHaveValue("Cam Second");
+});
+
 test("a double click saves a job once, and a gallery changed in another tab catches up", async ({ page, browser, baseURL }) => {
     await signUp(page, { name: "Sana Saver" });
     let sent = 0;
