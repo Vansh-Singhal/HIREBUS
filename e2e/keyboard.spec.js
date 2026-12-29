@@ -21,7 +21,7 @@ test("finding and applying to a job works with the keyboard alone", async ({ pag
     await page.keyboard.press("Enter");
 
     await page.keyboard.press("Tab");
-    await expect(page.getByLabel("Role, skill or company")).toBeFocused();
+    await expect(page.getByLabel("Role, skill, company or city")).toBeFocused();
     await page.keyboard.type("embedded");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/jobs\?keyword=embedded/);
@@ -36,9 +36,10 @@ test("finding and applying to a job works with the keyboard alone", async ({ pag
 
     await tabTo(page, /^Apply$/);
     await page.keyboard.press("Enter");
-    await expect(page.getByRole("dialog")).toBeVisible();
+    const sending = page.getByRole("region", { name: "What you’re sending" });
+    await expect(sending).toBeVisible();
     await page.keyboard.press("Escape");
-    await expect(page.getByRole("dialog")).toHaveCount(0);
+    await expect(sending).toHaveCount(0);
     await expect(page.getByRole("button", { name: "Apply" })).toBeFocused();
 
     await page.keyboard.press("Enter");

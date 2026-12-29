@@ -29,7 +29,7 @@ const hold = async (page, url, reply = (route) => route.continue()) => {
 
 const get = async (page, path) => (await page.request.get(path)).json();
 const header = (page, name) => page.getByRole("banner").getByRole("link", { name, exact: true });
-const searchBox = (page) => page.getByRole("textbox", { name: "Role, skill or company" });
+const searchBox = (page) => page.getByRole("textbox", { name: "Role, skill, company or city" });
 
 for (const target of ["a job", "a header link"]) {
     test(`clicking ${target} while a search is waiting opens it, and going back keeps the search`, async ({ page }) => {
@@ -79,7 +79,7 @@ test("the browser's back button wins over a waiting search", async ({ page }) =>
 for (const when of ["while the page opens", "after the page opened"]) {
     const leaveAndAnswer = async (page, held, there = "Companies") => {
         await held.asked;
-        await header(page, there).click();
+        await (there === "About" ? page.getByRole("contentinfo") : page.getByRole("banner")).getByRole("link", { name: there, exact: true }).click();
         const url = there === "Companies" ? /\/browse$/ : /\/about$/;
         if (when === "after the page opened") await expect(page).toHaveURL(url);
         await held.answer();
@@ -105,7 +105,7 @@ for (const when of ["while the page opens", "after the page opened"]) {
 
         await page.goto("/admin/job/create");
         await page.getByLabel("Job title").fill("Left Job");
-        await page.getByLabel("Job type").selectOption("Contract");
+        await page.getByRole("radio", { name: "Contract" }).check();
         await page.getByLabel("Location").fill("Goa, India");
         await page.getByLabel("Salary").fill("1 LPA");
         await page.getByLabel("Experience").fill("1 year");
@@ -165,7 +165,7 @@ test("downloading an old resume, which has no download link, stays in the app", 
         await route.fulfill({ json: { ...answer, resume: { ...answer.resume, downloadUrl: null } } });
     });
     await page.goto("/profile");
-    await page.getByRole("button", { name: /^Preview/ }).click();
+    await page.getByRole("button", { name: /^Open / }).click();
     const opened = context.waitForEvent("page");
     await page.getByRole("button", { name: "Download" }).click();
     await opened;

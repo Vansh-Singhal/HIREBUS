@@ -119,11 +119,11 @@ test("a failed account check offers another try instead of signing people out", 
 test("a session that ends while editing keeps what was typed", async ({ page, context }) => {
     await signUp(page, { name: "Tara Typing" });
     await page.goto("/profile/edit");
-    await page.getByLabel("Skills").fill("Long careful text");
+    await page.getByLabel("About you").fill("Long careful text");
     await context.clearCookies();
     await page.getByRole("button", { name: "Save details" }).click();
     await expect(page.getByText(/Your session has ended/)).toBeVisible();
-    await expect(page.getByLabel("Skills")).toHaveValue("Long careful text");
+    await expect(page.getByLabel("About you")).toHaveValue("Long careful text");
 });
 
 test("applying again from an old tab shows the application", async ({ page, context }) => {

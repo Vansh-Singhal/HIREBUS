@@ -6,12 +6,15 @@ test("a student signs up, searches, saves a job, applies and follows the applica
     await page.goto("/profile/edit");
     await page.getByLabel("Add resume").setInputFiles(media("resume-kabir.pdf"));
     await expect(page.getByText("resume-kabir.pdf")).toBeVisible();
-    await page.getByLabel("Skills").fill("React, CSS");
+    await page.getByLabel("Add a skill").fill("React, CSS");
+    await page.getByLabel("Add a skill").press("Enter");
+    await expect(page.getByRole("list", { name: "Your skills" }).getByRole("listitem")).toHaveText(["React", "CSS"]);
+    await page.getByLabel("About you").fill("I draw maps.");
     await page.getByRole("button", { name: "Save details" }).click();
     await expect(page.getByText("Profile saved")).toBeVisible();
 
     await page.goto("/jobs");
-    await page.getByLabel("Role, skill or company").fill("content designer");
+    await page.getByLabel("Role, skill, company or city").fill("content designer");
     await expect(page).toHaveURL(/keyword=content/);
     const result = page.getByRole("link", { name: "Content Designer" });
     await expect(result).toBeVisible();
@@ -24,9 +27,10 @@ test("a student signs up, searches, saves a job, applies and follows the applica
     await result.click();
     await expect(page.getByRole("heading", { level: 1, name: "Content Designer" })).toBeVisible();
     await page.getByRole("button", { name: "Apply" }).click();
-    const dialog = page.getByRole("dialog");
-    await expect(dialog.getByText("Resume: resume-kabir.pdf")).toBeVisible();
-    await dialog.getByRole("button", { name: "Send application" }).click();
+    const sending = page.getByRole("region", { name: "What you’re sending" });
+    await expect(sending.getByText("Resume: resume-kabir.pdf")).toBeVisible();
+    await expect(sending.getByText("2 skills")).toBeVisible();
+    await page.getByRole("button", { name: "Send application" }).click();
     await expect(page.getByText("Application sent")).toBeVisible();
     await expect(page.getByRole("button", { name: "Apply" })).toHaveCount(0);
 
@@ -59,27 +63,38 @@ test("filters narrow the list, and typing in bursts keeps every letter", async (
     await expect(total).toBeVisible();
     const all = await total.textContent();
 
-    const filters = page.getByRole("button", { name: /^Filters/ });
-    if (await filters.isVisible()) await filters.click();
-    // Two clicks in a row, with no time for the address to change in between.
-    const [internship, contract] = ["Internship", "Contract"].map((name) => page.getByRole("checkbox", { name: new RegExp(`^${name}`) }));
-    await internship.check();
-    await contract.check();
-    await expect(internship).toBeChecked();
-    await expect(page).toHaveURL(/jobType=Internship%2CContract/);
+    const type = (name) => page.getByRole("group", { name: "Job type" }).getByRole("button", { name, exact: true });
+    // Two changes in a row, with no time for the address to change in between.
+    await type("Internship").click();
+    await page.getByLabel("Posted").selectOption("30");
+    await expect(type("Internship")).toHaveAttribute("aria-pressed", "true");
+    await expect(type("All")).toHaveAttribute("aria-pressed", "false");
+    await expect(page).toHaveURL(/jobType=Internship/);
+    await expect(page).toHaveURL(/postedWithin=30/);
     await expect(total).not.toHaveText(all);
-    await page.getByRole("button", { name: "Clear filters" }).click();
+    await type("Contract").click();
+    await expect(type("Internship")).toHaveAttribute("aria-pressed", "false");
+    await expect(page).toHaveURL(/jobType=Contract/);
+    await type("All").click();
+    await page.getByLabel("Posted").selectOption("");
+    await expect(total).toHaveText(all);
+
+    // An address can hold several types.
+    await page.goto("/jobs?jobType=Internship,Contract&keyword=zzz");
+    await expect(type("Internship + Contract")).toHaveAttribute("aria-pressed", "true");
+    await page.getByRole("button", { name: "Show every job" }).click();
+    await expect(page).toHaveURL(/\/jobs$/);
     await expect(total).toHaveText(all);
 
     // About as long as the box waits before it searches, on a slow phone.
     const devtools = await page.context().newCDPSession(page);
     await devtools.send("Emulation.setCPUThrottlingRate", { rate: 6 });
-    const search = page.getByRole("textbox", { name: "Role, skill or company" });
+    const search = page.getByRole("textbox", { name: "Role, skill, company or city" });
     for (const delay of [345, 350, 370]) {
         await search.pressSequentially("designer", { delay });
         await expect(search).toHaveValue("designer");
         await expect(page).toHaveURL(/keyword=designer$/);
-        await page.getByRole("button", { name: "Clear role, skill or company" }).click();
+        await page.getByRole("button", { name: "Clear role, skill, company or city" }).click();
         await expect(search).toHaveValue("");
         await expect(page).toHaveURL(/\/jobs$/);
     }

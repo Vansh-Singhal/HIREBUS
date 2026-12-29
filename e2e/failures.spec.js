@@ -61,7 +61,7 @@ test("a page that crashes leaves the rest of the site working", async ({ page })
     await page.goto("/jobs");
     await expect(page.getByRole("heading", { name: "Something went wrong on this page" })).toBeVisible();
     await page.getByRole("banner").getByRole("link", { name: "Companies" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: "Companies" })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: "Look inside" })).toBeVisible();
     await expect(page.getByRole("heading", { name: "Something went wrong on this page" })).toHaveCount(0);
 });
 
@@ -69,7 +69,7 @@ test("going offline explains itself, and reloading works once online", async ({ 
     await page.goto("/jobs");
     await expect(page.getByText(/^\d+ jobs$/)).toBeVisible();
     await context.setOffline(true);
-    await page.getByRole("banner").getByRole("link", { name: "About" }).click();
+    await page.getByRole("contentinfo").getByRole("link", { name: "About" }).click();
     await expect(page.getByRole("heading", { name: "This page didn’t download" })).toBeVisible();
     await expect(header(page)).toBeVisible();
     await context.setOffline(false);
@@ -82,7 +82,7 @@ test("a search that fails doesn't leave the old results", async ({ page }) => {
     await page.goto("/jobs");
     await expect(page.getByText(/^\d+ jobs$/)).toBeVisible();
     await failWith(page, "offline");
-    await page.getByRole("textbox", { name: "Role, skill or company" }).fill("zebra");
+    await page.getByRole("textbox", { name: "Role, skill, company or city" }).fill("zebra");
     await expect(page.getByRole("alert")).toContainText("We can’t reach the server");
     await expect(page.getByText(/^\d+ jobs$/)).toHaveCount(0);
     await page.unrouteAll();
@@ -94,13 +94,13 @@ test("a save that never gets an answer stops waiting and keeps the text", async 
     await page.clock.install();
     await signUp(page, { name: "Tina Timeout" });
     await page.goto("/profile/edit");
-    await page.getByLabel("Skills").fill("Patience");
+    await page.getByLabel("About you").fill("Patience");
     await page.route("**/api/user/profile/update", () => {});
     await page.getByRole("button", { name: "Save details" }).click();
     await expect(page.getByText("Saving…")).toBeVisible();
     await page.clock.fastForward(31_000);
     await expect(page.getByText(/took too long to answer/)).toBeVisible();
-    await expect(page.getByLabel("Skills")).toHaveValue("Patience");
+    await expect(page.getByLabel("About you")).toHaveValue("Patience");
     await expect(page.getByRole("button", { name: "Save details" })).toBeEnabled();
 });
 
@@ -138,11 +138,11 @@ test("double clicks do things once", async ({ page }) => {
     await page.getByLabel("Location").fill("Bhopal, India");
     await page.getByLabel("Description").fill("Once is enough.");
     await page.getByRole("button", { name: "Add company" }).dblclick();
-    await expect(page.getByRole("heading", { level: 1, name: `Edit Twice ${id}` })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: `Twice ${id}` })).toBeVisible();
 
     await page.goto("/admin/job/create");
     await page.getByLabel("Job title").fill(`Twice ${id}`);
-    await page.getByLabel("Job type").selectOption("Contract");
+    await page.getByRole("radio", { name: "Contract" }).check();
     await page.getByLabel("Location").fill("Bhopal, India");
     await page.getByLabel("Salary").fill("₹9 LPA");
     await page.getByLabel("Experience").fill("1 year");
@@ -178,12 +178,12 @@ test("an edit form starts from the newest values, and a job deleted elsewhere go
     await page.goto("/admin/jobs");
     await page.getByRole("link", { name: "Edit Fresh Job" }).click();
     await expect(page.getByLabel("Salary")).toHaveValue("12 LPA");
-    await page.getByRole("link", { name: "Cancel" }).click();
+    await page.getByRole("main").getByRole("link", { name: "Your jobs" }).click();
     await context.request.put(`/api/job/admin/update/${job._id}`, { data: { salary: "99 LPA" } });
     await page.getByRole("link", { name: "Edit Fresh Job" }).click();
     await expect(page.getByLabel("Salary")).toHaveValue("99 LPA");
 
-    await page.getByRole("link", { name: "Cancel" }).click();
+    await page.getByRole("main").getByRole("link", { name: "Your jobs" }).click();
     await context.request.delete(`/api/job/admin/delete/${job._id}`);
     await page.getByRole("button", { name: "Delete Fresh Job" }).click();
     await page.getByRole("dialog").getByRole("button", { name: "Delete job" }).click();
@@ -198,7 +198,8 @@ test("editing a profile keeps what was changed on another device", async ({ page
     await change({ bio: "Written on\nthe phone", skills: ["Maps"] });
     await page.getByRole("link", { name: "Edit profile" }).click();
     await expect(page.getByLabel("About you")).toHaveValue("Written on\nthe phone");
-    await expect(page.getByLabel("Skills")).toHaveValue("Maps");
+    const skills = page.getByRole("list", { name: "Your skills" }).getByRole("listitem");
+    await expect(skills).toHaveText(["Maps"]);
 
     // And again while the form is open.
     await change({ bio: "Newer\nwords", skills: ["Maps", "Trains"] });
@@ -208,7 +209,7 @@ test("editing a profile keeps what was changed on another device", async ({ page
     const { user } = await get(page, "/api/user/me");
     expect([user.contact, user.profile.bio, user.profile.skills]).toEqual(["+91 91234 56789", "Newer\nwords", ["Maps", "Trains"]]);
     await expect(page.getByLabel("About you")).toHaveValue("Newer\nwords");
-    await expect(page.getByLabel("Skills")).toHaveValue("Maps, Trains");
+    await expect(skills).toHaveText(["Maps", "Trains"]);
 
     // A second save doesn't bring the older words back either.
     await page.getByLabel("Full name").fill("Dev Device");
@@ -217,7 +218,9 @@ test("editing a profile keeps what was changed on another device", async ({ page
     expect((await get(page, "/api/user/me")).user.profile.bio).toBe("Newer\nwords");
 
     await page.getByLabel("About you").fill("");
-    await page.getByLabel("Skills").fill("");
+    await page.getByRole("button", { name: "Remove Maps" }).click();
+    await page.getByRole("button", { name: "Remove Trains" }).click();
+    await expect(skills).toHaveCount(0);
     await page.getByRole("button", { name: "Save details" }).click();
     await expect.poll(async () => (await get(page, "/api/user/me")).user.profile).toMatchObject({ bio: "", skills: [] });
 });

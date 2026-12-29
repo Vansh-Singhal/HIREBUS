@@ -22,7 +22,7 @@ test("a tab left open waits for the server to wake up again", async ({ page }) =
     await page.clock.install();
     await signUp(page, { name: "Wanda Waiting" });
     await page.goto("/profile/edit");
-    await page.getByLabel("Skills").fill("Patience");
+    await page.getByLabel("About you").fill("Patience");
 
     let wake;
     const awake = new Promise((resolve) => { wake = resolve; });

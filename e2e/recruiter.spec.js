@@ -15,7 +15,7 @@ test("a recruiter sets up a company, posts a job and accepts an applicant, who s
     await page.getByLabel("Location").fill("Bhopal, India");
     await page.getByLabel("Description").fill("We make hand tools that last.");
     await page.getByRole("button", { name: "Add company" }).click();
-    await expect(page.getByRole("heading", { level: 1, name: `Edit ${company}` })).toBeVisible();
+    await expect(page.getByRole("heading", { level: 1, name: company })).toBeVisible();
 
     const picker = page.getByLabel("Add photo or video");
     const photos = page.getByRole("list").filter({ has: page.getByRole("button", { name: /^Delete/ }) }).getByRole("listitem");
@@ -36,7 +36,7 @@ test("a recruiter sets up a company, posts a job and accepts an applicant, who s
 
     await page.goto("/admin/job/create");
     await page.getByLabel("Job title").fill(job);
-    await page.getByLabel("Job type").selectOption("Contract");
+    await page.getByRole("radio", { name: "Contract" }).check();
     await page.getByLabel("Location").fill("Bhopal, India");
     await page.getByLabel("Salary").fill("₹9 LPA");
     await page.getByLabel("Experience").fill("1 year");

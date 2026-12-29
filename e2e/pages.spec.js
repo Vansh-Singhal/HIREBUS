@@ -15,9 +15,10 @@ const check = async (page, path) => {
     expect.soft(violations.map(({ id, nodes }) => [id, ...nodes.map(({ target }) => target.join(" "))]), path).toEqual([]);
 };
 
-for (const colorScheme of ["light", "dark"]) {
-    test.describe(colorScheme, () => {
-        test.use({ colorScheme, contextOptions: { reducedMotion: "reduce" } });
+for (const palette of ["midnight", "harbour", "pulse"]) {
+    test.describe(palette, () => {
+        test.use({ contextOptions: { reducedMotion: "reduce" } });
+        test.beforeEach(({ page }) => page.addInitScript((name) => localStorage.setItem("nextstop-palette", name), palette));
 
         test("public pages are accessible and fit the screen", async ({ page }) => {
             const { jobs: [job] } = await (await page.request.get("/api/job/get")).json();
