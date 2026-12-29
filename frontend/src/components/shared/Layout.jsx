@@ -6,6 +6,10 @@ import Footer from './Footer.jsx';
 import Header from './Header.jsx';
 import WakeNotice from './WakeNotice.jsx';
 
+// Every page opened by its address has the key "default", so those go by path. Otherwise one
+// page would open at the place where another was left.
+const scrollKey = ({ key, pathname }) => (key === 'default' ? pathname : key);
+
 const Layout = ({ children = <Outlet /> }) => {
   const { pathname } = useLocation();
   const main = useRef(null);
@@ -33,7 +37,7 @@ const Layout = ({ children = <Outlet /> }) => {
       </main>
       <Footer />
       <Toasts />
-      <ScrollRestoration />
+      <ScrollRestoration getKey={scrollKey} />
     </div>
   );
 };

@@ -90,3 +90,12 @@ test("filters narrow the list, and typing in bursts keeps every letter", async (
     await page.goto("/jobs?keyword=engineer");
     await expect(search).toHaveValue("engineer");
 });
+
+test("a page opened by its address starts at the top", async ({ page }) => {
+    await page.goto("/jobs");
+    await expect(page.getByText(/^\d+ jobs$/)).toBeVisible();
+    await page.evaluate(() => window.scrollTo(0, 600));
+    await page.goto("/browse");
+    await expect(page.getByRole("heading", { level: 2 }).first()).toBeVisible();
+    expect(await page.evaluate(() => window.scrollY)).toBe(0);
+});
