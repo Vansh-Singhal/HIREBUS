@@ -292,7 +292,8 @@ test("a double click saves a job once, and a gallery changed in another tab catc
     await recruiter.goto(`/admin/company/${company._id}/edit`);
     await expect(recruiter.getByRole("button", { name: /^Delete/ })).toHaveCount(3);
     const { companies } = await get(recruiter, "/api/company/get");
-    await recruiter.request.delete(`/api/company/${company._id}/gallery/${companies[0].gallery[0]._id}`);
+    // Not the first photo: the home page of another test may be showing that one.
+    await recruiter.request.delete(`/api/company/${company._id}/gallery/${companies[0].gallery.at(-1)._id}`);
     await recruiter.getByRole("button", { name: /^Move .* later/ }).first().click();
     await expect(recruiter.getByText("This list has changed", { exact: false })).toBeVisible();
     await expect(recruiter.getByRole("button", { name: /^Delete/ })).toHaveCount(2);
