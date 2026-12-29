@@ -1,4 +1,4 @@
-import { expect, signUp, test } from "./helpers.js";
+import { expect, media, signUp, test } from "./helpers.js";
 
 test.use({ allowedErrors: ["Failed to load resource"] });
 
@@ -38,4 +38,27 @@ test("a tab left open waits for the server to wake up again", async ({ page }) =
     wake();
     await expect(page.getByText("Profile saved")).toBeVisible();
     await expect(page.getByText("The server is starting up.")).toHaveCount(0);
+});
+
+test("an upload after a long pause has time for waking and for storing", async ({ page }) => {
+    await page.clock.install();
+    await signUp(page, { name: "Uma Upload" });
+    await page.goto("/profile/edit");
+    await expect(page.getByText("Add photo")).toBeVisible();
+    let wake;
+    const awake = new Promise((resolve) => { wake = resolve; });
+    let sent;
+    const leaving = new Promise((resolve) => { sent = resolve; });
+    await page.route("**/api/user/profile/update", async (route) => {
+        sent();
+        await awake;
+        await route.continue();
+    });
+    await page.clock.fastForward("16:00");
+    await page.getByLabel("Add photo").setInputFiles(media("copper-1.webp"));
+    await leaving;
+    await page.clock.fastForward(150_000);
+    await expect(page.getByText("The server is starting up.")).toBeVisible();
+    wake();
+    await expect(page.getByText("Photo saved")).toBeVisible();
 });

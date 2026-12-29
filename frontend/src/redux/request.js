@@ -82,8 +82,9 @@ const request = async (args, { signal, dispatch, getState }) => {
   }, SLOW_AFTER);
 
   const limit = () => {
-    if (getState().server !== 'ready') return GIVE_UP_AFTER;
-    return hasFile(args.data) ? STORE_WITHIN : ANSWER_WITHIN;
+    const storing = hasFile(args.data);
+    if (getState().server !== 'ready') return storing ? GIVE_UP_AFTER + STORE_WITHIN : GIVE_UP_AFTER;
+    return storing ? STORE_WITHIN : ANSWER_WITHIN;
   };
   let result = await send(args, signal, limit());
   while (
