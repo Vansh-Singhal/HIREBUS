@@ -1,7 +1,7 @@
 import axios from 'axios';
 import { signedOut } from './actions.js';
 import toast from '../utils/toast.js';
-import { serverReady, serverSlow } from './serverSlice.js';
+import { serverReady, serverSlow, serverUnknown } from './serverSlice.js';
 
 const SLOW_AFTER = 2500;
 const RETRY_EVERY = 3000;
@@ -10,6 +10,10 @@ const GIVE_UP_AFTER = 80000;
 // Without any sign of life for this long, a request has failed. Storing a file takes longer.
 const ANSWER_WITHIN = 30000;
 const STORE_WITHIN = 100000;
+
+// Render's free server sleeps after 15 minutes without a visit.
+const MAY_SLEEP_AFTER = 10 * 60 * 1000;
+let lastAnswer = 0;
 
 const wait = (ms, signal) => new Promise((resolve) => {
   const timer = setTimeout(resolve, ms);
@@ -72,6 +76,7 @@ const send = async ({ url, method = 'get', data, params, onProgress }, signal, l
 const request = async (args, { signal, dispatch, getState }) => {
   const isRead = !args.method || args.method === 'get';
   const started = Date.now();
+  if (getState().server === 'ready' && started - lastAnswer > MAY_SLEEP_AFTER) dispatch(serverUnknown());
   const slowTimer = setTimeout(() => {
     if (getState().server !== 'ready') dispatch(serverSlow());
   }, SLOW_AFTER);
@@ -91,7 +96,10 @@ const request = async (args, { signal, dispatch, getState }) => {
   clearTimeout(slowTimer);
 
   // Any answer from the API, even an error, means that it is awake.
-  if (result.error?.status !== 0 && getState().server !== 'ready') dispatch(serverReady());
+  if (result.error?.status !== 0) {
+    lastAnswer = Date.now();
+    if (getState().server !== 'ready') dispatch(serverReady());
+  }
   if (result.error?.status === 401 && getState().auth.user) {
     if (isRead) {
       dispatch(signedOut());

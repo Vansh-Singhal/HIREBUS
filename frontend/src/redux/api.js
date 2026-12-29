@@ -9,7 +9,6 @@ const api = createApi({
   // Going back shows the page at once, and refreshes it if it is older than this.
   keepUnusedDataFor: 300,
   refetchOnMountOrArgChange: 20,
-  refetchOnReconnect: true,
   endpoints: () => ({}),
 });
 
