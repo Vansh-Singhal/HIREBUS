@@ -175,7 +175,7 @@ New Cloudinary accounts can block PDF files. Upload a resume, then open and down
 
 ### After deploying: check visitor addresses
 
-Sign-in limits count visitors by address, and Render's proxies can hide it. Open `/api/health` on the address people will use and compare `address` with [your own address](https://ifconfig.me). If they differ, set `TRUST_PROXY` on the server to `2`, deploy, and check again. Raise it by one until they match, and no further: a number that is too high lets visitors fake their address.
+Sign-in limits count visitors by address, and Render's proxies can hide it. Open `/api/health` on the address people will use and compare `address` with [your own address](https://ifconfig.me). If they differ, set `TRUST_PROXY` on the server to `2`, deploy, and check again. Raise it by one until they match, and no further: a number that is too high lets visitors fake their address. With option B, use the static site's address for this check, because requests that go straight to the server pass through fewer proxies.
 
 ## Credits
 
