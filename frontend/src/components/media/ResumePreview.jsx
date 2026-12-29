@@ -1,0 +1,61 @@
+import { useState } from 'react';
+import { LuDownload, LuExternalLink } from 'react-icons/lu';
+import { useGetResumeQuery, useLazyGetResumeQuery } from '../../redux/userApi.js';
+import toast from '../../utils/toast.js';
+import Button from '../ui/Button.jsx';
+import { ErrorState, Skeleton } from '../ui/States.jsx';
+
+// Phones often can't show a PDF inside a page.
+const canShowPdf = navigator.pdfViewerEnabled ?? true;
+
+const ResumePreview = ({ userId, name }) => {
+  const { data, error, isFetching, refetch } = useGetResumeQuery({ userId });
+  const [getFresh] = useLazyGetResumeQuery();
+  const [imageFailed, setImageFailed] = useState(false);
+
+  // Links stop working after a few minutes, so each click asks for a new one. `purpose`
+  // keeps it apart from the preview, which would otherwise reload.
+  const open = async (key) => {
+    // Opened before waiting, or the browser would block it as a pop-up.
+    const tab = key === 'url' ? window.open('', '_blank') : null;
+    try {
+      const fresh = await getFresh({ userId, purpose: 'open' }).unwrap();
+      if (tab) tab.location.replace(fresh.url);
+      else window.location.assign(fresh[key] ?? fresh.url);
+    } catch (failure) {
+      tab?.close();
+      toast.error(failure.message);
+    }
+  };
+
+  if (error) return <ErrorState error={error} onRetry={refetch} title="The resume didn’t open" />;
+  if (!data) return isFetching ? <Skeleton className="h-96" /> : null;
+
+  const showPdf = canShowPdf || !data.previewUrl || imageFailed;
+  return (
+    <div>
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <p className="mr-auto min-w-0 truncate font-bold">{data.name}</p>
+        <Button size="sm" icon={LuExternalLink} onClick={() => open('url')}>Open in a tab</Button>
+        <Button size="sm" icon={LuDownload} onClick={() => open('downloadUrl')}>Download</Button>
+      </div>
+      {showPdf ? (
+        <iframe
+          key={userId}
+          src={data.url}
+          title={`Resume of ${name}`}
+          className="h-[70vh] min-h-96 w-full rounded-control border-2 border-hairline bg-white"
+        />
+      ) : (
+        <img
+          src={data.previewUrl}
+          alt={`First page of the resume of ${name}`}
+          onError={() => setImageFailed(true)}
+          className="w-full rounded-control border-2 border-hairline bg-white"
+        />
+      )}
+    </div>
+  );
+};
+
+export default ResumePreview;
