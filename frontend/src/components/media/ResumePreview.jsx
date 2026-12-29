@@ -30,11 +30,12 @@ const ResumePreview = ({ userId, name }) => {
   // keeps it apart from the preview, which would otherwise reload.
   const open = async (key) => {
     // Opened before waiting, or the browser would block it as a pop-up.
-    const tab = key === 'url' ? window.open('', '_blank') : null;
+    // An old resume has no link that downloads, and opening it here would leave the app.
+    const tab = key === 'url' || !data.downloadUrl ? window.open('', '_blank') : null;
     try {
       const fresh = await getFresh({ userId, purpose: 'open' }).unwrap();
       if (tab) tab.location.replace(fresh.url);
-      else window.location.assign(fresh[key] ?? fresh.url);
+      else window.location.assign(fresh.downloadUrl);
     } catch (failure) {
       tab?.close();
       toast.error(failure.message);
