@@ -101,6 +101,9 @@ test("a recruiter's review reaches the student", async () => {
 
     const [listed] = (await recruiter.get("/api/job/admin/get")).body.jobs;
     assert.deepEqual(listed.applications, { total: 1, pending: 1, accepted: 0, rejected: 0 });
+    // Only what a face needs: no email, phone number or resume.
+    assert.deepEqual(listed.faces.pending.map((face) => Object.keys(face).sort()), [["isNew", "name", "photo"]]);
+    assert.equal(listed.faces.pending[0].isNew, false);
 });
 
 test("jobs can be saved, listed newest first, and removed", async () => {

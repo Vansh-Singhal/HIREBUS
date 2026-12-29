@@ -1,11 +1,16 @@
 import { applicationdb } from "../models/application.js";
 import { companydb } from "../models/company.js";
 import { JOB_TYPES, jobdb } from "../models/job.js";
+import { userdb } from "../models/user.js";
 import { deleteJobs, jobQuery, withActivity } from "../services/jobs.js";
-import { galleryView, jobView } from "../services/views.js";
+import { faceView, galleryView, jobView } from "../services/views.js";
 import { AppError } from "../utils/errors.js";
 import { pageOf } from "../utils/paging.js";
 import { JOB_SORTS, OTHER_TYPE } from "../validators/job.js";
+
+const NO_APPLICATIONS = { total: 0, pending: 0, accepted: 0, rejected: 0 };
+// How many faces a job shows for each status.
+const FACES = 4;
 
 const owned = (req) => ({ _id: req.params.id, created_by: req.id });
 
@@ -82,23 +87,37 @@ export const getJobById = async (req, res) => {
 
 export const getJobsByAdmin = async (req, res) => {
     const jobs = await jobdb.find({ created_by: req.id }).sort({ createdAt: -1 }).populate("company").lean();
-    const counts = await applicationdb.aggregate([
+    // For each job and status: how many people, and the newest of them.
+    const groups = await applicationdb.aggregate([
         { $match: { job: { $in: jobs.map((job) => job._id) } } },
+        { $sort: { createdAt: -1 } },
         { $group: {
-            _id: "$job",
-            total: { $sum: 1 },
-            pending: { $sum: { $cond: [{ $eq: ["$status", "pending"] }, 1, 0] } },
-            accepted: { $sum: { $cond: [{ $eq: ["$status", "accepted"] }, 1, 0] } },
-            rejected: { $sum: { $cond: [{ $eq: ["$status", "rejected"] }, 1, 0] } }
+            _id: { job: "$job", status: "$status" },
+            count: { $sum: 1 },
+            newest: { $firstN: { n: FACES, input: { applicant: "$applicant", status: "$status", viewedAt: "$viewedAt" } } }
         } }
     ]);
-    const countsByJob = new Map(counts.map(({ _id, ...rest }) => [String(_id), rest]));
+    const users = await userdb.find({ _id: { $in: groups.flatMap(({ newest }) => newest.map(({ applicant }) => applicant)) } })
+        .select("fullname profile.profilepic").lean();
+    const userById = new Map(users.map((user) => [String(user._id), user]));
+
+    const byJob = new Map();
+    for (const { _id: { job, status }, count, newest } of groups) {
+        const { applications, faces } = byJob.get(String(job)) ?? { applications: { ...NO_APPLICATIONS }, faces: {} };
+        applications.total += count;
+        applications[status] = count;
+        faces[status] = newest.flatMap((application) => {
+            const user = userById.get(String(application.applicant));
+            return user ? [faceView(user, application)] : [];
+        });
+        byJob.set(String(job), { applications, faces });
+    }
 
     res.json({
         message: "Jobs found",
         jobs: jobs.map((job) => ({
             ...jobView(job),
-            applications: countsByJob.get(String(job._id)) ?? { total: 0, pending: 0, accepted: 0, rejected: 0 }
+            ...(byJob.get(String(job._id)) ?? { applications: NO_APPLICATIONS, faces: {} })
         })),
         success: true
     });

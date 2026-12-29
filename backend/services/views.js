@@ -61,6 +61,20 @@ export const galleryView = (company) => (company?.gallery ?? []).map((item) => (
     caption: item.caption ?? ""
 }));
 
+// A picture for the job, from its company's gallery. Going by the id gives jobs at one
+// company different pictures, and each job the same one everywhere.
+const pictureFor = (job) => {
+    const photos = galleryView(job.company).filter((item) => item.kind === "image");
+    return photos[parseInt(String(job._id).slice(-6), 16) % photos.length] ?? null;
+};
+
+// Someone who applied, as small as a list of faces needs.
+export const faceView = (user, application) => ({
+    name: user.fullname,
+    photo: photo(user.profile?.profilepic),
+    isNew: application.status === "pending" && !application.viewedAt
+});
+
 export const jobView = (job) => ({
     _id: job._id,
     title: job.title,
@@ -72,6 +86,7 @@ export const jobView = (job) => ({
     experience: job.experience,
     position: job.position ?? 1,
     company: companyView(job.company),
+    picture: pictureFor(job),
     createdAt: job.createdAt
 });
 
