@@ -6,7 +6,7 @@ Built with MongoDB, Express, React and Node.js. It was called HireBus before, so
 
 **Live site:** https://hirebus-4mvb.onrender.com/ (on a free server, so the first visit can take a minute)
 
-![The landing page, with a search box and a route map](docs/landing.jpg)
+![The landing page: a bus at a stop whose board shows the newest jobs](docs/landing.jpg)
 
 | Job page | Reviewing an applicant |
 | --- | --- |
@@ -18,7 +18,9 @@ Built with MongoDB, Express, React and Node.js. It was called HireBus before, so
 
 **Recruiters** create company pages with a gallery, post and edit jobs, and review each applicant's resume, portfolio and contact details on one screen.
 
-**Everyone** can browse jobs and companies without an account, in a light or a dark theme.
+**Everyone** can browse jobs and companies without an account, in one of three colour themes: Midnight, Harbour (light) or Pulse.
+
+The bus stop is drawn in 3D and its buses are the newest jobs. Computers without a graphics card get a still picture of it, and nothing moves for people who ask their system for less motion.
 
 ## Run it on your computer
 
@@ -82,10 +84,12 @@ backend/
 frontend/src/
   components/ui/      buttons, fields, dialogs and other building blocks
   components/media/   galleries, uploads, resume preview
-  components/shared/  header, footer, job rows
+  components/shared/  header, footer, job rows, bus stop
   components/Pages/   one folder per page
   redux/              server data (RTK Query) and the signed-in user
-  index.css           colours, type, spacing and motion as design tokens
+  scene/              the 3D bus stop (three.js), loaded after the page
+  styles/             colour themes, parts, pages and motion
+  index.css           type and spacing as design tokens
 e2e/                  browser tests
 ```
 
@@ -179,7 +183,8 @@ Sign-in limits count visitors by address, and Render's proxies can hide it. Open
 
 ## Credits
 
-- The typeface is [Overpass](https://overpassfont.org), under the SIL Open Font License. It is served from this site.
+- The typefaces are [Funnel Display and Funnel Sans](https://fonts.google.com/specimen/Funnel+Display), under the SIL Open Font License. The rupee sign is from [Overpass](https://overpassfont.org), under the same license. All are served from this site.
+- The bus stop is drawn with [three.js](https://threejs.org), under the MIT License.
 - Icons are from [Lucide](https://lucide.dev), under the ISC License.
 - All demo pictures, the video and the resumes were made for this project. The companies and people in them are invented.
 
