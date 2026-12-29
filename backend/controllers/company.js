@@ -47,8 +47,8 @@ export const registerCompany = async (req, res) => {
             userId: req.id
         });
         // Requests sent together can all pass the check above, so the extra ones go again.
-        const kept = await companydb.find({ userId: req.id }).sort({ _id: 1 }).limit(COMPANIES_PER_RECRUITER).distinct("_id");
-        if (!kept.some((id) => id.equals(company._id))) {
+        const kept = await companydb.find({ userId: req.id }).sort({ _id: 1 }).limit(COMPANIES_PER_RECRUITER).select("_id").lean();
+        if (!kept.some(({ _id }) => _id.equals(company._id))) {
             await companydb.deleteOne({ _id: company._id });
             throw tooMany();
         }
