@@ -22,8 +22,9 @@ const Company = ({ company, isOpen, onOpen }) => {
         to={to}
         onFocus={({ target }) => target.matches(':focus-visible') && onOpen(0)}
         onClick={(event) => {
-          // Without a mouse, the first touch opens the strip and the second one follows the link.
-          if (isOpen || !window.matchMedia('(hover: none)').matches) return;
+          // The first touch opens the strip, and the second one follows the link. A mouse opens it
+          // by pointing, and a screen reader has no use for it.
+          if (isOpen || event.nativeEvent.pointerType !== 'touch') return;
           event.preventDefault();
           onOpen(0);
         }}
