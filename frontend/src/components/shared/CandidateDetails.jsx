@@ -27,7 +27,7 @@ const CandidateDetails = ({ person, resume, emptyText, headingLevel: Heading = '
     <div className="grid gap-10">
       <section>
         <Heading className="text-heading">About</Heading>
-        {bio ? <p className="mt-2 max-w-[68ch] break-words whitespace-pre-line">{bio}</p> : none}
+        {bio ? <p className="mt-2 max-w-[68ch] whitespace-pre-line">{bio}</p> : none}
       </section>
       <section>
         <Heading className="text-heading">Skills</Heading>

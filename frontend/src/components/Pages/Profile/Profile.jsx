@@ -17,7 +17,7 @@ const Profile = () => {
       <header className="mb-10 flex flex-wrap items-center gap-x-6 gap-y-5 pt-8 sm:pt-12">
         <Avatar name={user.fullname} sizes={user.profile.photo} size="lg" />
         <div className="min-w-0 grow basis-64">
-          <h1 className="text-title break-words">{user.fullname}</h1>
+          <h1 className="text-title">{user.fullname}</h1>
           <div className="mt-2"><ContactLinks person={user} /></div>
         </div>
         <Button icon={LuPencil} to="/profile/edit">Edit profile</Button>

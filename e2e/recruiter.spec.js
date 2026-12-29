@@ -116,15 +116,33 @@ test("photos moved quickly are saved one at a time, and a delete can't be dismis
     await expect(photos).toContainText(["Three", "Two", "One"]);
 
     await page.route("**/gallery/*", async (route) => {
-        await new Promise((resolve) => { setTimeout(resolve, 800); });
+        await new Promise((resolve) => { setTimeout(resolve, 1500); });
         await route.continue();
     });
     await page.getByRole("button", { name: "Delete One" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("button", { name: /^Delete/ }).click();
     await expect(dialog.getByText("Deleting…")).toBeVisible();
-    await page.keyboard.press("Escape");
+    // Browsers let a page refuse one Escape, but close the dialog on the next.
+    for (let i = 0; i < 3; i += 1) await page.keyboard.press("Escape");
     await expect(dialog.getByText("Deleting…")).toBeVisible();
     await expect(dialog).toHaveCount(0);
     await expect(photos).toHaveCount(2);
+});
+
+test("very long words in names and titles stay on a phone's screen", async ({ page }) => {
+    const long = "Pneumonoultramicroscopicsilicovolcanoconiosis";
+    await signUp(page, { name: `${long} ${long}`, role: "recruiter" });
+    const { company } = await (await page.request.post("/api/company/register", {
+        data: { companyName: `${long} ${crypto.randomUUID().slice(0, 8)}`, website: "long.example", location: long, description: long }
+    })).json();
+    const { job } = await (await page.request.post("/api/job/post", {
+        data: { title: long, description: long, requirements: long, salary: long.slice(0, 30), location: long, jobType: "Full-time", experience: "1 year", position: 1, company: company._id }
+    })).json();
+    await page.setViewportSize({ width: 360, height: 740 });
+    for (const path of ["/", "/jobs", "/browse", `/job/${job._id}`, `/company/${company._id}`, "/profile", "/admin/company", `/admin/company/${company._id}/edit`, "/admin/jobs", `/admin/job/applications/${job._id}`]) {
+        await page.goto(path);
+        await page.waitForLoadState("networkidle");
+        expect.soft(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), path).toBe(0);
+    }
 });

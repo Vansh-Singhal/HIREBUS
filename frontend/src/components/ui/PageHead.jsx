@@ -14,8 +14,8 @@ const PageHead = ({ title, back, action, children }) => {
             {back.label}
           </Link>
         )}
-        <h1 className="text-title break-words">{title}</h1>
-        {children && <div className="mt-3 text-lead text-muted">{children}</div>}
+        <h1 className="text-title">{title}</h1>
+        {children && <div className="mt-3 text-lead wrap-anywhere text-muted">{children}</div>}
       </div>
       {action && <div className="flex flex-wrap gap-3">{action}</div>}
     </header>

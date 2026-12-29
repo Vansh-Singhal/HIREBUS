@@ -17,7 +17,7 @@ const CompanyCard = ({ company }) => (
     <div className="flex grow gap-4 p-5">
       <Avatar name={company.name} sizes={company.logo} shape="company" className="relative -mt-12" />
       <div className="min-w-0">
-        <h2 className="text-lead leading-tight font-extrabold break-words">
+        <h2 className="text-lead leading-tight font-extrabold">
           <Link to={`/company/${company._id}`} className="after:absolute after:inset-0 group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4">
             {company.name}
           </Link>

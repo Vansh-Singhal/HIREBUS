@@ -20,7 +20,7 @@ import ApplyDialog from './ApplyDialog.jsx';
 const Fact = ({ label, children }) => (
   <div className="py-3">
     <dt className="text-small text-muted">{label}</dt>
-    <dd className="font-bold break-words">{children}</dd>
+    <dd className="font-bold">{children}</dd>
   </div>
 );
 
@@ -113,7 +113,7 @@ const JobPage = () => {
           <span aria-hidden="true" className={`${bg} absolute inset-y-0 left-3 w-2 sm:left-5`} style={{ viewTransitionName: 'job-line' }} />
           <span aria-hidden="true" style={{ '--stop': color }} className="stop absolute top-10 left-1 size-6 border-[5px] sm:top-14 sm:left-3" />
           <LineBadge type={job.jobType} />
-          <h1 className="mt-3 w-fit text-title break-words" style={{ viewTransitionName: 'job-title' }}>{job.title}</h1>
+          <h1 className="mt-3 w-fit text-title" style={{ viewTransitionName: 'job-title' }}>{job.title}</h1>
           {company && (
             <Link to={`/company/${company._id}`} className="group mt-5 inline-flex max-w-full items-center gap-3">
               <Avatar name={company.name} sizes={company.logo} size="sm" shape="company" />
@@ -144,7 +144,7 @@ const JobPage = () => {
           {loaded ? (
             <>
               <h2 className="text-heading">About the job</h2>
-              <p className="mt-3 max-w-[68ch] break-words whitespace-pre-line">{job.description}</p>
+              <p className="mt-3 max-w-[68ch] whitespace-pre-line">{job.description}</p>
               {job.requirements.length > 0 && (
                 <>
                   <h2 className="mt-10 text-heading">What you’ll need</h2>
@@ -163,7 +163,7 @@ const JobPage = () => {
                   <h2 className="text-heading">Inside {company.name}</h2>
                   <p className="mt-3 mb-6 max-w-[68ch] text-muted">{company.description}</p>
                   <Gallery items={job.gallery} name={company.name} />
-                  <Button className="mt-6" to={`/company/${company._id}`}>
+                  <Button className="mt-6 max-w-full wrap-anywhere" to={`/company/${company._id}`}>
                     More about {company.name}
                   </Button>
                 </section>

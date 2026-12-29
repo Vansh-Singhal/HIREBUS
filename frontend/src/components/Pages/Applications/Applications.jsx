@@ -14,7 +14,7 @@ const ApplicationRow = ({ application }) => {
       <div className="flex min-w-0 gap-4">
         <Avatar name={job?.company?.name} sizes={job?.company?.logo} shape="company" className="max-sm:hidden" />
         <div className="min-w-0">
-          <h2 className="text-lead leading-snug font-extrabold break-words">
+          <h2 className="text-lead leading-snug font-extrabold">
             {job ? <Link to={`/job/${job._id}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">{job.title}</Link> : 'Job removed'}
           </h2>
           <p className="mt-0.5 text-small text-muted">

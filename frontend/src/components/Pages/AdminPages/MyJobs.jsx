@@ -28,7 +28,7 @@ const MyJobRow = ({ job, onDelete }) => {
       <span aria-hidden="true" className={`${lineFor(job.jobType).bg} absolute -top-0.5 bottom-0 left-4 w-2 sm:left-6`} />
       <span aria-hidden="true" style={{ '--stop': lineFor(job.jobType).color }} className="job-stop stop absolute top-7 left-2.5 size-5 border-4 sm:left-[1.125rem]" />
       <div className="min-w-0">
-        <h2 className="text-lead leading-snug font-extrabold break-words">
+        <h2 className="text-lead leading-snug font-extrabold">
           <Link to={`/admin/job/applications/${job._id}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">{job.title}</Link>
         </h2>
         <p className="mt-0.5 text-small text-muted">

@@ -45,7 +45,7 @@ const CompanyPage = () => {
       <header className="flex flex-wrap items-start gap-x-6 gap-y-5 pt-8 pb-8 sm:pt-12">
         <Avatar name={company.name} sizes={company.logo} shape="company" size="lg" />
         <div className="min-w-0 grow basis-72">
-          <h1 className="text-title break-words">{company.name}</h1>
+          <h1 className="text-title">{company.name}</h1>
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-muted">
             {company.location && (
               <span className="inline-flex items-center gap-1.5"><LuMapPin aria-hidden="true" className="size-5" />{company.location}</span>
@@ -67,7 +67,7 @@ const CompanyPage = () => {
       {company.description && (
         <section className="mt-10">
           <h2 className="text-heading">About</h2>
-          <p className="mt-3 max-w-[68ch] break-words whitespace-pre-line">{company.description}</p>
+          <p className="mt-3 max-w-[68ch] whitespace-pre-line">{company.description}</p>
         </section>
       )}
 

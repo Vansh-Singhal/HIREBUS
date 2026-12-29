@@ -38,7 +38,7 @@ const MyCompanies = () => {
             <li key={company._id} className="flex flex-wrap items-center gap-x-5 gap-y-4 rounded-panel border-2 border-hairline bg-surface p-5">
               <Avatar name={company.name} sizes={company.logo} shape="company" />
               <div className="min-w-0 grow basis-52">
-                <h2 className="text-lead leading-tight font-extrabold break-words">
+                <h2 className="text-lead leading-tight font-extrabold">
                   <Link to={`/company/${company._id}`} className="hover:underline hover:decoration-2 hover:underline-offset-4">{company.name}</Link>
                 </h2>
                 <p className="mt-1 text-small text-muted">

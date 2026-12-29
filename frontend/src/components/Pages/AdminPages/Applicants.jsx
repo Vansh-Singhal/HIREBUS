@@ -95,7 +95,7 @@ const Review = ({ application, jobId, backTo }) => {
             <div className="flex flex-wrap items-center gap-x-5 gap-y-4">
               <Avatar name={applicant.fullname} sizes={applicant.profile.photo} />
               <div className="min-w-0 grow basis-56">
-                <h2 className="text-heading break-words">{applicant.fullname}</h2>
+                <h2 className="text-heading">{applicant.fullname}</h2>
                 <ContactLinks person={applicant} />
               </div>
             </div>
