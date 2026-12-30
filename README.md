@@ -25,7 +25,7 @@ The bus stop is drawn in 3D and its buses are the newest jobs. Computers without
 You need [Node.js](https://nodejs.org) 26 and a MongoDB database. The free [Atlas](https://www.mongodb.com/atlas) plan is enough.
 
 ```sh
-git clone --branch production https://github.com/Vansh-Singhal/HIREBUS.git nextstop
+git clone https://github.com/Vansh-Singhal/nextstop.git
 cd nextstop
 npm install
 npm install --prefix frontend
