@@ -30,12 +30,7 @@ Never put a key in the code, a commit, a screenshot or a chat.
 1. Open [Atlas](https://cloud.mongodb.com) and choose the **NextStop** project.
 2. Go to **Database Access**, find the NextStop user, and choose **Edit**, then **Edit Password**.
 3. Choose **Autogenerate Secure Password**, copy it, and choose **Update User**.
-4. Open `.env.production`. In `MONGODB_URI`, replace the old password. It is the part between the second `:` and the `@`:
-
-   ```
-   mongodb+srv://USER:PASSWORD_GOES_HERE@nextstop.xxxxx.mongodb.net/...
-   ```
-
+4. Open `.env.production`. In `MONGODB_URI`, replace only the old password. It comes after the user name and its `:`, and ends right before the `@`. Keep the `:` and the `@`.
 5. Do the same in `.env`, or the app stops working on your own computer.
 6. Go to **Network Access**. If `0.0.0.0/0` isn't in the list, choose **Add IP Address**, then **Allow Access from Anywhere**. Railway's free plan has no fixed address, so this is needed. The password is what protects the data, so keep it long and private.
 
