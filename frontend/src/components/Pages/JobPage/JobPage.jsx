@@ -9,6 +9,7 @@ import { formatDate, timeAgo } from '../../../utils/format.js';
 import Gallery from '../../media/Gallery.jsx';
 import JobPicture from '../../media/JobPicture.jsx';
 import Button from '../../ui/Button.jsx';
+import DemoNote from '../../shared/DemoNote.jsx';
 import Link from '../../ui/Link.jsx';
 import { BackLink } from '../../ui/PageHead.jsx';
 import RouteProgress from '../../ui/RouteProgress.jsx';
@@ -109,6 +110,7 @@ const JobPage = () => {
               <Fact label="Posted"><span title={formatDate(job.createdAt)}>{timeAgo(job.createdAt)}</span></Fact>
               {loaded && <Fact label="Applicants">{job.applicants}</Fact>}
             </dl>
+            {company?.isDemo && <DemoNote company={company} className="mb-6">This is a demo job. {company.name} didn’t post it and won’t see your application.</DemoNote>}
             {loaded ? <Actions key={job._id} job={job} /> : <Skeleton className="h-14" />}
           </div>
         </aside>

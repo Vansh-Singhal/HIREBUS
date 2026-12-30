@@ -77,7 +77,7 @@ const Apply = ({ job, onApplied }) => {
         <div className={`unfold ${isOpen ? 'is-open' : ''}`}>
           <div id="what-is-sent" role="region" aria-label="What you’re sending">
             <div className="pb-5">
-              <p className="mb-1 font-semibold">{job.company?.name ?? 'The recruiter'} will see</p>
+              <p className="mb-1 font-semibold">{job.company?.isDemo ? 'The demo recruiter' : job.company?.name ?? 'The recruiter'} will see</p>
               <ul>
                 <Item ready>{user.fullname}, {user.email}, {user.contact}</Item>
                 <Item ready={skills.length > 0}>{skills.length ? plural(skills.length, 'skill') : 'No skills yet'}</Item>

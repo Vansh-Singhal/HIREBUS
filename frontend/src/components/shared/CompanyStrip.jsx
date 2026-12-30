@@ -55,7 +55,7 @@ const CompanyStrip = ({ companies, headingLevel: Heading = 'h3' }) => {
       <div key={company._id} className="wrap about-company">
         <div className="rise">
           <Heading>{company.name}</Heading>
-          <p className="mt-1">{company.location}</p>
+          <p className="mt-1">{company.location}{company.isDemo && ' (demo)'}</p>
         </div>
         <p className="rise line-clamp-4" style={{ '--i': 1 }}>{company.description}</p>
       </div>

@@ -27,7 +27,7 @@ const Row = ({ job, isOpen, onOpen }) => {
         <h3 style={{ viewTransitionName: isLeaving ? 'title' : undefined }}>
           <Link to={to} state={{ preview: jobPreview(job) }}>{job.title}</Link>
         </h3>
-        <p className="text-muted">{job.company?.name}, {job.location}</p>
+        <p className="text-muted">{job.company?.name}, {job.location}{job.company?.isDemo && ' (demo)'}</p>
         <p className="font-medium">{job.salary}</p>
       </div>
       <div className="more" aria-hidden="true">

@@ -28,7 +28,7 @@ const Row = ({ job, isOn, showCompany, headingLevel: Heading, onChoose }) => {
         <Link to={to} state={{ preview: jobPreview(job) }} onClick={() => rememberJob(job._id)}>{job.title}</Link>
       </Heading>
       <p className="aside salary">{job.salary}</p>
-      <p className="text-small text-muted">{job.jobType} {showCompany ? 'at' : 'in'} {place}</p>
+      <p className="text-small text-muted">{job.jobType} {showCompany ? 'at' : 'in'} {place}{job.company?.isDemo && ' (demo)'}</p>
       <p className="aside text-small text-muted" title={formatDate(job.createdAt)}>
         {job.myApplication
           ? <span className="font-medium text-accent">{STATUS[job.myApplication.status]}</span>
