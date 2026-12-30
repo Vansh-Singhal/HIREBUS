@@ -31,7 +31,7 @@ const Row = ({ job, isOn, showCompany, headingLevel: Heading, onChoose }) => {
       <p className="aside salary">{job.salary}</p>
       <p className="text-small text-muted">
         {showCompany && job.company?.logo && <Avatar name={job.company.name} sizes={job.company.logo} size="mini" shape="company" />}
-        {job.jobType} {showCompany ? 'at' : 'in'} {place}{job.company?.isDemo && ' (demo)'}
+        {job.jobType} {showCompany ? 'at' : 'in'} {place}
       </p>
       <p className="aside text-small text-muted" title={formatDate(job.createdAt)}>
         {job.myApplication

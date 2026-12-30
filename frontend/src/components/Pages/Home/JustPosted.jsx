@@ -30,7 +30,7 @@ const Row = ({ job, isOpen, onOpen }) => {
         </h3>
         <p className="text-muted">
           {job.company?.logo && <Avatar name={job.company.name} sizes={job.company.logo} size="mini" shape="company" />}
-          {job.company?.name}, {job.location}{job.company?.isDemo && ' (demo)'}
+          {job.company?.name}, {job.location}
         </p>
         <p className="font-medium">{job.salary}</p>
       </div>

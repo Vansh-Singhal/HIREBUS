@@ -6,7 +6,6 @@ import { isGone } from '../../../redux/api.js';
 import { useGetCompanyQuery } from '../../../redux/companyApi.js';
 import { plural, shortUrl } from '../../../utils/format.js';
 import Gallery from '../../media/Gallery.jsx';
-import DemoNote from '../../shared/DemoNote.jsx';
 import { JobRows } from '../../shared/JobRows.jsx';
 import Avatar from '../../ui/Avatar.jsx';
 import Button from '../../ui/Button.jsx';
@@ -61,7 +60,6 @@ const CompanyPage = () => {
             )}
           </div>
         </div>
-        {company.isDemo && <DemoNote company={company} className="max-w-[40ch]">This is a demo page. {company.name} didn’t make it and has nothing to do with this site.</DemoNote>}
         {company.isOwner && <Button variant="soft" to={`/admin/company/${company._id}/edit`}>Edit company</Button>}
       </header>
 
