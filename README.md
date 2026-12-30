@@ -2,9 +2,7 @@
 
 A job site for students and recruiters. Students search jobs, look inside companies, and follow each application from sent to decided. Recruiters show their workplace, post jobs, and review resumes and portfolios in one place.
 
-Built with MongoDB, Express, React and Node.js. It was called HireBus before, so the repository and the live address still use that name.
-
-**Live site:** https://hirebus-4mvb.onrender.com/ (on a free server, so the first visit can take a minute)
+Built with MongoDB, Express, React and Node.js. It was called HireBus before.
 
 ![The landing page: a bus at a stop whose board shows the newest jobs](docs/landing.jpg)
 
@@ -49,6 +47,7 @@ Open http://localhost:5173 and sign in as `student@nextstop.example` or `recruit
 | `npm run dev` | Runs the API and the website, and restarts on changes |
 | `npm run build`, then `npm run start` | Builds the website, then serves everything from one server |
 | `npm run seed` | Replaces the database content with demo data. It refuses to run unless `DB_NAME` ends in `_dev` or `_test`. |
+| `npm run demo` | Adds demo jobs to a new, empty live database, using `.env.production`. It never deletes anything. |
 | `npm run lint` | Checks the code style |
 | `npm test` | Tests the API on an in-memory database |
 | `npm run test:e2e` | Builds the site and tests it in a real browser. Run `npx playwright install chromium` once first. |
@@ -116,76 +115,15 @@ These keep the site inside free plans. The server enforces them, and the forms e
 
 Each image is delivered in a small fixed set of sizes, so Cloudinary makes few extra copies.
 
-## Deploy on Render for free
+## Put it online for free
 
-### Before the first deployment over HireBus data
-
-New fields are optional, so old data loads as it is. The migration adds protection against duplicate accounts and duplicate applications. When someone applied twice to one job, it keeps the decided application, or else the first one, and **deletes the others**. The dry run lists every one it would delete. If someone was both accepted and rejected for the same job, it changes nothing and lists them for you.
-
-1. Make a backup with [mongodump](https://www.mongodb.com/docs/database-tools/mongodump/): `mongodump --uri "<live MONGODB_URI>"`
-2. Find the live database's name in Atlas under *Browse Collections*. If `MONGODB_URI` has no name after the last `/`, it is `test`.
-3. In PowerShell, run the dry run. Setting `DB_NAME` here matters, because the one in your `.env` would be used otherwise.
-
-   ```powershell
-   $env:MONGODB_URI = "<live MONGODB_URI>"
-   $env:DB_NAME = "<live database name>"
-   npm run migrate
-   ```
-
-4. Check that the first line names the live database, and read what would change.
-5. Run `npm run migrate -- --apply`, then close that window so nothing else uses the live database.
-
-### Option A: one server
-
-The server also serves the website. This is how the current live site works.
-
-1. In Render, open the existing web service and go to *Settings*.
-2. Set **Branch** to `production` (or merge it into `main` first and keep `main`).
-3. Set **Build Command** to `npm run build` and **Start Command** to `npm run start`.
-4. Under *Environment*, keep the six existing values. Remove `DB_NAME` if it is there. Nothing new is required. If there is a `NODE_VERSION`, remove it, because `.node-version` already asks for Node 26. If `JWT_KEY` is shorter than 32 characters, replace it with a long random one: everyone has to sign in again once.
-5. Set **Health Check Path** to `/api/health`, and deploy.
-
-The free server sleeps when nobody visits, so the first page can take up to a minute.
-
-### Option B: a separate website, which opens at once
-
-The website moves to a free static site that never sleeps. It shows a short message while the server wakes up. Visitors only ever see the static site's address, so sign-in cookies keep working.
-
-1. Deploy the server as in option A, and note its address.
-2. In Render, choose *New > Static Site*, pick this repository and the same branch.
-3. Set **Build Command** to `npm install --prefix frontend --include=dev && npm run build --prefix frontend`
-4. Set **Publish Directory** to `frontend/dist`
-5. Under *Redirects/Rewrites*, add these two rules **in this order**:
-
-   | Source | Destination | Action |
-   | --- | --- | --- |
-   | `/api/*` | `https://<your-server>.onrender.com/api/*` | Rewrite |
-   | `/*` | `/index.html` | Rewrite |
-
-6. Under *Headers*, add:
-
-   | Path | Name | Value |
-   | --- | --- | --- |
-   | `/assets/*` | `Cache-Control` | `public, max-age=31536000, immutable` |
-   | `/*` | `Content-Security-Policy` | `default-src 'self'; img-src 'self' data: blob: https://res.cloudinary.com https://api.cloudinary.com; media-src 'self' blob: https://res.cloudinary.com; frame-src 'self' https://res.cloudinary.com https://api.cloudinary.com; connect-src 'self' https://res.cloudinary.com https://api.cloudinary.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'self'` |
-   | `/*` | `X-Frame-Options` | `SAMEORIGIN` |
-   | `/*` | `X-Content-Type-Options` | `nosniff` |
-
-7. Open the static site, sign in, and upload a photo and a video to check that uploads pass through.
-
-### After deploying: check resumes
-
-New Cloudinary accounts can block PDF files. Upload a resume, then open and download it. If that fails, sign in to Cloudinary, go to *Settings > Security*, and turn on *Allow delivery of PDF and ZIP files*.
-
-### After deploying: check visitor addresses
-
-Sign-in limits count visitors by address, and Render's proxies can hide it. Open `/api/health` on the address people will use and compare `address` with [your own address](https://ifconfig.me). If they differ, set `TRUST_PROXY` on the server to `2`, deploy, and check again. Raise it by one until they match, and no further: a number that is too high lets visitors fake their address. With option B, use the static site's address for this check, because requests that go straight to the server pass through fewer proxies.
+[DEPLOY.md](DEPLOY.md) has every step: the keys, Railway, the first demo jobs, and moving over from HireBus.
 
 ## Credits
 
 - The typefaces are [Funnel Display and Funnel Sans](https://fonts.google.com/specimen/Funnel+Display), under the SIL Open Font License. The rupee sign is from [Overpass](https://overpassfont.org), under the same license. All are served from this site.
 - The bus stop is drawn with [three.js](https://threejs.org), under the MIT License.
 - Icons are from [Lucide](https://lucide.dev), under the ISC License.
-- All demo pictures, the video and the resumes were made for this project. The companies and people in them are invented.
+- All demo pictures, the video and the resumes were made for this project. The people in them are invented. The live site's demo jobs are modelled on real openings and described in our own words. The companies named there have nothing to do with this project, and every one of those pages says so.
 
 Questions: vansh.singhal@hotmail.com or [LinkedIn](https://www.linkedin.com/in/vansh-singhal-182939289/)
