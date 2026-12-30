@@ -1,19 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 import { LuCheck, LuX } from 'react-icons/lu';
-import clinic from '../../../assets/work/work-clinic.webp';
-import contrast from '../../../assets/work/work-contrast.webp';
-import queue from '../../../assets/work/work-queue.webp';
-import rainfall from '../../../assets/work/work-rainfall.webp';
-import timetable from '../../../assets/work/work-timetable.webp';
+import labSlots from '../../../assets/work/lab-slots.webp';
+import messMenu from '../../../assets/work/mess-menu.webp';
+import monsoon from '../../../assets/work/monsoon.webp';
+import shopSales from '../../../assets/work/shop-sales.webp';
+import sketches from '../../../assets/work/sketches.webp';
 import { animate, isStill } from '../../../utils/motion.js';
 import Button from '../../ui/Button.jsx';
 
 // Made-up people who show what a profile and a review look like.
 const PEOPLE = [
-  { name: 'Asha Verma', bio: 'Final-year computer science student who likes maps, timetables and tidy interfaces.', skills: ['React', 'JavaScript', 'CSS', 'Figma'], work: timetable },
-  { name: 'Jonas Weber', bio: 'Product design student. I prototype quickly and test with real people early.', skills: ['Figma', 'User research', 'Prototyping'], work: clinic },
-  { name: 'Lin Zhao', bio: 'Statistics graduate moving into data engineering.', skills: ['Python', 'SQL', 'Airflow'], work: rainfall },
-  { name: 'Omar Haddad', bio: 'Backend developer. Two internships, both on internal tools.', skills: ['Node.js', 'MongoDB', 'Docker'], work: queue },
+  { name: 'Asha Verma', bio: 'Final-year computer science student. I build small things people in my hostel actually use.', skills: ['React', 'JavaScript', 'CSS', 'Node.js'], work: messMenu },
+  { name: 'Jonas Weber', bio: 'Product design student. I prototype quickly and test with real people early.', skills: ['Figma', 'User research', 'Prototyping'], work: sketches },
+  { name: 'Lin Zhao', bio: 'Statistics graduate moving into data engineering.', skills: ['Python', 'SQL', 'Airflow'], work: monsoon },
+  { name: 'Omar Haddad', bio: 'Business student. I ran a shop for three weeks and learned to love a stock sheet.', skills: ['Excel', 'Shopify', 'Instagram ads'], work: shopSales },
 ];
 const [ASHA] = PEOPLE;
 
@@ -42,10 +42,10 @@ export const ProfilePile = () => {
       <div className="paper">
         <b>{ASHA.name}</b>{ASHA.bio}
         <p className="mt-4 font-semibold">Skills</p>{ASHA.skills.join(', ')}
-        <p className="mt-4 font-semibold">Selected work</p>Night bus timetable<br />Contrast checker
+        <p className="mt-4 font-semibold">Selected work</p>Mess Menu<br />Lab slot booking
       </div>
-      <img src={timetable} alt="" loading="lazy" />
-      <img src={contrast} alt="" loading="lazy" />
+      <img src={messMenu} alt="" loading="lazy" />
+      <img src={labSlots} alt="" loading="lazy" />
     </div>
   );
 };

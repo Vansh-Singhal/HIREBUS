@@ -266,6 +266,8 @@
     img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
     &[data-initials]::before { content: attr(data-initials); }
     &.person { border-radius: 6rem; }
+    /* Faces are mostly in the upper half of a photo. */
+    &.person img { object-position: 50% 20%; }
     &.company { border-radius: 26%; background: linear-gradient(120deg, var(--soft), color-mix(in oklab, var(--accent) 40%, var(--bg))); color: var(--ink); }
     &.sm { width: 2.875rem; height: 1.875rem; font: 600 0.8125rem/1 var(--font-sans); }
     &.md { width: 5.5rem; height: 3.375rem; font: 500 1.375rem/1 var(--font-display); }
