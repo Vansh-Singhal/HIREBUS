@@ -4,6 +4,7 @@ import useDelay from '../../hooks/useDelay.js';
 import { plural } from '../../utils/format.js';
 import { NoPicture } from '../media/JobPicture.jsx';
 import Photo from '../media/Photo.jsx';
+import Avatar from '../ui/Avatar.jsx';
 import Link from '../ui/Link.jsx';
 
 const PAUSE = 70;
@@ -53,9 +54,12 @@ const CompanyStrip = ({ companies, headingLevel: Heading = 'h3' }) => {
         ))}
       </ul>
       <div key={company._id} className="wrap about-company">
-        <div className="rise">
-          <Heading>{company.name}</Heading>
-          <p className="mt-1">{company.location}{company.isDemo && ' (demo)'}</p>
+        <div className="rise flex items-center gap-4">
+          {company.logo && <Avatar name={company.name} sizes={company.logo} shape="company" />}
+          <div className="min-w-0">
+            <Heading>{company.name}</Heading>
+            <p className="mt-1">{company.location}{company.isDemo && ' (demo)'}</p>
+          </div>
         </div>
         <p className="rise line-clamp-4" style={{ '--i': 1 }}>{company.description}</p>
       </div>

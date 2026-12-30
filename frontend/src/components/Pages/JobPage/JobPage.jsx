@@ -8,6 +8,7 @@ import { useGetJobQuery } from '../../../redux/jobApi.js';
 import { formatDate, timeAgo } from '../../../utils/format.js';
 import Gallery from '../../media/Gallery.jsx';
 import JobPicture from '../../media/JobPicture.jsx';
+import Avatar from '../../ui/Avatar.jsx';
 import Button from '../../ui/Button.jsx';
 import DemoNote from '../../shared/DemoNote.jsx';
 import Link from '../../ui/Link.jsx';
@@ -94,10 +95,13 @@ const JobPage = () => {
       <div className="job-columns">
         <header className="min-w-0">
           <h1 style={{ viewTransitionName: 'title' }}>{job.title}</h1>
-          <p className="mt-4 text-lead text-muted">
-            {company && <><Link to={`/company/${company._id}`} className="text-link text-ink">{company.name}</Link>, </>}
-            {job.location}
-          </p>
+          <div className="mt-5 flex items-center gap-4 text-lead text-muted">
+            {company?.logo && <Avatar name={company.name} sizes={company.logo} shape="company" />}
+            <p className="min-w-0">
+              {company && <><Link to={`/company/${company._id}`} className="text-link text-ink">{company.name}</Link>, </>}
+              {job.location}
+            </p>
+          </div>
         </header>
 
         <aside className="side rise" style={{ '--i': 2 }}>

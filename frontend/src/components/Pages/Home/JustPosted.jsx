@@ -4,6 +4,7 @@ import { useViewTransitionState } from 'react-router-dom';
 import useDelay from '../../../hooks/useDelay.js';
 import { jobPreview, plural } from '../../../utils/format.js';
 import JobPicture from '../../media/JobPicture.jsx';
+import Avatar from '../../ui/Avatar.jsx';
 import Button from '../../ui/Button.jsx';
 import Link from '../../ui/Link.jsx';
 import { ErrorState, LoadingRows } from '../../ui/States.jsx';
@@ -27,7 +28,10 @@ const Row = ({ job, isOpen, onOpen }) => {
         <h3 style={{ viewTransitionName: isLeaving ? 'title' : undefined }}>
           <Link to={to} state={{ preview: jobPreview(job) }}>{job.title}</Link>
         </h3>
-        <p className="text-muted">{job.company?.name}, {job.location}{job.company?.isDemo && ' (demo)'}</p>
+        <p className="text-muted">
+          {job.company?.logo && <Avatar name={job.company.name} sizes={job.company.logo} size="mini" shape="company" />}
+          {job.company?.name}, {job.location}{job.company?.isDemo && ' (demo)'}
+        </p>
         <p className="font-medium">{job.salary}</p>
       </div>
       <div className="more" aria-hidden="true">

@@ -6,6 +6,7 @@ import { STATUS } from '../../utils/constants.js';
 import { formatDate, isNew, jobPreview, timeAgo } from '../../utils/format.js';
 import { animate } from '../../utils/motion.js';
 import JobPicture from '../media/JobPicture.jsx';
+import Avatar from '../ui/Avatar.jsx';
 import Link from '../ui/Link.jsx';
 import SaveButton from './SaveButton.jsx';
 
@@ -28,7 +29,10 @@ const Row = ({ job, isOn, showCompany, headingLevel: Heading, onChoose }) => {
         <Link to={to} state={{ preview: jobPreview(job) }} onClick={() => rememberJob(job._id)}>{job.title}</Link>
       </Heading>
       <p className="aside salary">{job.salary}</p>
-      <p className="text-small text-muted">{job.jobType} {showCompany ? 'at' : 'in'} {place}{job.company?.isDemo && ' (demo)'}</p>
+      <p className="text-small text-muted">
+        {showCompany && job.company?.logo && <Avatar name={job.company.name} sizes={job.company.logo} size="mini" shape="company" />}
+        {job.jobType} {showCompany ? 'at' : 'in'} {place}{job.company?.isDemo && ' (demo)'}
+      </p>
       <p className="aside text-small text-muted" title={formatDate(job.createdAt)}>
         {job.myApplication
           ? <span className="font-medium text-accent">{STATUS[job.myApplication.status]}</span>

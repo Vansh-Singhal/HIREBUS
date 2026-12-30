@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { initials } from '../../utils/format.js';
 
-const WIDTHS = { sm: 46, md: 88, lg: 112, xl: 270 };
+const WIDTHS = { mini: 22, sm: 46, md: 88, lg: 112, xl: 270 };
 
 // A person's photo or a company's logo, or their initials.
 const Avatar = ({ name = '', sizes, size = 'md', shape = 'person', tinted = false, className = '' }) => {
