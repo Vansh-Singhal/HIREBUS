@@ -116,17 +116,3 @@ These keep the site inside free plans. The server enforces them, and the forms e
 | Sign-ups | 100 in 15 minutes per address |
 
 Each image is delivered in a small fixed set of sizes, so Cloudinary makes few extra copies.
-
-## Put it online for free
-
-[DEPLOY.md](DEPLOY.md) has every step: the keys, Railway, the first jobs, and moving over from HireBus.
-
-## Credits
-
-- The typefaces are [Funnel Display and Funnel Sans](https://fonts.google.com/specimen/Funnel+Display), under the SIL Open Font License. The rupee sign is from [Overpass](https://overpassfont.org), under the same license. All are served from this site.
-- The bus stop is drawn with [three.js](https://threejs.org), under the MIT License.
-- Icons are from [Lucide](https://lucide.dev), under the ISC License.
-- The companies, jobs and people on the live site are sample data. All of them are invented, and the portraits are generated. The photographs are credited in [CREDITS.md](backend/scripts/media/live/CREDITS.md).
-- The pictures, the video and the resumes used in development were made for this project.
-
-Questions: vansh.singhal@hotmail.com or [LinkedIn](https://www.linkedin.com/in/vansh-singhal-182939289/)
