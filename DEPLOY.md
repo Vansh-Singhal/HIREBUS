@@ -20,7 +20,7 @@ You create **one** new thing: a database password. Everything else is already in
 | `JWT_KEY` | Yes, already made | Nothing. It is a new random key, used only by the live site. |
 | `CLOUD_NAME`, `CLOUDINARY_API_KEY`, `CLOUDINARY_API_SECRET` | No | Nothing. NextStop already has its own key. |
 | `DB_NAME`, `CLOUDINARY_FOLDER` | No | Nothing. Both are `nextstop`, which keeps live data apart from your test data. |
-| `NODE_ENV`, `TRUST_PROXY` | No | Nothing |
+| `NODE_ENV`, `TRUST_PROXY` | No | Nothing. `TRUST_PROXY` is `2` on Railway. |
 | `PORT` | No | Leave it out. Railway sets it. |
 
 Never put a key in the code, a commit, a screenshot or a chat.
@@ -83,7 +83,7 @@ If Railway suggests variables it found in `.env.example`, ignore them. Those are
 - [ ] The home page shows the demo jobs, each marked as a demo. If there are none, run `npm run demo` once in the project folder.
 - [ ] You can sign up, sign in, and sign out.
 - [ ] You can add a photo and a PDF resume, then open the resume. If the PDF is blocked, go to Cloudinary, **Settings**, **Security**, and turn on **Allow delivery of PDF and ZIP files**.
-- [ ] Open `/api/health` on your new address, and compare `address` with [your own address](https://ifconfig.me). If they differ, set `TRUST_PROXY` to `2` in Railway and check again. Raise it by one until they match, and no further. The sign-in limits count visitors by this address.
+- [ ] Open `/api/health` on your new address, and compare `address` with [your own address](https://ifconfig.me). They should match when `TRUST_PROXY` is `2`. If they ever differ, change it in Railway by one at a time until they match, and no further. The sign-in limits count visitors by this address.
 
 To see the site as a recruiter or a student, sign in as `recruiter@nextstop.example` or `student@nextstop.example`. The password is `DEMO_PASSWORD` in your `.env`. Keep it private: the recruiter's account sees the details of everyone who applies to a demo job.
 

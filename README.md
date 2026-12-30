@@ -2,6 +2,8 @@
 
 A job site for students and recruiters. Students search jobs, look inside companies, and follow each application from sent to decided. Recruiters show their workplace, post jobs, and review resumes and portfolios in one place.
 
+**Live: [nextstop-production.up.railway.app](https://nextstop-production.up.railway.app)**
+
 Built with MongoDB, Express, React and Node.js. It was called HireBus before.
 
 ![The landing page: a bus at a stop whose board shows the newest jobs](docs/landing.jpg)
