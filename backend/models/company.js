@@ -17,6 +17,8 @@ const companySchema = mongoose.Schema({
     location: String,
     logo: String,
     gallery: [galleryItemSchema],
+    // A real company used as an example. Only scripts/demo.js sets this.
+    isDemo: Boolean,
     userId: {
         type: mongoose.Schema.Types.ObjectId,
         ref: "User",

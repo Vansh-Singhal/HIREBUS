@@ -53,6 +53,7 @@ export const companyView = (company) => (company ? {
     website: company.website ?? "",
     location: company.location ?? "",
     logo: photo(company.logo),
+    isDemo: Boolean(company.isDemo),
     createdAt: company.createdAt
 } : null);
 

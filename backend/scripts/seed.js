@@ -14,7 +14,7 @@ import { removeFile, saveFile } from "../services/storage/index.js";
 import { detectKind } from "../utils/fileKind.js";
 import env from "../config/env.js";
 import { requireDevDatabase } from "./devOnly.js";
-import * as data from "./seedData.js";
+import * as seedData from "./seedData.js";
 
 const HOUR = 60 * 60 * 1000;
 const hoursAgo = (hours) => new Date(Date.now() - hours * HOUR);
@@ -52,19 +52,13 @@ const personMedia = async ({ resume, portfolio = [] }) => (canUpload ? {
 } : {});
 
 const companyMedia = async ({ logo, gallery }) => (canUpload ? {
-    logo: (await upload(logo, { folder: "company-logos" })).url,
+    logo: logo && (await upload(logo, { folder: "company-logos" })).url,
     gallery: await uploadItems(gallery, "company-galleries")
 } : {});
 
-export const seed = async () => {
-    // Checked again here, on the database that is really connected.
-    requireDevDatabase(mongoose.connection.name);
-
-    await removeStoredFiles();
-    for (const model of [applicationdb, jobdb, companydb, userdb]) await model.deleteMany({});
-    await ensureIndexes();
-
-    const password = await bcrypt.hash(data.DEMO_PASSWORD, 10);
+// Adds the people, companies, jobs and applications of a data file.
+export const fill = async (data, plainPassword) => {
+    const password = await bcrypt.hash(plainPassword, 10);
     const addUser = (role) => async ({ bio, skills, email, resume, portfolio, ...person }) => userdb.create({
         ...person,
         role,
@@ -110,12 +104,22 @@ export const seed = async () => {
     return { users: recruiters.length + students.length, companies: data.companies.length, jobs: jobs.size, applications: data.applications.length };
 };
 
+export const seed = async () => {
+    // Checked again here, on the database that is really connected.
+    requireDevDatabase(mongoose.connection.name);
+
+    await removeStoredFiles();
+    for (const model of [applicationdb, jobdb, companydb, userdb]) await model.deleteMany({});
+    await ensureIndexes();
+    return fill(seedData, seedData.DEMO_PASSWORD);
+};
+
 if (process.argv[1] === fileURLToPath(import.meta.url)) {
     requireDevDatabase();
     await connectdb();
     const counts = await seed();
     console.log(`Added ${Object.entries(counts).map(([name, count]) => `${count} ${name}`).join(", ")}.`);
     if (!canUpload) console.log("Pictures were left out, because uploads are not set up. See .env.example.");
-    console.log(`Sign in as ${data.students[0].email} or ${data.recruiters[0].email} with the password "${data.DEMO_PASSWORD}".`);
+    console.log(`Sign in as ${seedData.students[0].email} or ${seedData.recruiters[0].email} with the password "${seedData.DEMO_PASSWORD}".`);
     await mongoose.disconnect();
 }
