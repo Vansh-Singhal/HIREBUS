@@ -84,7 +84,7 @@ backend/
 frontend/src/
   components/ui/      buttons, fields, dialogs and other building blocks
   components/media/   galleries, uploads, resume preview
-  components/shared/  header, footer, job rows, bus stop
+  components/shared/  header, job rows, bus stop
   components/Pages/   one folder per page
   redux/              server data (RTK Query) and the signed-in user
   scene/              the 3D bus stop (three.js), loaded after the page

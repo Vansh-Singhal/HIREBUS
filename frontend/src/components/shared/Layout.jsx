@@ -2,7 +2,6 @@ import { Suspense, useEffect, useRef } from 'react';
 import { Outlet, ScrollRestoration, useLocation } from 'react-router-dom';
 import { LoadingRows } from '../ui/States.jsx';
 import Toasts from '../ui/Toasts.jsx';
-import Footer from './Footer.jsx';
 import Header from './Header.jsx';
 import WakeNotice from './WakeNotice.jsx';
 
@@ -29,13 +28,11 @@ const Layout = ({ children = <Outlet /> }) => {
       </a>
       <Header />
       <WakeNotice />
-      {/* Fills the screen, so the footer never moves into view and out again while a page loads. */}
-      <main id="main" ref={main} tabIndex={-1} className="min-h-dvh grow outline-none">
+      <main id="main" ref={main} tabIndex={-1} className="grow outline-none">
         <Suspense fallback={<div className="wrap page"><LoadingRows /></div>}>
           {children}
         </Suspense>
       </main>
-      <Footer />
       <Toasts />
       <ScrollRestoration getKey={scrollKey} />
     </div>

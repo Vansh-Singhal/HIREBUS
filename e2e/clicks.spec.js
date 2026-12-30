@@ -75,12 +75,12 @@ test("the browser's back button wins over a waiting search", async ({ page }) =>
     await expect(page).toHaveURL(/\/about$/);
 });
 
-// `there` is slow to open, so the answer can come before or after it has.
+// The companies page is slow to open, so the answer can come before or after it has.
 for (const when of ["while the page opens", "after the page opened"]) {
-    const leaveAndAnswer = async (page, held, there = "Companies") => {
+    const leaveAndAnswer = async (page, held) => {
         await held.asked;
-        await (there === "About" ? page.getByRole("contentinfo") : page.getByRole("banner")).getByRole("link", { name: there, exact: true }).click();
-        const url = there === "Companies" ? /\/browse$/ : /\/about$/;
+        await header(page, "Companies").click();
+        const url = /\/browse$/;
         if (when === "after the page opened") await expect(page).toHaveURL(url);
         await held.answer();
         await expect(page).toHaveURL(url);
@@ -133,7 +133,7 @@ for (const when of ["while the page opens", "after the page opened"]) {
         await page.getByLabel("Password", { exact: true }).fill(PASSWORD);
         const login = await hold(page, "**/api/user/login");
         await page.getByRole("main").getByRole("button", { name: "Sign in" }).click();
-        await leaveAndAnswer(page, login, "About");
+        await leaveAndAnswer(page, login);
         await expect(page.getByRole("banner").getByRole("button", { name: /Gil Goer/ })).toBeVisible();
     });
 }

@@ -69,7 +69,7 @@ test("going offline explains itself, and reloading works once online", async ({ 
     await page.goto("/jobs");
     await expect(page.getByText(/^\d+ jobs$/)).toBeVisible();
     await context.setOffline(true);
-    await page.getByRole("contentinfo").getByRole("link", { name: "About" }).click();
+    await page.getByRole("banner").getByRole("link", { name: "Companies" }).click();
     await expect(page.getByRole("heading", { name: "This page didn’t download" })).toBeVisible();
     await expect(header(page)).toBeVisible();
     await context.setOffline(false);
