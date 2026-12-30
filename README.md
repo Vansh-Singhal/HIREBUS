@@ -49,7 +49,7 @@ Open http://localhost:5173 and sign in as `student@nextstop.example` or `recruit
 | `npm run dev` | Runs the API and the website, and restarts on changes |
 | `npm run build`, then `npm run start` | Builds the website, then serves everything from one server |
 | `npm run seed` | Replaces the database content with demo data. It refuses to run unless `DB_NAME` ends in `_dev` or `_test`. |
-| `npm run demo` | Adds demo jobs to a new, empty live database, using `.env.production`. It never deletes anything. |
+| `npm run sample` | Adds the sample people, companies and jobs to a new, empty live database, using `.env.production`. It never deletes anything. |
 | `npm run lint` | Checks the code style |
 | `npm test` | Tests the API on an in-memory database |
 | `npm run test:e2e` | Builds the site and tests it in a real browser. Run `npx playwright install chromium` once first. |
@@ -80,7 +80,7 @@ backend/
   validators/   what a request may contain
   services/     job search, media lists, and storage (Cloudinary or local)
   models/       MongoDB documents
-  scripts/      demo data and the migration
+  scripts/      sample data and the migration
   tests/        API tests
 frontend/src/
   components/ui/      buttons, fields, dialogs and other building blocks
@@ -119,13 +119,14 @@ Each image is delivered in a small fixed set of sizes, so Cloudinary makes few e
 
 ## Put it online for free
 
-[DEPLOY.md](DEPLOY.md) has every step: the keys, Railway, the first demo jobs, and moving over from HireBus.
+[DEPLOY.md](DEPLOY.md) has every step: the keys, Railway, the first jobs, and moving over from HireBus.
 
 ## Credits
 
 - The typefaces are [Funnel Display and Funnel Sans](https://fonts.google.com/specimen/Funnel+Display), under the SIL Open Font License. The rupee sign is from [Overpass](https://overpassfont.org), under the same license. All are served from this site.
 - The bus stop is drawn with [three.js](https://threejs.org), under the MIT License.
 - Icons are from [Lucide](https://lucide.dev), under the ISC License.
-- All demo pictures, the video and the resumes were made for this project. The people in them are invented. The live site's demo jobs are modelled on real openings and described in our own words. The companies named there have nothing to do with this project, and every one of those pages says so.
+- The companies, jobs and people on the live site are sample data. All of them are invented, and the portraits are generated. The photographs are credited in [CREDITS.md](backend/scripts/media/live/CREDITS.md).
+- The pictures, the video and the resumes used in development were made for this project.
 
 Questions: vansh.singhal@hotmail.com or [LinkedIn](https://www.linkedin.com/in/vansh-singhal-182939289/)

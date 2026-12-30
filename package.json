@@ -13,7 +13,7 @@
     "test": "node --import ./backend/tests/helpers/setup.js --test --test-concurrency=4 \"backend/tests/*.test.js\"",
     "test:e2e": "npm run build --prefix frontend && playwright test",
     "seed": "node backend/scripts/seed.js",
-    "demo": "node --env-file=.env.production backend/scripts/demo.js",
+    "sample": "node --env-file=.env.production backend/scripts/sample.js",
     "migrate": "node backend/scripts/migrate.js"
   },
   "license": "ISC",

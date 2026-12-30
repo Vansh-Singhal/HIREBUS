@@ -32,7 +32,7 @@ const removeStoredFiles = async () => {
 
 const upload = async (name, options) => {
     const file = path.join(import.meta.dirname, "media", name);
-    return saveFile({ path: file, originalname: name, kind: await detectKind(file) }, options);
+    return saveFile({ path: file, originalname: path.basename(name), kind: await detectKind(file) }, options);
 };
 
 // Keeps the order of the list while its files upload together.
@@ -43,10 +43,11 @@ const uploadItems = (items, folder) => Promise.all(
 // The database is usable without pictures, so seeding works before uploads are set up.
 const canUpload = env.storageDriver === "local" || Boolean(env.cloudinary.apiSecret);
 
-const personMedia = async ({ resume, portfolio = [] }) => (canUpload ? {
+const personMedia = async ({ photo, resume, portfolio = [] }) => (canUpload ? {
+    ...(photo && { profilepic: (await upload(photo, { folder: "profile-photos" })).url }),
     ...(resume && {
         resumeFile: await upload(resume, { folder: "resumes", isPrivate: true, name: "resume" }),
-        resumeOriginalName: resume
+        resumeOriginalName: path.basename(resume)
     }),
     portfolio: await uploadItems(portfolio, "portfolios")
 } : {});
@@ -59,13 +60,13 @@ const companyMedia = async ({ logo, gallery }) => (canUpload ? {
 // Adds the people, companies, jobs and applications of a data file.
 export const fill = async (data, plainPassword) => {
     const password = await bcrypt.hash(plainPassword, 10);
-    const addUser = (role) => async ({ bio, skills, email, resume, portfolio, ...person }) => userdb.create({
+    const addUser = (role) => async ({ bio, skills, email, photo, resume, portfolio, ...person }) => userdb.create({
         ...person,
         role,
         password,
         email,
         emailNormalized: email,
-        profile: { bio, skills, ...await personMedia({ resume, portfolio }) }
+        profile: { bio, skills, ...await personMedia({ photo, resume, portfolio }) }
     });
     const recruiters = await Promise.all(data.recruiters.map(addUser("recruiter")));
     const students = await Promise.all(data.students.map(addUser("student")));

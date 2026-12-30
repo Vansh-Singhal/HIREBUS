@@ -4,7 +4,8 @@ import mongoose from "mongoose";
 import { app, request, storedFiles } from "./helpers/app.js";
 import { companydb } from "../models/company.js";
 import { userdb } from "../models/user.js";
-import { addDemo } from "../scripts/demo.js";
+import * as live from "../scripts/liveData.js";
+import { addSample } from "../scripts/sample.js";
 import { requireDevDatabase } from "../scripts/devOnly.js";
 import { migrate } from "../scripts/migrate.js";
 import { seed } from "../scripts/seed.js";
@@ -76,17 +77,18 @@ test("the seed data loads, and loading it again replaces it", async () => {
     assert.equal((await storedFiles()).length, uploads, "the first run's files are deleted");
 });
 
-test("the live demo fills an empty database once, with a private password, and says what it is", async () => {
-    for (const password of [undefined, "short", DEMO_PASSWORD]) await assert.rejects(addDemo(password), /DEMO_PASSWORD/);
+test("the sample data fills an empty database once, with a private password", async () => {
+    for (const password of [undefined, "short", DEMO_PASSWORD]) await assert.rejects(addSample(password), /DEMO_PASSWORD/);
 
     const password = "a-private-password";
-    const counts = await addDemo(password);
+    const [person] = live.students;
+    const counts = await addSample(password);
     const { body } = await request(app).get("/api/job/get?limit=50");
     assert.equal(body.total, counts.jobs);
-    assert.ok(body.jobs.every((job) => job.company.isDemo && job.picture));
-    await request(app).post("/api/user/login").send({ email: students[0].email, password: DEMO_PASSWORD }).expect(401);
-    await request(app).post("/api/user/login").send({ email: students[0].email, password }).expect(200);
+    assert.ok(body.jobs.every((job) => job.picture && job.company.logo));
+    await request(app).post("/api/user/login").send({ email: person.email, password: DEMO_PASSWORD }).expect(401);
+    await request(app).post("/api/user/login").send({ email: person.email, password }).expect(200);
 
-    await assert.rejects(addDemo(password), /not empty/);
+    await assert.rejects(addSample(password), /not empty/);
     assert.equal(await companydb.countDocuments(), counts.companies);
 });

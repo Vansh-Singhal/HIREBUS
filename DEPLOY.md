@@ -80,12 +80,12 @@ If Railway suggests variables it found in `.env.example`, ignore them. Those are
 
 ## 6. Check that it works
 
-- [ ] The home page shows the demo jobs, each marked as a demo. If there are none, run `npm run demo` once in the project folder.
+- [ ] The home page shows the sample jobs. If there are none, run `npm run sample` once in the project folder.
 - [ ] You can sign up, sign in, and sign out.
 - [ ] You can add a photo and a PDF resume, then open the resume. If the PDF is blocked, go to Cloudinary, **Settings**, **Security**, and turn on **Allow delivery of PDF and ZIP files**.
 - [ ] Open `/api/health` on your new address, and compare `address` with [your own address](https://ifconfig.me). They should match when `TRUST_PROXY` is `2`. If they ever differ, change it in Railway by one at a time until they match, and no further. The sign-in limits count visitors by this address.
 
-To see the site as a recruiter or a student, sign in as `recruiter@nextstop.example` or `student@nextstop.example`. The password is `DEMO_PASSWORD` in your `.env`. Keep it private: the recruiter's account sees the details of everyone who applies to a demo job.
+To see the site as a recruiter or a student, sign in as `rohan.deshpande@nextstop.example` or `rahul.verma@nextstop.example`. [liveData.js](backend/scripts/liveData.js) lists the others. The password of every sample account is `DEMO_PASSWORD` in your `.env`. Keep it private: a recruiter's account sees the details of everyone who applies to their jobs.
 
 ## 7. Retire HireBus
 
